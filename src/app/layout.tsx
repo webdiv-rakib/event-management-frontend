@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import { Toaster } from "sonner";
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
-import { AuthProvider } from "@/context/AuthContext";
+import { AppShell } from "@/components/layout/AppShell";
+import { AppProviders } from "@/providers/AppProviders";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -16,11 +16,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "MyApp";
-
 export const metadata: Metadata = {
-  title: `${APP_NAME} | Full-Stack Starter`,
-  description: "Reusable Next.js + Express/Prisma frontend starter template.",
+  title: {
+    default: "EventSphere | Event Management & Ticketing Platform",
+    template: "%s | EventSphere",
+  },
+  description: "Event management and ticketing platform by Team HexaCore.",
 };
 
 export default function RootLayout({
@@ -31,15 +32,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
-        <AuthProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+      <body className="flex min-h-full flex-col bg-[#F7F7F8] text-[#141826]">
+        <AppProviders>
+          <AppShell>{children}</AppShell>
           <Toaster richColors position="top-right" />
-        </AuthProvider>
+        </AppProviders>
       </body>
     </html>
   );

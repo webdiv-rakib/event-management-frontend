@@ -1,21 +1,21 @@
 "use client";
 
+// FE-08 (Mohiuddin): Replace with full EventSphere marketplace Home page
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Activity,
   ArrowRight,
+  CalendarPlus,
   CheckCircle2,
-  KeyRound,
   LayoutDashboard,
   Shield,
-  Sparkles,
   XCircle,
 } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { API_BASE_URL, API_ORIGIN } from "@/lib/api";
-
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "MyApp";
 
 type HealthState = "checking" | "online" | "offline";
 
@@ -46,22 +46,20 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs sm:p-12">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-            <Sparkles className="h-3.5 w-3.5" />
-            Next.js 16 + Tailwind v4 Starter
-          </span>
+    <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-10">
+      <div className="rounded-[20px] border border-[#E6E8EC] bg-white p-7 sm:p-12">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Badge variant="danger">EventSphere &middot; FE-01 Foundation</Badge>
 
-          <div
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+          <Badge
+            variant={
               health === "online"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "success"
                 : health === "offline"
-                  ? "border-rose-200 bg-rose-50 text-rose-700"
-                  : "border-slate-200 bg-slate-50 text-slate-600"
-            }`}
+                  ? "danger"
+                  : "neutral"
+            }
+            pulseDot={health === "online"}
           >
             {health === "online" ? (
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -73,109 +71,101 @@ export default function HomePage() {
             <span>
               {health === "checking"
                 ? "Checking backend..."
-                : `${health === "online" ? "Backend Connected" : "Backend Offline"} (${API_ORIGIN})`}
+                : `${health === "online" ? "Backend connected" : "Backend offline"} (${API_ORIGIN})`}
             </span>
-          </div>
+          </Badge>
         </div>
 
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-          Welcome to {APP_NAME}
+        <h1 className="mt-6 max-w-3xl text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[#141826] sm:text-[52px]">
+          Find events worth showing up for.
         </h1>
-        <p className="mt-4 max-w-2xl text-base text-slate-600">
-          Your frontend starter pack is ready for local development and Docker
-          deployment. It comes pre-wired with JWT + Cookie auth, automatic
-          token refresh, email OTP verification, Google Sign-In support, and
-          role-guarded pages paired to{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-800">
+        <p className="mt-4 max-w-2xl text-[17px] leading-[1.6] text-[#5C6370]">
+          EventSphere design tokens, App Router layouts, and workspace shells are
+          configured and paired to{" "}
+          <code className="rounded-md border border-[#E1E4E8] bg-[#FAFAFB] px-1.5 py-0.5 font-mono text-xs text-[#141826]">
             {API_BASE_URL}
           </code>
           .
         </p>
 
         {healthMessage && (
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-[#5C6370]">
             Health response: <span className="font-mono">{healthMessage}</span>
           </p>
         )}
 
         <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href={ROUTES.ORGANIZER_DASHBOARD}
+            className="es-btn es-btn-primary"
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            Organizer workspace
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+
           {isAuthenticated ? (
             <>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500"
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                Open Dashboard
-                <ArrowRight className="h-4 w-4" />
+              <Link href={ROUTES.DASHBOARD} className="es-btn">
+                Attendee dashboard
               </Link>
               {(user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") && (
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
-                >
-                  <Shield className="h-4 w-4 text-indigo-600" />
-                  Admin Panel
+                <Link href={ROUTES.ADMIN_DASHBOARD} className="es-btn">
+                  <Shield className="h-4 w-4 text-[#E8194F]" />
+                  Admin console
                 </Link>
               )}
             </>
           ) : (
             <>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500"
-              >
-                Sign In
-                <ArrowRight className="h-4 w-4" />
+              <Link href={ROUTES.LOGIN} className="es-btn">
+                Sign in
               </Link>
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
-              >
-                Create Account
+              <Link href={ROUTES.REGISTER} className="es-btn">
+                Create account
               </Link>
             </>
           )}
         </div>
       </div>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-            <KeyRound className="h-5 w-5" />
-          </div>
-          <h2 className="mt-4 text-base font-bold text-slate-900">
-            Complete Auth Flow
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Login, Register with 6-digit email OTP, Forgot/Reset Password, and
-            automatic 401 refresh-token retry out of the box.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="es-card p-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#FDE7EC] text-[#E8194F]">
             <LayoutDashboard className="h-5 w-5" />
           </div>
-          <h2 className="mt-4 text-base font-bold text-slate-900">
-            Protected Dashboard
+          <h2 className="mt-4 text-[16px] font-semibold text-[#141826]">
+            Shared Workspace Shell
           </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Ready-to-use profile update and change-password page wrapped in{" "}
-            <code className="text-xs font-semibold">ProtectedRoute</code>.
+          <p className="mt-1.5 text-sm text-[#5C6370]">
+            Collapsible sidebar, breadcrumbs, notification bar, and role configs
+            for Organizer, Attendee, Admin, and Super Admin.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+        <div className="es-card p-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#E8EFFE] text-[#2952CC]">
+            <CalendarPlus className="h-5 w-5" />
+          </div>
+          <h2 className="mt-4 text-[16px] font-semibold text-[#141826]">
+            Modular Route Structure
+          </h2>
+          <p className="mt-1.5 text-sm text-[#5C6370]">
+            Centralized routes, navigation config, loading/error states, and
+            empty-state components ready for parallel feature work.
+          </p>
+        </div>
+
+        <div className="es-card p-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#E5F5EC] text-[#0B6635]">
             <Shield className="h-5 w-5" />
           </div>
-          <h2 className="mt-4 text-base font-bold text-slate-900">
-            Role-Based Admin
+          <h2 className="mt-4 text-[16px] font-semibold text-[#141826]">
+            Split Auth Shell Ready
           </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Role-guarded <code className="text-xs font-semibold">/admin</code>{" "}
-            starter screen for searching users and toggling account status.
+          <p className="mt-1.5 text-sm text-[#5C6370]">
+            Reusable 2-panel EventSphere AuthShell prepared for Login, Register,
+            and role-aware navigation in FE-03.
           </p>
         </div>
       </div>

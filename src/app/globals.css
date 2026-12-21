@@ -1,25 +1,244 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --brand-primary: #4f46e5;
+  /* Surfaces & Backgrounds */
+  --es-canvas: #f3f4f6;
+  --es-bg-public: #f7f7f8;
+  --es-surface: #ffffff;
+  --es-surface-subtle: #fafafb;
+  --es-pill-bg: #f1f2f4;
+  --es-pill-active: #eceef1;
+  --es-track: #f0f1f3;
+  --es-rose-soft: #fde7ec;
+  --es-dark: #141826;
+  --es-scanner-bg: #1b1f2a;
+
+  /* Brand & Accents */
+  --es-primary: #e8194f;
+  --es-primary-hover: #c9113f;
+  --es-link: #d61f4e;
+  --es-link-hover: #a8143a;
+  --es-rose-border: #f3b4c4;
+  --es-chart-soft: #f7b4c5;
+  --es-chart-mid: #f27a99;
+
+  /* Secondary / Category Accents */
+  --es-blue: #2952cc;
+  --es-blue-soft: #e8effe;
+  --es-purple: #6d3fd4;
+  --es-purple-soft: #f1eafe;
+  --es-emerald: #0e7a45;
+  --es-amber: #b45309;
+  --es-amber-soft: #fff1dd;
+  --es-amber-bar: #e8a400;
+  --es-teal: #0e7490;
+
+  /* Text Hierarchy */
+  --es-ink: #141826;
+  --es-nav-text: #2a2f3a;
+  --es-label: #353b47;
+  --es-secondary: #454b57;
+  --es-chip-text: #4b5160;
+  --es-muted: #5c6370;
+  --es-subtle: #8a909b;
+
+  /* Borders */
+  --es-border-header: #eceef1;
+  --es-border: #e6e8ec;
+  --es-border-table: #e9ebee;
+  --es-border-divider: #f0f1f3;
+  --es-border-control: #e1e4e8;
+  --es-border-input: #dcdfe4;
+  --es-border-btn: #d9dce1;
+  --es-border-ghost-dark: #4a5060;
+
+  /* Semantic Status Badges */
+  --es-success-bg: #e5f5ec;
+  --es-success-text: #0b6635;
+  --es-success-dot: #12a150;
+  --es-warning-bg: #fff1d6;
+  --es-warning-text: #7f4c00;
+  --es-danger-bg: #fde6eb;
+  --es-danger-text: #a80e36;
+  --es-info-bg: #e7eefe;
+  --es-info-text: #1d43b0;
+
+  /* Legacy compatibility aliases */
+  --background: var(--es-bg-public);
+  --foreground: var(--es-ink);
+  --brand-primary: var(--es-primary);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--es-bg-public);
+  --color-foreground: var(--es-ink);
+  --color-es-canvas: var(--es-canvas);
+  --color-es-surface: var(--es-surface);
+  --color-es-surface-subtle: var(--es-surface-subtle);
+  --color-es-primary: var(--es-primary);
+  --color-es-primary-hover: var(--es-primary-hover);
+  --color-es-link: var(--es-link);
+  --color-es-link-hover: var(--es-link-hover);
+  --color-es-ink: var(--es-ink);
+  --color-es-muted: var(--es-muted);
+  --color-es-border: var(--es-border);
+  --color-es-rose-soft: var(--es-rose-soft);
+  --color-es-rose-border: var(--es-rose-border);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  background-color: var(--es-bg-public);
+  color: var(--es-ink);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 button,
 [role="button"] {
   cursor: pointer;
+}
+
+/* EventSphere Reusable UI Primitives */
+@layer components {
+  .es-card {
+    background-color: var(--es-surface);
+    border: 1px solid var(--es-border);
+    border-radius: 14px;
+  }
+
+  .es-card-subtle {
+    background-color: var(--es-surface-subtle);
+    border: 1px solid var(--es-border);
+    border-radius: 14px;
+  }
+
+  .es-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid var(--es-border-btn);
+    background-color: var(--es-surface);
+    color: var(--es-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    white-space: nowrap;
+  }
+
+  .es-btn:hover {
+    background-color: var(--es-surface-subtle);
+    border-color: #c8ccd3;
+  }
+
+  .es-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .es-btn-primary {
+    background-color: var(--es-primary);
+    border-color: var(--es-primary);
+    color: #ffffff;
+  }
+
+  .es-btn-primary:hover {
+    background-color: var(--es-primary-hover);
+    border-color: var(--es-primary-hover);
+  }
+
+  .es-btn-sm {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .es-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    border: 1px solid var(--es-border-control);
+    background-color: var(--es-surface);
+    color: var(--es-secondary);
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .es-icon-btn:hover {
+    background-color: var(--es-pill-bg);
+    color: var(--es-ink);
+  }
+
+  .es-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--es-border-input);
+    background-color: var(--es-surface);
+    color: var(--es-ink);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .es-input::placeholder {
+    color: var(--es-subtle);
+  }
+
+  .es-input:focus {
+    border-color: var(--es-primary);
+    box-shadow: 0 0 0 3px rgba(232, 25, 79, 0.12);
+  }
+
+  .es-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--es-secondary);
+    background-color: transparent;
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, color 150ms ease;
+    white-space: nowrap;
+  }
+
+  .es-pill:hover {
+    background-color: var(--es-pill-bg);
+    color: var(--es-ink);
+  }
+
+  .es-pill-active {
+    background-color: var(--es-pill-active);
+    color: var(--es-ink);
+    font-weight: 600;
+  }
+
+  .es-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--es-border-control);
+    background-color: var(--es-surface);
+    color: var(--es-chip-text);
+    font-size: 12px;
+    font-weight: 500;
+  }
 }
