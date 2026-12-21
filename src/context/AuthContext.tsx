@@ -9,6 +9,13 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { clearTokens, setTokens } from "@/lib/axios";
+import {
+  clearDemoUser,
+  getDemoUser,
+  isDemoAuthEnabled,
+  setDemoUser,
+  type DemoRole,
+} from "@/lib/demo-auth";
 import { authService } from "@/services/auth.service";
 import type { AuthSessionResponse, Role, User } from "@/types";
 
@@ -20,6 +27,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<User>;
   googleLogin: (idToken: string) => Promise<User>;
+  loginAsDemo: (role: DemoRole) => User | null;
   completeSession: (
     sessionOrAccessToken: AuthSessionResponse | string,
     refreshToken?: string
@@ -48,8 +56,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [queryClient]
   );
 
-  // Cookie-first session hydration: always check /auth/me regardless of localStorage
+  // Cookie-first session hydration: check dev demo session first, then /auth/me
   const refreshProfile = useCallback(async (): Promise<User | null> => {
+    if (isDemoAuthEnabled()) {
+      const demoUser = getDemoUser();
+      if (demoUser) {
+        syncUser(demoUser);
+        return demoUser;
+      }
+    }
+
     try {
       const res = await authService.getMe();
       syncUser(res.data);
@@ -77,6 +93,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       sessionOrAccessToken: AuthSessionResponse | string,
       refreshToken?: string
     ): Promise<User> => {
+      clearDemoUser();
+
       if (typeof sessionOrAccessToken === "string") {
         setTokens(sessionOrAccessToken, refreshToken);
         const profileRes = await authService.getMe();
@@ -119,12 +137,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [completeSession]
   );
 
+  const loginAsDemo = useCallback(
+    (role: DemoRole): User | null => {
+      if (!isDemoAuthEnabled()) return null;
+      const demoUser = setDemoUser(role);
+      if (demoUser) {
+        syncUser(demoUser);
+      }
+      return demoUser;
+    },
+    [syncUser]
+  );
+
   const logout = useCallback(async () => {
+    const activeDemo = getDemoUser();
     try {
-      await authService.logout();
+      if (!activeDemo) {
+        await authService.logout();
+      }
     } catch {
       // ignore network errors on logout
     } finally {
+      clearDemoUser();
       clearTokens();
       setUser(null);
       queryClient.clear();
@@ -148,6 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: Boolean(user),
         login,
         googleLogin,
+        loginAsDemo,
         completeSession,
         logout,
         refreshProfile,

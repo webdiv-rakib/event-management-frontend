@@ -8,14 +8,17 @@ import { toast } from "sonner";
 import { AuthTabs } from "@/components/auth/AuthTabs";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { AuthShell } from "@/components/layout/AuthShell";
+import { Badge } from "@/components/ui/Badge";
 import { PageLoader } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { isDemoAuthEnabled, type DemoRole } from "@/lib/demo-auth";
 import { getDefaultRouteForRole, type Role } from "@/types";
 
 const HAS_GOOGLE_CLIENT_ID = Boolean(
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()
 );
+const DEMO_ENABLED = isDemoAuthEnabled();
 
 function getSafeRedirect(role: Role, nextUrl: string | null): string {
   if (nextUrl && nextUrl.startsWith("/") && !nextUrl.startsWith("//")) {
@@ -25,10 +28,17 @@ function getSafeRedirect(role: Role, nextUrl: string | null): string {
 }
 
 function LoginForm() {
-  const { login, isAuthenticated, user } = useAuth();
+  const { login, loginAsDemo, isAuthenticated, user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get("next");
+
+  const handleDemoLogin = (role: DemoRole) => {
+    const demoUser = loginAsDemo(role);
+    if (!demoUser) return;
+    toast.success(`Signed in as ${demoUser.name}`);
+    router.push(getSafeRedirect(demoUser.role, nextUrl));
+  };
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -214,6 +224,44 @@ function LoginForm() {
             Apply &rarr;
           </Link>
         </div>
+
+        {DEMO_ENABLED && (
+          <div className="mt-5 rounded-[12px] border border-dashed border-[#F3B4C4] bg-[#FDE7EC]/35 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#141826]">
+                Dev preview login (no backend)
+              </p>
+              <Badge variant="warning">Dev only</Badge>
+            </div>
+            <p className="mt-1 text-[11px] text-[#5C6370]">
+              Preview protected dashboards locally without running the API
+              server. Automatically disabled in production.
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => handleDemoLogin("ORGANIZER")}
+                className="es-btn es-btn-sm h-9 px-2 text-xs"
+              >
+                Organizer
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDemoLogin("ADMIN")}
+                className="es-btn es-btn-sm h-9 px-2 text-xs"
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDemoLogin("ATTENDEE")}
+                className="es-btn es-btn-sm h-9 px-2 text-xs"
+              >
+                Attendee
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </AuthShell>
   );
