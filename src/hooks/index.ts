@@ -13,6 +13,7 @@ export {
   ORGANIZER_QUERY_KEYS,
   useDeleteEventMutation,
   useMyEvents,
+  useOrganizerAnalytics,
   useOrganizerAttendees,
   useOrganizerBookings,
   useUpdateEventStatusMutation,

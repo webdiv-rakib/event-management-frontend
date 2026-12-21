@@ -2,6 +2,8 @@ import { ApiError, axiosInstance } from "@/lib/axios";
 import type { ApiResponse } from "@/types";
 import type { EventItem } from "@/types/event";
 import type {
+  OrganizerAnalyticsData,
+  OrganizerAnalyticsParams,
   OrganizerAttendeeItem,
   OrganizerAttendeesParams,
   OrganizerBookingItem,
@@ -91,6 +93,60 @@ export const organizerService = {
     } catch (error) {
       if (error instanceof ApiError && error.statusCode === 404) {
         return { items: [], endpointPending: true };
+      }
+      throw error;
+    }
+  },
+
+  /**
+   * Fetches organizer analytics from BE-18.
+   * Gracefully returns empty analytics with endpointPending=true on 404 before backend route lands.
+   */
+  async getAnalytics(
+    params: OrganizerAnalyticsParams = {}
+  ): Promise<OrganizerAnalyticsData> {
+    try {
+      const cleanParams = Object.fromEntries(
+        Object.entries(params).filter(
+          ([, value]) => value !== undefined && value !== null && value !== ""
+        )
+      );
+      const { data } = await axiosInstance.get<
+        ApiResponse<Omit<OrganizerAnalyticsData, "endpointPending">>
+      >("/organizer/analytics", { params: cleanParams });
+
+      return {
+        summary: data.data?.summary ?? {
+          totalRevenue: 0,
+          ticketsSold: 0,
+          totalCapacity: 0,
+          checkedInCount: 0,
+          checkInRate: 0,
+          activeEvents: 0,
+        },
+        salesOverTime: Array.isArray(data.data?.salesOverTime)
+          ? data.data.salesOverTime
+          : [],
+        revenueByTier: Array.isArray(data.data?.revenueByTier)
+          ? data.data.revenueByTier
+          : [],
+        endpointPending: false,
+      };
+    } catch (error) {
+      if (error instanceof ApiError && error.statusCode === 404) {
+        return {
+          summary: {
+            totalRevenue: 0,
+            ticketsSold: 0,
+            totalCapacity: 0,
+            checkedInCount: 0,
+            checkInRate: 0,
+            activeEvents: 0,
+          },
+          salesOverTime: [],
+          revenueByTier: [],
+          endpointPending: true,
+        };
       }
       throw error;
     }

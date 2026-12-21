@@ -64,3 +64,40 @@ export interface OrganizerListResult<T> {
   items: T[];
   endpointPending: boolean;
 }
+
+export type AnalyticsRange = "7d" | "14d" | "30d" | "all";
+
+export interface SalesOverTimePoint {
+  date: string;
+  label: string;
+  revenue: number;
+  ticketsSold: number;
+}
+
+export interface TierRevenuePoint {
+  tierName: string;
+  revenue: number;
+  ticketsSold: number;
+  capacity: number;
+}
+
+export interface OrganizerAnalyticsSummary {
+  totalRevenue: number;
+  ticketsSold: number;
+  totalCapacity: number;
+  checkedInCount: number;
+  checkInRate: number;
+  activeEvents: number;
+}
+
+export interface OrganizerAnalyticsData {
+  summary: OrganizerAnalyticsSummary;
+  salesOverTime: SalesOverTimePoint[];
+  revenueByTier: TierRevenuePoint[];
+  endpointPending: boolean;
+}
+
+export interface OrganizerAnalyticsParams {
+  eventId?: string;
+  range?: AnalyticsRange;
+}

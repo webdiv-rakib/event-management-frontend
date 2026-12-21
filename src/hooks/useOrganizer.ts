@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EVENT_QUERY_KEYS } from "@/hooks/useEvents";
 import { organizerService } from "@/services/organizer.service";
 import type {
+  OrganizerAnalyticsParams,
   OrganizerAttendeesParams,
   OrganizerEventsParams,
 } from "@/types/organizer";
@@ -15,6 +16,8 @@ export const ORGANIZER_QUERY_KEYS = {
     ["organizer", "bookings", eventId || "all"] as const,
   attendees: (params: OrganizerAttendeesParams) =>
     ["organizer", "attendees", params] as const,
+  analytics: (params: OrganizerAnalyticsParams) =>
+    ["organizer", "analytics", params] as const,
 };
 
 export function useMyEvents(params: OrganizerEventsParams = {}) {
@@ -69,5 +72,12 @@ export function useOrganizerAttendees(params: OrganizerAttendeesParams = {}) {
   return useQuery({
     queryKey: ORGANIZER_QUERY_KEYS.attendees(params),
     queryFn: () => organizerService.getAttendees(params),
+  });
+}
+
+export function useOrganizerAnalytics(params: OrganizerAnalyticsParams = {}) {
+  return useQuery({
+    queryKey: ORGANIZER_QUERY_KEYS.analytics(params),
+    queryFn: () => organizerService.getAnalytics(params),
   });
 }
