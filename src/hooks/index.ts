@@ -9,3 +9,11 @@ export {
   useEventCategories,
   useUpdateEventMutation,
 } from "@/hooks/useEvents";
+export {
+  ORGANIZER_QUERY_KEYS,
+  useDeleteEventMutation,
+  useMyEvents,
+  useOrganizerAttendees,
+  useOrganizerBookings,
+  useUpdateEventStatusMutation,
+} from "@/hooks/useOrganizer";

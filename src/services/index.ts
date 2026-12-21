@@ -7,3 +7,4 @@ export {
   DEFAULT_EVENT_CATEGORIES,
   eventService,
 } from "@/services/event.service";
+export { organizerService } from "@/services/organizer.service";
