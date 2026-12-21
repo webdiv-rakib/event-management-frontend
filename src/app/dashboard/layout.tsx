@@ -1,3 +1,4 @@
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 
 export default function DashboardLayout({
@@ -5,5 +6,9 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <WorkspaceShell variant="attendee">{children}</WorkspaceShell>;
+  return (
+    <ProtectedRoute>
+      <WorkspaceShell variant="attendee">{children}</WorkspaceShell>
+    </ProtectedRoute>
+  );
 }

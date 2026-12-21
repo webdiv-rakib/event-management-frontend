@@ -1,6 +1,5 @@
 /**
  * API service modules barrel.
- * Centralized Axios-based service modules (authService, eventService, organizerService, etc.)
- * will be added here starting in FE-02.
+ * Feature services built on the centralized Axios client (`@/lib/axios`).
  */
-export {};
+export { authService } from "@/services/auth.service";

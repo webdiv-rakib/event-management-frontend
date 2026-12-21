@@ -7,6 +7,7 @@ import { LogOut, Menu, Search, User as UserIcon, X } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { PUBLIC_NAV_LINKS, ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { getDefaultRouteForRole } from "@/types";
 
 export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -15,8 +16,9 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
-  const workspaceHref = isAdmin ? ROUTES.ADMIN_DASHBOARD : ROUTES.DASHBOARD;
+  const workspaceHref = user
+    ? getDefaultRouteForRole(user.role)
+    : ROUTES.DASHBOARD;
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();

@@ -1,3 +1,4 @@
+import { OrganizerRoute } from "@/components/auth/RoleGuard";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 
 export default function OrganizerLayout({
@@ -5,5 +6,9 @@ export default function OrganizerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <WorkspaceShell variant="organizer">{children}</WorkspaceShell>;
+  return (
+    <OrganizerRoute>
+      <WorkspaceShell variant="organizer">{children}</WorkspaceShell>
+    </OrganizerRoute>
+  );
 }

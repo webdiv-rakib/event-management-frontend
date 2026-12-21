@@ -1,5 +1,18 @@
-export type Role = "SUPER_ADMIN" | "ADMIN" | "USER";
-export type UserStatus = "ACTIVE" | "BLOCKED" | "DELETED";
+export type Role =
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "ORGANIZER"
+  | "ATTENDEE"
+  | "EVENT_STAFF"
+  | "USER";
+
+export type UserStatus =
+  | "ACTIVE"
+  | "BLOCKED"
+  | "INACTIVE"
+  | "SUSPENDED"
+  | "DELETED";
+
 export type AuthProvider = "CREDENTIAL" | "GOOGLE";
 
 export interface User {
@@ -12,9 +25,15 @@ export interface User {
   authProvider: AuthProvider;
   emailVerified: boolean;
   needPasswordChange?: boolean;
-  imageUrl?: string;
+  imageUrl?: string | null;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface AuthSessionResponse {
+  user?: User;
+  accessToken?: string;
+  refreshToken?: string;
 }
 
 export interface PaginationMeta {
@@ -30,4 +49,18 @@ export interface ApiResponse<T> {
   message: string;
   data: T;
   meta?: PaginationMeta;
+}
+
+export function getDefaultRouteForRole(role: Role): string {
+  switch (role) {
+    case "SUPER_ADMIN":
+    case "ADMIN":
+      return "/admin";
+    case "ORGANIZER":
+      return "/organizer";
+    case "EVENT_STAFF":
+      return "/scanner";
+    default:
+      return "/dashboard";
+  }
 }

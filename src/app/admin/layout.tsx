@@ -1,3 +1,4 @@
+import { AdminRoute } from "@/components/auth/RoleGuard";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 
 export default function AdminLayout({
@@ -5,5 +6,9 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <WorkspaceShell variant="admin">{children}</WorkspaceShell>;
+  return (
+    <AdminRoute>
+      <WorkspaceShell variant="admin">{children}</WorkspaceShell>
+    </AdminRoute>
+  );
 }

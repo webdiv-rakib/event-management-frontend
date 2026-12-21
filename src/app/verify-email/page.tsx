@@ -6,7 +6,8 @@ import { Suspense, useState } from "react";
 import { Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
-import { apiRequest } from "@/lib/api";
+import { authService } from "@/services/auth.service";
+import { getDefaultRouteForRole } from "@/types";
 
 function VerifyEmailForm() {
   const router = useRouter();
@@ -22,18 +23,14 @@ function VerifyEmailForm() {
     e.preventDefault();
     setVerifying(true);
     try {
-      const res = await apiRequest<{
-        accessToken: string;
-        refreshToken: string;
-      }>("/auth/verify-email", {
-        method: "POST",
-        auth: false,
-        body: { email: email.trim().toLowerCase(), otp: otp.trim() },
+      const res = await authService.verifyEmail({
+        email: email.trim().toLowerCase(),
+        otp: otp.trim(),
       });
 
-      await completeSession(res.data.accessToken, res.data.refreshToken);
+      const loggedUser = await completeSession(res.data);
       toast.success("Email verified! Welcome aboard.");
-      router.push("/dashboard");
+      router.push(getDefaultRouteForRole(loggedUser.role));
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Verification failed"
@@ -50,11 +47,7 @@ function VerifyEmailForm() {
     }
     setResending(true);
     try {
-      await apiRequest("/auth/resend-otp", {
-        method: "POST",
-        auth: false,
-        body: { email: email.trim().toLowerCase() },
-      });
+      await authService.resendOtp({ email: email.trim().toLowerCase() });
       toast.success("New OTP sent to your email");
     } catch (error) {
       toast.error(
