@@ -3,17 +3,26 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { AuthTabs } from "@/components/auth/AuthTabs";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
+import { AuthShell } from "@/components/layout/AuthShell";
+import { PageLoader } from "@/components/ui/StateViews";
+import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
-import type { Role } from "@/types";
+import { getDefaultRouteForRole, type Role } from "@/types";
 
-const getRoleRedirect = (role: Role, nextUrl: string | null) => {
-  if (nextUrl && nextUrl.startsWith("/")) return nextUrl;
-  if (role === "ADMIN" || role === "SUPER_ADMIN") return "/admin";
-  return "/dashboard";
-};
+const HAS_GOOGLE_CLIENT_ID = Boolean(
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()
+);
+
+function getSafeRedirect(role: Role, nextUrl: string | null): string {
+  if (nextUrl && nextUrl.startsWith("/") && !nextUrl.startsWith("//")) {
+    return nextUrl;
+  }
+  return getDefaultRouteForRole(role);
+}
 
 function LoginForm() {
   const { login, isAuthenticated, user } = useAuth();
@@ -25,20 +34,39 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
 
   useEffect(() => {
     if (isAuthenticated && user) {
-      router.replace(getRoleRedirect(user.role, nextUrl));
+      router.replace(getSafeRedirect(user.role, nextUrl));
     }
   }, [isAuthenticated, user, nextUrl, router]);
 
+  const validate = () => {
+    const errors: { email?: string; password?: string } = {};
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errors.email = "Please enter a valid email address";
+    }
+    if (!password) {
+      errors.password = "Password is required";
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validate()) return;
+
     setSubmitting(true);
     try {
-      const loggedUser = await login(email.trim(), password);
+      const loggedUser = await login(email.trim().toLowerCase(), password);
       toast.success(`Welcome back, ${loggedUser.name}!`);
-      router.push(getRoleRedirect(loggedUser.role, nextUrl));
+      router.push(getSafeRedirect(loggedUser.role, nextUrl));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Login failed");
     } finally {
@@ -47,59 +75,104 @@ function LoginForm() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-3xl border border-slate-200 bg-white p-7 shadow-xs">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-            <LogIn className="h-5 w-5" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Sign In</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Access your account and dashboard
-          </p>
+    <AuthShell>
+      <div>
+        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
+          Welcome back
+        </h1>
+        <p className="mt-1.5 text-sm text-[#5C6370]">
+          Sign in to manage bookings, tickets, and events.
+        </p>
+
+        <div className="mt-6">
+          <AuthTabs active="login" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {HAS_GOOGLE_CLIENT_ID && (
+          <div className="mt-5">
+            <GoogleLoginButton
+              disabled={submitting}
+              onSuccess={(loggedUser) => {
+                toast.success(`Welcome, ${loggedUser.name}!`);
+                router.push(getSafeRedirect(loggedUser.role, nextUrl));
+              }}
+            />
+            <div className="relative my-5 flex items-center justify-center">
+              <div className="w-full border-t border-[#E6E8EC]" />
+              <span className="absolute bg-white px-3 text-xs font-medium text-[#8A909B]">
+                or with email
+              </span>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label
+              htmlFor="login-email"
+              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+            >
               Email
             </label>
             <input
+              id="login-email"
               type="email"
-              required
+              autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldErrors.email) {
+                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                }
+              }}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
+            {fieldErrors.email && (
+              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label
+                htmlFor="login-password"
+                className="text-[13px] font-medium text-[#353B47]"
+              >
                 Password
               </label>
               <Link
-                href="/forgot-password"
-                className="text-xs font-semibold text-indigo-600 hover:underline"
+                href={ROUTES.FORGOT_PASSWORD}
+                className="text-xs font-semibold text-[#D61F4E] hover:text-[#A8143A]"
               >
                 Forgot password?
               </Link>
             </div>
             <div className="relative">
               <input
+                id="login-password"
                 type={showPassword ? "text" : "password"}
-                required
+                autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      password: undefined,
+                    }));
+                  }
+                }}
                 placeholder="Enter your password"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 pr-10 text-sm outline-none focus:border-indigo-500"
+                className="es-input pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#8A909B] hover:text-[#141826]"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -108,39 +181,41 @@ function LoginForm() {
                 )}
               </button>
             </div>
+            {fieldErrors.password && (
+              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                {fieldErrors.password}
+              </p>
+            )}
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+            className="es-btn es-btn-primary h-12 w-full"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {submitting ? "Signing in..." : "Sign In"}
+            {submitting ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-        <div className="mt-5">
-          <GoogleLoginButton
-            disabled={submitting}
-            onSuccess={(loggedUser) => {
-              toast.success(`Welcome, ${loggedUser.name}!`);
-              router.push(getRoleRedirect(loggedUser.role, nextUrl));
-            }}
-          />
-        </div>
-
-        <p className="mt-6 text-center text-xs text-slate-500">
-          Don&apos;t have an account?{" "}
+        <div className="es-card-subtle mt-6 flex items-center justify-between gap-3 p-3.5">
+          <div>
+            <p className="text-xs font-semibold text-[#141826]">
+              Hosting events?
+            </p>
+            <p className="text-xs text-[#5C6370]">
+              Apply for an organizer account on EventSphere.
+            </p>
+          </div>
           <Link
-            href="/register"
-            className="font-bold text-indigo-600 hover:underline"
+            href={ROUTES.REGISTER}
+            className="shrink-0 text-xs font-semibold text-[#D61F4E] hover:text-[#A8143A]"
           >
-            Create one
+            Apply &rarr;
           </Link>
-        </p>
+        </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -148,9 +223,9 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
-        </div>
+        <AuthShell>
+          <PageLoader label="Loading sign in..." />
+        </AuthShell>
       }
     >
       <LoginForm />

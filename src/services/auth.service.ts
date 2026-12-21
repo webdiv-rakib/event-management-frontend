@@ -36,6 +36,16 @@ export interface ChangePasswordPayload {
   newPassword: string;
 }
 
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  otp: string;
+  newPassword: string;
+}
+
 export const authService = {
   async getMe(): Promise<ApiResponse<User>> {
     const { data } = await axiosInstance.get<ApiResponse<User>>("/auth/me");
@@ -116,6 +126,28 @@ export const authService = {
     const { data } = await axiosInstance.patch<ApiResponse<null>>(
       "/auth/change-password",
       payload
+    );
+    return data;
+  },
+
+  async forgotPassword(
+    payload: ForgotPasswordPayload
+  ): Promise<ApiResponse<null>> {
+    const { data } = await axiosInstance.post<ApiResponse<null>>(
+      "/auth/forgot-password",
+      payload,
+      { skipAuth: true }
+    );
+    return data;
+  },
+
+  async resetPassword(
+    payload: ResetPasswordPayload
+  ): Promise<ApiResponse<null>> {
+    const { data } = await axiosInstance.post<ApiResponse<null>>(
+      "/auth/reset-password",
+      payload,
+      { skipAuth: true }
     );
     return data;
   },

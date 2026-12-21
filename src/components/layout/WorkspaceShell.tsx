@@ -36,12 +36,12 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
+import { UserMenu } from "@/components/layout/UserMenu";
 import {
   WORKSPACE_CONFIGS,
   type NavIconKey,
   type WorkspaceVariant,
 } from "@/config/navigation";
-import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/format";
 
 function renderNavIcon(icon: NavIconKey) {
@@ -118,21 +118,11 @@ interface WorkspaceShellProps {
 
 export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
   const pathname = usePathname();
-  const { user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const config = WORKSPACE_CONFIGS[variant];
   const currentLabel = getBreadcrumbLabel(pathname, config.homeLabel);
-
-  const userInitials = user?.name
-    ? user.name
-        .split(" ")
-        .map((part) => part[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase()
-    : "ES";
 
   const isNavActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -326,19 +316,7 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
                 <span className="absolute top-1.5 right-2 h-[7px] w-[7px] rounded-full bg-[#E8194F]" />
               </button>
 
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E8EFFE] text-xs font-bold text-[#2952CC]">
-                  {userInitials}
-                </span>
-                <div className="hidden text-left sm:block">
-                  <p className="text-xs font-semibold leading-tight text-[#141826]">
-                    {user?.name || "Guest User"}
-                  </p>
-                  <p className="text-[11px] leading-tight text-[#5C6370]">
-                    {user?.role || config.sectionLabel}
-                  </p>
-                </div>
-              </div>
+              <UserMenu />
             </div>
           </div>
 

@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { LogOut, Menu, Search, User as UserIcon, X } from "lucide-react";
+import { LogOut, Menu, Search, X } from "lucide-react";
+import { toast } from "sonner";
 import { Logo } from "@/components/layout/Logo";
+import {
+  getRoleDisplay,
+  getRoleMenuLinks,
+  UserMenu,
+} from "@/components/layout/UserMenu";
+import { Badge } from "@/components/ui/Badge";
 import { PUBLIC_NAV_LINKS, ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getDefaultRouteForRole } from "@/types";
 
 export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -15,10 +21,6 @@ export function Navbar() {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
-
-  const workspaceHref = user
-    ? getDefaultRouteForRole(user.role)
-    : ROUTES.DASHBOARD;
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -34,6 +36,7 @@ export function Navbar() {
   const handleLogout = async () => {
     await logout();
     setMobileOpen(false);
+    toast.success("Signed out");
     router.push(ROUTES.LOGIN);
   };
 
@@ -44,6 +47,9 @@ export function Navbar() {
     }
     return pathname === cleanHref || pathname.startsWith(`${cleanHref}/`);
   };
+
+  const mobileRoleLinks = user ? getRoleMenuLinks(user.role) : [];
+  const mobileRoleInfo = user ? getRoleDisplay(user.role) : null;
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#ECEEF1] bg-white">
@@ -57,7 +63,7 @@ export function Navbar() {
               href={item.href}
               className={`text-sm font-medium transition ${
                 isLinkActive(item.href)
-                  ? "text-[#141826] font-semibold"
+                  ? "font-semibold text-[#141826]"
                   : "text-[#454B57] hover:text-[#141826]"
               }`}
             >
@@ -79,23 +85,7 @@ export function Navbar() {
           </form>
 
           {isAuthenticated && user ? (
-            <>
-              <Link
-                href={workspaceHref}
-                className="es-btn es-btn-sm"
-              >
-                <UserIcon className="h-3.5 w-3.5 text-[#E8194F]" />
-                <span className="max-w-[120px] truncate">{user.name}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                className="es-btn es-btn-sm hover:border-[#F3B4C4] hover:bg-[#FDE6EB] hover:text-[#A80E36]"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Logout
-              </button>
-            </>
+            <UserMenu />
           ) : (
             <>
               <Link href={ROUTES.MY_TICKETS} className="es-btn es-btn-sm">
@@ -152,23 +142,43 @@ export function Navbar() {
           </div>
 
           <div className="mt-3 border-t border-[#F0F1F3] pt-3">
-            {isAuthenticated && user ? (
-              <div className="flex flex-col gap-2">
-                <Link
-                  href={workspaceHref}
-                  onClick={() => setMobileOpen(false)}
-                  className="es-btn es-btn-sm w-full"
-                >
-                  <UserIcon className="h-3.5 w-3.5 text-[#E8194F]" />
-                  {user.name}
-                </Link>
+            {isAuthenticated && user && mobileRoleInfo ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between rounded-[12px] bg-[#FAFAFB] px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#141826]">
+                      {user.name}
+                    </p>
+                    <p className="truncate text-xs text-[#5C6370]">
+                      {user.email}
+                    </p>
+                  </div>
+                  <Badge variant={mobileRoleInfo.badgeVariant}>
+                    {mobileRoleInfo.label}
+                  </Badge>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  {mobileRoleLinks.map((item) => (
+                    <Link
+                      key={`${item.label}-${item.href}`}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-medium text-[#2A2F3A] hover:bg-[#F3F4F6]"
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="es-btn es-btn-sm w-full text-[#A80E36] hover:bg-[#FDE6EB]"
+                  className="es-btn es-btn-sm w-full border-[#F3B4C4] text-[#A80E36] hover:bg-[#FDE6EB]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Logout
+                  Log out
                 </button>
               </div>
             ) : (

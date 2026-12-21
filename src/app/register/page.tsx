@@ -2,38 +2,99 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Eye, EyeOff, Loader2, UserPlus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { AuthTabs } from "@/components/auth/AuthTabs";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
-import { apiRequest } from "@/lib/api";
+import { AuthShell } from "@/components/layout/AuthShell";
+import { ROUTES } from "@/config/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { authService } from "@/services/auth.service";
+import { getDefaultRouteForRole } from "@/types";
+
+const HAS_GOOGLE_CLIENT_ID = Boolean(
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()
+);
+
+interface RegisterErrors {
+  name?: string;
+  email?: string;
+  phone?: string;
+  password?: string;
+}
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { user, isAuthenticated } = useAuth();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<RegisterErrors>({});
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      router.replace(getDefaultRouteForRole(user.role));
+    }
+  }, [isAuthenticated, user, router]);
+
+  const passwordRules = [
+    {
+      label: "8–32 characters",
+      valid: password.length >= 8 && password.length <= 32,
+    },
+    { label: "Uppercase letter", valid: /[A-Z]/.test(password) },
+    { label: "Lowercase letter", valid: /[a-z]/.test(password) },
+    { label: "Number", valid: /[0-9]/.test(password) },
+    { label: "Special symbol", valid: /[^A-Za-z0-9]/.test(password) },
+  ];
+
+  const validate = () => {
+    const errors: RegisterErrors = {};
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedPhone = phone.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      errors.name = "Name must be between 2 and 100 characters";
+    }
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errors.email = "Please enter a valid email address";
+    }
+    if (trimmedPhone && (trimmedPhone.length < 6 || trimmedPhone.length > 20)) {
+      errors.phone = "Phone must be between 6 and 20 characters";
+    }
+    if (!passwordRules.every((rule) => rule.valid)) {
+      errors.password = "Please meet all password requirements below";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validate()) return;
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedPhone = phone.trim();
+
     setSubmitting(true);
     try {
-      await apiRequest("/auth/register", {
-        method: "POST",
-        auth: false,
-        body: {
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          password,
-          ...(phone.trim() ? { phone: phone.trim() } : {}),
-        },
+      // Strictly match backend RegisterZodSchema (no extra fields like `role`)
+      await authService.register({
+        name: name.trim(),
+        email: normalizedEmail,
+        password,
+        ...(trimmedPhone ? { phone: trimmedPhone } : {}),
       });
       toast.success("Verification OTP sent to your email!");
       router.push(
-        `/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`
+        `${ROUTES.VERIFY_EMAIL}?email=${encodeURIComponent(normalizedEmail)}`
       );
     } catch (error) {
       toast.error(
@@ -45,82 +106,153 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-3xl border border-slate-200 bg-white p-7 shadow-xs">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-            <UserPlus className="h-5 w-5" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Create Account
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Register with email OTP verification
-          </p>
+    <AuthShell>
+      <div>
+        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
+          Create account
+        </h1>
+        <p className="mt-1.5 text-sm text-[#5C6370]">
+          Join EventSphere to discover events and get instant QR passes.
+        </p>
+
+        <div className="mt-6">
+          <AuthTabs active="register" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {HAS_GOOGLE_CLIENT_ID && (
+          <div className="mt-5">
+            <GoogleLoginButton
+              text="signup_with"
+              disabled={submitting}
+              onSuccess={(loggedUser) => {
+                toast.success(`Welcome, ${loggedUser.name}!`);
+                router.push(getDefaultRouteForRole(loggedUser.role));
+              }}
+            />
+            <div className="relative my-5 flex items-center justify-center">
+              <div className="w-full border-t border-[#E6E8EC]" />
+              <span className="absolute bg-white px-3 text-xs font-medium text-[#8A909B]">
+                or with email
+              </span>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-              Full Name
+            <label
+              htmlFor="register-name"
+              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+            >
+              Full name
             </label>
             <input
+              id="register-name"
               type="text"
-              required
-              minLength={2}
+              autoComplete="name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (fieldErrors.name) {
+                  setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                }
+              }}
               placeholder="Your full name"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
+            {fieldErrors.name && (
+              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label
+              htmlFor="register-email"
+              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+            >
               Email
             </label>
             <input
+              id="register-email"
               type="email"
-              required
+              autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldErrors.email) {
+                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                }
+              }}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
+            {fieldErrors.email && (
+              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-              Phone (Optional)
+            <label
+              htmlFor="register-phone"
+              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+            >
+              Phone <span className="text-[#8A909B]">(optional)</span>
             </label>
             <input
+              id="register-phone"
               type="tel"
+              autoComplete="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (fieldErrors.phone) {
+                  setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                }
+              }}
               placeholder="01XXXXXXXXX"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
+            {fieldErrors.phone && (
+              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                {fieldErrors.phone}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label
+              htmlFor="register-password"
+              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+            >
               Password
             </label>
             <div className="relative">
               <input
+                id="register-password"
                 type={showPassword ? "text" : "password"}
-                required
-                minLength={8}
+                autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Min 8 chars, upper, lower, number, symbol"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 pr-10 text-sm outline-none focus:border-indigo-500"
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      password: undefined,
+                    }));
+                  }
+                }}
+                placeholder="Create a strong password"
+                className="es-input pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#8A909B] hover:text-[#141826]"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -129,39 +261,51 @@ export default function RegisterPage() {
                 )}
               </button>
             </div>
+            {fieldErrors.password && (
+              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                {fieldErrors.password}
+              </p>
+            )}
+
+            <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1">
+              {passwordRules.map((rule) => (
+                <li
+                  key={rule.label}
+                  className={`flex items-center gap-1.5 text-[11px] font-medium ${
+                    rule.valid ? "text-[#0B6635]" : "text-[#8A909B]"
+                  }`}
+                >
+                  <Check
+                    className={`h-3 w-3 shrink-0 ${
+                      rule.valid ? "text-[#12A150]" : "text-[#C8CCD3]"
+                    }`}
+                  />
+                  <span>{rule.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+            className="es-btn es-btn-primary h-12 w-full"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {submitting ? "Sending OTP..." : "Create Account"}
+            {submitting ? "Sending OTP..." : "Create account"}
           </button>
         </form>
 
-        <div className="mt-5">
-          <GoogleLoginButton
-            text="signup_with"
-            disabled={submitting}
-            onSuccess={(loggedUser) => {
-              toast.success(`Welcome, ${loggedUser.name}!`);
-              router.push("/dashboard");
-            }}
-          />
-        </div>
-
-        <p className="mt-6 text-center text-xs text-slate-500">
+        <p className="mt-5 text-center text-xs text-[#5C6370]">
           Already have an account?{" "}
           <Link
-            href="/login"
-            className="font-bold text-indigo-600 hover:underline"
+            href={ROUTES.LOGIN}
+            className="font-semibold text-[#D61F4E] hover:text-[#A8143A]"
           >
             Sign in
           </Link>
         </p>
       </div>
-    </div>
+    </AuthShell>
   );
 }

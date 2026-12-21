@@ -5,6 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
+import { AuthShell } from "@/components/layout/AuthShell";
+import { PageLoader } from "@/components/ui/StateViews";
+import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { authService } from "@/services/auth.service";
 import { getDefaultRouteForRole } from "@/types";
@@ -21,15 +24,23 @@ function VerifyEmailForm() {
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedOtp = otp.trim();
+
+    if (!/^\d{6}$/.test(trimmedOtp)) {
+      toast.error("Please enter a valid 6-digit OTP");
+      return;
+    }
+
     setVerifying(true);
     try {
       const res = await authService.verifyEmail({
-        email: email.trim().toLowerCase(),
-        otp: otp.trim(),
+        email: normalizedEmail,
+        otp: trimmedOtp,
       });
 
       const loggedUser = await completeSession(res.data);
-      toast.success("Email verified! Welcome aboard.");
+      toast.success("Email verified! Welcome to EventSphere.");
       router.push(getDefaultRouteForRole(loggedUser.role));
     } catch (error) {
       toast.error(
@@ -59,75 +70,85 @@ function VerifyEmailForm() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-3xl border border-slate-200 bg-white p-7 shadow-xs">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-            <MailCheck className="h-5 w-5" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Verify Your Email
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Enter the 6-digit OTP sent to your inbox
-          </p>
+    <AuthShell>
+      <div>
+        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#FDE7EC] text-[#E8194F]">
+          <MailCheck className="h-5 w-5" />
         </div>
+        <h1 className="mt-4 text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
+          Verify your email
+        </h1>
+        <p className="mt-1.5 text-sm text-[#5C6370]">
+          Enter the 6-digit OTP sent to your inbox to activate your account.
+        </p>
 
-        <form onSubmit={handleVerify} className="space-y-4">
+        <form onSubmit={handleVerify} className="mt-6 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label
+              htmlFor="verify-email"
+              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+            >
               Email
             </label>
             <input
+              id="verify-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-              6-Digit OTP
+            <label
+              htmlFor="verify-otp"
+              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+            >
+              6-digit OTP
             </label>
             <input
+              id="verify-otp"
               type="text"
+              inputMode="numeric"
               required
               maxLength={6}
               value={otp}
-              onChange={(e) => setOtp(e.target.value)}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
               placeholder="123456"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-center font-mono text-lg tracking-widest outline-none focus:border-indigo-500"
+              className="es-input text-center font-mono text-lg tracking-[0.35em]"
             />
           </div>
 
           <button
             type="submit"
             disabled={verifying}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+            className="es-btn es-btn-primary h-12 w-full"
           >
             {verifying && <Loader2 className="h-4 w-4 animate-spin" />}
-            {verifying ? "Verifying..." : "Verify & Continue"}
+            {verifying ? "Verifying..." : "Verify & continue"}
           </button>
         </form>
 
-        <div className="mt-4 flex items-center justify-between text-xs">
+        <div className="mt-5 flex items-center justify-between text-xs">
           <button
             type="button"
             disabled={resending}
             onClick={() => void handleResend()}
-            className="font-semibold text-indigo-600 hover:underline disabled:opacity-50"
+            className="font-semibold text-[#D61F4E] hover:text-[#A8143A] disabled:opacity-50"
           >
             {resending ? "Sending..." : "Resend OTP"}
           </button>
-          <Link href="/login" className="text-slate-500 hover:text-slate-800">
-            Back to login
+          <Link
+            href={ROUTES.LOGIN}
+            className="font-medium text-[#5C6370] hover:text-[#141826]"
+          >
+            Back to sign in
           </Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -135,9 +156,9 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
-        </div>
+        <AuthShell>
+          <PageLoader label="Loading verification..." />
+        </AuthShell>
       }
     >
       <VerifyEmailForm />
