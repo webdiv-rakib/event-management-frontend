@@ -5,13 +5,11 @@ export type DemoRole = "ORGANIZER" | "ADMIN" | "ATTENDEE";
 const DEMO_SESSION_KEY = "eventsphere_demo_user";
 
 /**
- * Strictly dev-only gate. Demo auth can NEVER run in production builds.
+ * Controlled strictly by NEXT_PUBLIC_ENABLE_DEMO_AUTH="true".
+ * Off by default; remove or set to "false" once the real backend is live.
  */
 export function isDemoAuthEnabled(): boolean {
-  return (
-    process.env.NODE_ENV !== "production" &&
-    process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true"
-  );
+  return process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true";
 }
 
 export const DEMO_USERS: Record<DemoRole, User> = {
