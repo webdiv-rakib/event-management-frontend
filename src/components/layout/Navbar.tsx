@@ -56,7 +56,7 @@ export function Navbar() {
       <div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:gap-8 lg:px-10">
         <Logo href={ROUTES.HOME} />
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {PUBLIC_NAV_LINKS.map((item) => (
             <Link
               key={item.label}
@@ -72,7 +72,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-3 md:flex">
+        <div className="ml-auto hidden items-center gap-3 lg:flex">
           <form onSubmit={handleSearch} className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8A909B]" />
             <input
@@ -80,7 +80,7 @@ export function Navbar() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search events"
-              className="h-10 w-[220px] rounded-[10px] border border-[#E1E4E8] bg-white pr-3 pl-9 text-sm text-[#141826] outline-none placeholder:text-[#8A909B] focus:border-[#E8194F] lg:w-[260px]"
+              className="h-10 w-[220px] rounded-[10px] border border-[#E1E4E8] bg-white pr-3 pl-9 text-sm text-[#141826] outline-none placeholder:text-[#8A909B] focus:border-[#E8194F] lg:w-[200px] xl:w-[260px]"
             />
           </form>
 
@@ -105,14 +105,14 @@ export function Navbar() {
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle menu"
-          className="es-icon-btn ml-auto md:hidden"
+          className="es-icon-btn ml-auto lg:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#ECEEF1] bg-white px-4 py-4 md:hidden">
+        <div className="border-t border-[#ECEEF1] bg-white px-4 py-4 lg:hidden">
           <form onSubmit={handleSearch} className="relative mb-3">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8A909B]" />
             <input
