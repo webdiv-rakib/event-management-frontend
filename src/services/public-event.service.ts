@@ -1,5 +1,6 @@
 import { ApiError, axiosInstance } from "@/lib/axios";
 import { normalizeEvent } from "@/lib/event-normalize";
+import { eventsSource } from "@/lib/data-mode";
 import { DEFAULT_EVENT_CATEGORIES, eventService } from "@/services/event.service";
 import type { ApiResponse } from "@/types";
 import type { EventCategory, EventItem } from "@/types/event";
@@ -15,13 +16,6 @@ export const EVENTS_PAGE_SIZE = 12;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * Single switch for public event/category data (Home and /events).
- * Until the backend event API is integrated, nothing here touches the network.
- */
-export function isEventsApiEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_EVENTS_API_ENABLED === "true";
-}
 
 /**
  * Assumed endpoint: GET /events with PublicEventsParams as the query string.
@@ -33,8 +27,14 @@ export const publicEventService = {
     const limit = params.limit ?? EVENTS_PAGE_SIZE;
     const page = params.page ?? 1;
 
-    if (!isEventsApiEnabled()) {
+    const source = eventsSource();
+    if (source === "off") {
       return { events: [], meta: { page, limit, total: 0, totalPages: 0 } };
+    }
+    if (source === "demo") {
+      const demo = await import("@/demo/api");
+      const result = demo.listEvents({ ...params, limit, page });
+      return { events: result.data.map(normalizeEvent), meta: result.meta };
     }
 
     const cleanParams = Object.fromEntries(
@@ -65,8 +65,14 @@ export const publicEventService = {
    * ApiResponse<ApiEvent>. A 404 rejects with ApiError(404).
    */
   async getEventDetail(id: string): Promise<EventDetailResult> {
-    if (!isEventsApiEnabled()) return { available: false };
+    const source = eventsSource();
+    if (source === "off") return { available: false };
     if (!UUID_RE.test(id)) throw new ApiError(404, "Event not found");
+    if (source === "demo") {
+      const raw = (await import("@/demo/api")).getEvent(id);
+      if (!raw) throw new ApiError(404, "Event not found");
+      return { available: true, event: normalizeEvent(raw) };
+    }
 
     const { data } = await axiosInstance.get<ApiResponse<ApiEvent>>(
       `/events/${id}`,
@@ -82,7 +88,7 @@ export const publicEventService = {
 
   /** Categories: static defaults, no request, while the API is off. */
   async listCategories(): Promise<EventCategory[]> {
-    if (!isEventsApiEnabled()) return DEFAULT_EVENT_CATEGORIES;
+    if (eventsSource() !== "api") return DEFAULT_EVENT_CATEGORIES;
     const { categories } = await eventService.getCategories();
     return categories;
   },

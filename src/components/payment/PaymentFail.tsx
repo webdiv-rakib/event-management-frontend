@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Ban, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { PaymentGate } from "@/components/payment/PaymentGate";
 import { ResultFrame, ResultHeader } from "@/components/payment/ResultFrame";
 import { ErrorState } from "@/components/ui/StateViews";
@@ -137,8 +138,11 @@ function FailContent({ bookingId, reason }: { bookingId: string; reason: string 
 
 export function PaymentFail() {
   return (
-    <PaymentGate>
-      {({ bookingId, reason }) => <FailContent bookingId={bookingId} reason={reason} />}
-    </PaymentGate>
+    <>
+      <DemoLabel areas={["booking"]} />
+      <PaymentGate>
+        {({ bookingId, reason }) => <FailContent bookingId={bookingId} reason={reason} />}
+      </PaymentGate>
+    </>
   );
 }

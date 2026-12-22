@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { isEventsApiEnabled } from "@/services/public-event.service";
+import { isEventsAvailable } from "@/lib/data-mode";
 import { reviewService } from "@/services/review.service";
 import type { SubmitReviewInput } from "@/types/review";
 
@@ -11,7 +11,7 @@ export function useEventReviews(eventId: string | null, page: number) {
   return useQuery({
     queryKey: [...REVIEWS_QUERY_KEY(eventId ?? ""), page],
     queryFn: () => reviewService.getReviews(eventId as string, page),
-    enabled: Boolean(eventId) && isEventsApiEnabled(),
+    enabled: Boolean(eventId) && isEventsAvailable(),
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     retry: false,

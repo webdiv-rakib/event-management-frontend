@@ -1,6 +1,6 @@
 import { axiosInstance } from "@/lib/axios";
 import { toNumber } from "@/lib/event-normalize";
-import { isBookingApiEnabled } from "@/services/booking.service";
+import { bookingSource } from "@/lib/data-mode";
 import type { ApiResponse } from "@/types";
 import type {
   ApiOrder,
@@ -15,7 +15,7 @@ import type {
 /**
  * ASSUMED ENDPOINTS (backend not merged; all paths live here only). Both are
  * scoped to the signed-in user by the server and gated by
- * NEXT_PUBLIC_BOOKING_API_ENABLED: when it is off nothing is requested.
+ * NEXT_PUBLIC_BOOKING_API_ENABLED: when it is off nothing is requested (or demo data is used, see data-mode.ts).
  *
  *   GET /tickets/my     -> ApiResponse<ApiTicket[]>  (all of the user's tickets, no paging)
  *     ApiTicket: { id, ticketCode (BE-15; ticketNumber as fallback), status: VALID|CHECKED_IN|CANCELLED,
@@ -125,6 +125,10 @@ export function normalizeOrder(raw: ApiOrder): Order | null {
 export const ticketService = {
   /** Asks to cancel a whole booking and refund it. The server decides eligibility. */
   async requestRefund(bookingId: string, reason: string): Promise<RefundStatus> {
+    if (bookingSource() === "demo") {
+      const result = await (await import("@/demo/api")).requestRefund(bookingId, reason);
+      return toRefundStatus(result.refundStatus) ?? "PENDING";
+    }
     const { data } = await axiosInstance.post<ApiResponse<{ refundStatus?: string }>>(
       PATHS.requestRefund(bookingId),
       { reason }
@@ -133,14 +137,24 @@ export const ticketService = {
   },
 
   async getMyTickets(): Promise<Ticket[]> {
-    if (!isBookingApiEnabled()) return [];
+    const source = bookingSource();
+    if (source === "off") return [];
+    if (source === "demo") {
+      const rows = (await import("@/demo/api")).getMyTickets();
+      return rows.map(normalizeTicket).filter((t): t is Ticket => t !== null);
+    }
     const { data } = await axiosInstance.get<ApiResponse<ApiTicket[]>>(PATHS.myTickets);
     const rows = Array.isArray(data.data) ? data.data : [];
     return rows.map(normalizeTicket).filter((t): t is Ticket => t !== null);
   },
 
   async getMyOrders(): Promise<Order[]> {
-    if (!isBookingApiEnabled()) return [];
+    const source = bookingSource();
+    if (source === "off") return [];
+    if (source === "demo") {
+      const rows = (await import("@/demo/api")).getMyOrders();
+      return rows.map(normalizeOrder).filter((o): o is Order => o !== null);
+    }
     const { data } = await axiosInstance.get<ApiResponse<ApiOrder[]>>(PATHS.myOrders);
     const rows = Array.isArray(data.data) ? data.data : [];
     return rows.map(normalizeOrder).filter((o): o is Order => o !== null);

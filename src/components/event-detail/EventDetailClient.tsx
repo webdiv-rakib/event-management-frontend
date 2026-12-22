@@ -13,6 +13,7 @@ import {
 import { EventImage, StockBadge } from "@/components/events/EventCard";
 import { EventDetailSkeleton } from "@/components/event-detail/EventDetailSkeleton";
 import { ShareButton } from "@/components/event-detail/ShareButton";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { TicketPanel } from "@/components/event-detail/TicketPanel";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
@@ -101,6 +102,7 @@ function EventDetailView({ event }: { event: NormalizedEvent }) {
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pb-14">
+      <DemoLabel areas={["events", "booking"]} bare />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <li>

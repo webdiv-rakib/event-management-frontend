@@ -6,16 +6,17 @@ import { RoleGuard } from "@/components/auth/RoleGuard";
 import { CheckoutShell } from "@/components/checkout/CheckoutShell";
 import { PaymentStep } from "@/components/checkout/PaymentStep";
 import { TicketsStep } from "@/components/checkout/TicketsStep";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { EmptyState } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { isValidBookingId, isValidEventId, loginUrlFor } from "@/lib/checkout";
-import { isBookingApiEnabled } from "@/services/booking.service";
+import { isBookingAvailable } from "@/lib/data-mode";
 
 export function CheckoutClient() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  if (!isBookingApiEnabled()) {
+  if (!isBookingAvailable()) {
     return (
       <div className="mx-auto w-full max-w-[640px] px-4 py-16 sm:px-6">
         <h1 className="sr-only">Checkout</h1>
@@ -58,11 +59,14 @@ export function CheckoutClient() {
   }
 
   return (
-    <RoleGuard
+    <>
+      <DemoLabel areas={["events", "booking"]} />
+      <RoleGuard
       allowedRoles={["ATTENDEE", "USER", "ORGANIZER", "ADMIN", "SUPER_ADMIN"]}
       redirectTo={loginUrlFor(returnTo)}
     >
-      {content}
-    </RoleGuard>
+        {content}
+      </RoleGuard>
+    </>
   );
 }

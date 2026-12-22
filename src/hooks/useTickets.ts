@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { isBookingApiEnabled } from "@/services/booking.service";
+import { isBookingAvailable } from "@/lib/data-mode";
 import { ticketService } from "@/services/ticket.service";
 
 export const MY_TICKETS_QUERY_KEY = ["my-tickets"] as const;
@@ -11,7 +11,7 @@ export function useMyTickets(enabled = true) {
   return useQuery({
     queryKey: MY_TICKETS_QUERY_KEY,
     queryFn: ticketService.getMyTickets,
-    enabled: enabled && isBookingApiEnabled(),
+    enabled: enabled && isBookingAvailable(),
     staleTime: 30 * 1000,
     retry: false,
   });
@@ -21,7 +21,7 @@ export function useMyOrders(enabled = true) {
   return useQuery({
     queryKey: MY_ORDERS_QUERY_KEY,
     queryFn: ticketService.getMyOrders,
-    enabled: enabled && isBookingApiEnabled(),
+    enabled: enabled && isBookingAvailable(),
     staleTime: 30 * 1000,
     retry: false,
   });

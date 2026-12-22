@@ -1,5 +1,7 @@
 import { ApiError, axiosInstance } from "@/lib/axios";
+import { bookingSource } from "@/lib/data-mode";
 import { toNumber } from "@/lib/event-normalize";
+import { publicEventService } from "@/services/public-event.service";
 import type { ApiResponse } from "@/types";
 import type {
   ApiBooking,
@@ -9,14 +11,6 @@ import type {
   PromoValidation,
   ValidatePromoInput,
 } from "@/types/booking";
-
-/**
- * Single switch for the booking flow. While it is not "true", no booking,
- * promo or payment request is ever made and /checkout shows "booking opens soon".
- */
-export function isBookingApiEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_BOOKING_API_ENABLED === "true";
-}
 
 /**
  * ASSUMED ENDPOINTS (backend not merged; all paths live here only):
@@ -110,6 +104,11 @@ export function describeBookingError(error: unknown): BookingErrorInfo {
 
 export const bookingService = {
   async createBooking(input: CreateBookingInput): Promise<Booking> {
+    if (bookingSource() === "demo") {
+      const detail = await publicEventService.getEventDetail(input.eventId);
+      if (!detail.available) throw new ApiError(404, "We could not find this event.");
+      return normalizeBooking((await import("@/demo/api")).createBooking(input, detail.event));
+    }
     const { data } = await axiosInstance.post<ApiResponse<ApiBooking>>(
       PATHS.bookings,
       {
@@ -123,6 +122,9 @@ export const bookingService = {
   },
 
   async getBooking(id: string): Promise<Booking> {
+    if (bookingSource() === "demo") {
+      return normalizeBooking((await import("@/demo/api")).getBooking(id));
+    }
     const { data } = await axiosInstance.get<ApiResponse<ApiBooking>>(
       PATHS.booking(id)
     );
@@ -130,6 +132,20 @@ export const bookingService = {
   },
 
   async validatePromo(input: ValidatePromoInput): Promise<PromoValidation> {
+    if (bookingSource() === "demo") {
+      // Without a booking, price the preview from the event's tiers.
+      let subtotal: number | null = null;
+      if (!input.bookingId) {
+        const detail = await publicEventService.getEventDetail(input.eventId);
+        if (detail.available) {
+          subtotal = (input.items ?? []).reduce((sum, line) => {
+            const tier = detail.event.ticketTypes.find((t) => t.id === line.ticketTypeId);
+            return sum + (tier ? tier.price * line.quantity : 0);
+          }, 0);
+        }
+      }
+      return (await import("@/demo/api")).validatePromo(input, subtotal);
+    }
     const { data } = await axiosInstance.post<
       ApiResponse<{ code?: string; discountAmount?: number | string }>
     >(PATHS.validatePromo, input);
@@ -140,6 +156,9 @@ export const bookingService = {
   },
 
   async removePromo(bookingId: string): Promise<Booking> {
+    if (bookingSource() === "demo") {
+      return normalizeBooking((await import("@/demo/api")).removePromo(bookingId));
+    }
     const { data } = await axiosInstance.delete<ApiResponse<ApiBooking>>(
       PATHS.bookingPromo(bookingId)
     );
@@ -148,6 +167,13 @@ export const bookingService = {
 
   /** Starts payment and returns the https gateway URL to redirect to. */
   async initiatePayment(bookingId: string): Promise<string> {
+    if (bookingSource() === "demo") {
+      // Demo mode: no gateway. Only our own success page path is accepted here;
+      // real gateway URLs still go through parseGatewayUrl (https only) below.
+      const path = await (await import("@/demo/api")).initiatePayment(bookingId);
+      if (!path.startsWith("/payment/")) throw new ApiError(502, "Demo payment failed.");
+      return path;
+    }
     const { data } = await axiosInstance.post<
       ApiResponse<{ paymentUrl?: string; redirectUrl?: string; gatewayUrl?: string }>
     >(PATHS.initiatePayment, { bookingId });

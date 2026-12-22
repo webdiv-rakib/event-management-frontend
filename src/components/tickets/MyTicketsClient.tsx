@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { CalendarClock, Search, Ticket as TicketIcon } from "lucide-react";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { OrderHistory } from "@/components/tickets/OrderHistory";
 import { TicketListItem } from "@/components/tickets/TicketListItem";
 import { TicketPanel } from "@/components/tickets/TicketPanel";
@@ -12,7 +13,7 @@ import { useNow } from "@/hooks/useNow";
 import { useMyOrders, useMyTickets } from "@/hooks/useTickets";
 import { cn } from "@/lib/format";
 import { groupTickets, ticketPosition, TICKET_TABS, withRefunds, type TicketTab } from "@/lib/tickets";
-import { isBookingApiEnabled } from "@/services/booking.service";
+import { isBookingAvailable } from "@/lib/data-mode";
 
 const EMPTY_COPY: Record<TicketTab, { title: string; description: string }> = {
   upcoming: {
@@ -45,11 +46,16 @@ function Heading() {
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
-  return <div className="px-4 pt-6 pb-10 sm:px-6 lg:px-9">{children}</div>;
+  return (
+    <div className="px-4 pt-6 pb-10 sm:px-6 lg:px-9">
+      <DemoLabel areas={["events", "booking"]} bare />
+      {children}
+    </div>
+  );
 }
 
 export function MyTicketsClient() {
-  const enabled = isBookingApiEnabled();
+  const enabled = isBookingAvailable();
   const tickets = useMyTickets();
   const orders = useMyOrders();
   const { isError, refetch } = tickets;

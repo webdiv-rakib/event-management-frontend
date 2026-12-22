@@ -1,6 +1,6 @@
 import { axiosInstance } from "@/lib/axios";
 import { toNumber } from "@/lib/event-normalize";
-import { isEventsApiEnabled } from "@/services/public-event.service";
+import { eventsSource } from "@/lib/data-mode";
 import type { ApiResponse } from "@/types";
 import type {
   ApiReview,
@@ -45,9 +45,45 @@ function normalizeReview(raw: ApiReview): Review | null {
   };
 }
 
+/** Turns the raw reviews payload (API or demo) into display data. */
+function parseReviews(
+  body: ApiReviewsData,
+  meta: { page?: number; total?: number; totalPages?: number } | undefined,
+  page: number
+): ReviewsPage {
+  const reviews = (body.reviews ?? [])
+    .map(normalizeReview)
+    .filter((r): r is Review => r !== null);
+  const count = toNumber(body.totalReviews ?? body.count) ?? meta?.total ?? reviews.length;
+  const average = toNumber(body.averageRating ?? body.average);
+  let breakdown: ReviewsPage["summary"]["breakdown"] = null;
+  if (body.ratingBreakdown) {
+    const b = body.ratingBreakdown;
+    breakdown = {
+      1: toNumber(b["1"]) ?? 0,
+      2: toNumber(b["2"]) ?? 0,
+      3: toNumber(b["3"]) ?? 0,
+      4: toNumber(b["4"]) ?? 0,
+      5: toNumber(b["5"]) ?? 0,
+    };
+  }
+  return {
+    summary: { average: average !== null && count > 0 ? average : null, count, breakdown },
+    reviews,
+    myReview: body.myReview ? normalizeReview(body.myReview) : null,
+    page: meta?.page ?? page,
+    totalPages: meta?.totalPages ?? (reviews.length > 0 ? 1 : 0),
+  };
+}
+
 export const reviewService = {
   async getReviews(eventId: string, page: number): Promise<ReviewsPage> {
-    if (!isEventsApiEnabled()) {
+    const source = eventsSource();
+    if (source === "demo") {
+      const { data, meta } = (await import("@/demo/api")).getReviews(eventId, page, REVIEWS_PAGE_SIZE);
+      return parseReviews(data, meta, page);
+    }
+    if (source === "off") {
       return {
         summary: { average: null, count: 0, breakdown: null },
         reviews: [],
@@ -60,33 +96,14 @@ export const reviewService = {
       PATHS.reviews(eventId),
       { params: { page, limit: REVIEWS_PAGE_SIZE } }
     );
-    const body = data.data ?? {};
-    const reviews = (body.reviews ?? [])
-      .map(normalizeReview)
-      .filter((r): r is Review => r !== null);
-    const count = toNumber(body.totalReviews ?? body.count) ?? data.meta?.total ?? reviews.length;
-    const average = toNumber(body.averageRating ?? body.average);
-    let breakdown: ReviewsPage["summary"]["breakdown"] = null;
-    if (body.ratingBreakdown) {
-      const b = body.ratingBreakdown;
-      breakdown = {
-        1: toNumber(b["1"]) ?? 0,
-        2: toNumber(b["2"]) ?? 0,
-        3: toNumber(b["3"]) ?? 0,
-        4: toNumber(b["4"]) ?? 0,
-        5: toNumber(b["5"]) ?? 0,
-      };
-    }
-    return {
-      summary: { average: average !== null && count > 0 ? average : null, count, breakdown },
-      reviews,
-      myReview: body.myReview ? normalizeReview(body.myReview) : null,
-      page: data.meta?.page ?? page,
-      totalPages: data.meta?.totalPages ?? (reviews.length > 0 ? 1 : 0),
-    };
+    return parseReviews(data.data ?? {}, data.meta, page);
   },
 
   async submitReview(eventId: string, input: SubmitReviewInput): Promise<void> {
+    if (eventsSource() === "demo") {
+      await (await import("@/demo/api")).submitReview(eventId, input);
+      return;
+    }
     await axiosInstance.post(PATHS.reviews(eventId), {
       rating: input.rating,
       comment: input.comment,

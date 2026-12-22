@@ -1,4 +1,5 @@
 import { formatLongDate, formatTime, getEventZone } from "@/lib/event-detail-format";
+import { isDemoToken } from "@/lib/data-mode";
 import { buildQrMatrix, drawQr, QR_QUIET_ZONE } from "@/lib/qr";
 import { canShowQr, venueLabel } from "@/lib/tickets";
 import type { Ticket } from "@/types/ticket";
@@ -82,7 +83,7 @@ export async function renderPassCanvas(ticket: Ticket): Promise<HTMLCanvasElemen
   ctx.fillRect(0, 330, W, 8);
   ctx.fillStyle = "#d5d8de";
   ctx.font = `600 26px ${FONT}`;
-  ctx.fillText("EVENTSPHERE  ·  ADMIT ONE", pad, 84);
+  ctx.fillText(isDemoToken(ticket.qrToken) ? "EVENTSPHERE  ·  DEMO TICKET" : "EVENTSPHERE  ·  ADMIT ONE", pad, 84);
   ctx.fillStyle = "#ffffff";
   ctx.font = `700 54px ${FONT}`;
   const titleLines = wrap(ctx, ticket.event.title, W - pad * 2, 3);
@@ -134,6 +135,20 @@ export async function renderPassCanvas(ticket: Ticket): Promise<HTMLCanvasElemen
   ctx.strokeRect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4);
   drawQr(ctx, matrix, qrX, qrY, modulePx);
 
+  // Demo passes are stamped so nobody can mistake them for a real ticket.
+  if (isDemoToken(ticket.qrToken)) {
+    ctx.save();
+    ctx.translate(W / 2, qrY + qrSize / 2);
+    ctx.rotate(-Math.PI / 9);
+    ctx.fillStyle = "rgba(232, 25, 79, 0.16)";
+    ctx.font = `800 150px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("DEMO", 0, 0);
+    ctx.restore();
+    ctx.textBaseline = "alphabetic";
+  }
+
   // Ticket ID and note
   ctx.textAlign = "center";
   ctx.fillStyle = muted;
@@ -144,7 +159,13 @@ export async function renderPassCanvas(ticket: Ticket): Promise<HTMLCanvasElemen
   ctx.fillText(ticket.ticketNumber, W / 2, qrY + qrSize + 100);
   ctx.fillStyle = muted;
   ctx.font = `400 22px ${FONT}`;
-  ctx.fillText("Show this QR at the gate. It is signed and can be used once.", W / 2, H - 48);
+  ctx.fillText(
+    isDemoToken(ticket.qrToken)
+      ? "DEMO TICKET — NOT VALID FOR ENTRY. Sample data only."
+      : "Show this QR at the gate. It is signed and can be used once.",
+    W / 2,
+    H - 48
+  );
   ctx.textAlign = "left";
 
   return canvas;

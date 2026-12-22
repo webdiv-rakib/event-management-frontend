@@ -13,8 +13,7 @@ import { useMyTickets } from "@/hooks/useTickets";
 import { loginUrlFor } from "@/lib/checkout";
 import { cn } from "@/lib/format";
 import { formatReviewDate } from "@/lib/review";
-import { isBookingApiEnabled } from "@/services/booking.service";
-import { isEventsApiEnabled } from "@/services/public-event.service";
+import { isBookingAvailable, isEventsAvailable } from "@/lib/data-mode";
 import type { Review, ReviewSummary } from "@/types/review";
 
 function ReviewItem({ review, mine }: { review: Review; mine: boolean }) {
@@ -75,13 +74,13 @@ interface ReviewsSectionProps {
 }
 
 export function ReviewsSection({ eventId, eventTitle, eventEnded }: ReviewsSectionProps) {
-  const enabled = isEventsApiEnabled();
+  const enabled = isEventsAvailable();
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuth();
   const [page, setPage] = useState(1);
   const list = useEventReviews(eventId, page);
   const first = useEventReviews(eventId, 1);
-  const bookingOn = isBookingApiEnabled();
+  const bookingOn = isBookingAvailable();
   const tickets = useMyTickets(isAuthenticated && eventEnded);
 
   // Flag off: no section at all, and (above) no request is made.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarX, SearchX, SlidersHorizontal, Search } from "lucide-react";
 import { ActiveFilterChips, buildChips } from "@/components/events/ActiveFilterChips";
 import { CategoryPills } from "@/components/events/CategoryPills";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { DebouncedInput } from "@/components/events/DebouncedInput";
 import { EventCard } from "@/components/events/EventCard";
 import { EventFilterFields } from "@/components/events/EventFilterFields";
@@ -117,6 +118,7 @@ export function EventsPageClient() {
 
   return (
     <div className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 lg:px-10">
+      <DemoLabel areas={["events"]} bare />
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <h1 className="text-3xl font-bold tracking-[-0.02em] text-(--es-ink) sm:text-4xl">
           All events

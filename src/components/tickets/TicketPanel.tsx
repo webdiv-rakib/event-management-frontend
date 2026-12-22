@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, Download, Loader2, QrCode as QrIcon, TicketX } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +14,8 @@ import {
   getEventZone,
 } from "@/lib/event-detail-format";
 import { downloadTicketPdf } from "@/lib/ticket-pass";
+import { ROUTES } from "@/config/navigation";
+import { isDemoToken } from "@/lib/data-mode";
 import { getRefundEligibility } from "@/lib/refund";
 import { canShowQr, isEventOver, REFUND_STATUS_META, ticketBadge, venueLabel } from "@/lib/tickets";
 import type { Order, Ticket } from "@/types/ticket";
@@ -150,8 +153,15 @@ export function TicketPanel({ ticket, position, now, order, siblings }: TicketPa
             {downloading ? "Preparing PDF…" : "Download PDF"}
           </button>
         ) : null}
+        {ticket.event.id && (
+          <Link href={ROUTES.EVENT_DETAIL(ticket.event.id)} className="es-btn es-btn-sm">
+            View event
+          </Link>
+        )}
         <p className="min-w-[200px] flex-1 text-xs leading-relaxed text-(--es-muted)">
-          {showQr
+          {showQr && isDemoToken(ticket.qrToken)
+            ? "DEMO ticket: this QR is sample data and is not valid for entry."
+            : showQr
             ? over
               ? "This event has ended. The QR is kept here for your records."
               : "This QR is signed and single-use. Show it at the gate with your screen brightness up."

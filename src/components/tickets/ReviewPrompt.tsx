@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useEventReviews } from "@/hooks/useReviews";
 import { formatReviewDate } from "@/lib/review";
-import { isEventsApiEnabled } from "@/services/public-event.service";
+import { isEventsAvailable } from "@/lib/data-mode";
 import type { Ticket } from "@/types/ticket";
 
 /**
@@ -20,7 +20,7 @@ export function ReviewPrompt({ ticket }: { ticket: Ticket }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const { data } = useEventReviews(eventId, 1);
-  if (!isEventsApiEnabled() || !eventId || !data) return null;
+  if (!isEventsAvailable() || !eventId || !data) return null;
 
   const mine =
     data.myReview ?? data.reviews.find((r) => r.userId === "me" || (user && r.userId === user.id)) ?? null;

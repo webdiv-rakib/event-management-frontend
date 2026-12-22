@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, Clock, Loader2, RefreshCw, TicketX } from "lucide-react";
 import { BookingSummaryCard } from "@/components/payment/BookingSummaryCard";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { PaymentGate } from "@/components/payment/PaymentGate";
 import { ResultFrame, ResultHeader } from "@/components/payment/ResultFrame";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
@@ -183,5 +184,10 @@ function SuccessContent({ bookingId }: { bookingId: string }) {
 }
 
 export function PaymentSuccess() {
-  return <PaymentGate>{({ bookingId }) => <SuccessContent bookingId={bookingId} />}</PaymentGate>;
+  return (
+    <>
+      <DemoLabel areas={["booking"]} />
+      <PaymentGate>{({ bookingId }) => <SuccessContent bookingId={bookingId} />}</PaymentGate>
+    </>
+  );
 }

@@ -7,7 +7,7 @@ import { ResultFrame } from "@/components/payment/ResultFrame";
 import { EmptyState } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { isValidBookingId, loginUrlFor } from "@/lib/checkout";
-import { isBookingApiEnabled } from "@/services/booking.service";
+import { isBookingAvailable } from "@/lib/data-mode";
 
 interface PaymentGateProps {
   /** Receives the validated booking id and the raw `reason` value (fail page only). */
@@ -22,7 +22,7 @@ export function PaymentGate({ children }: PaymentGateProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  if (!isBookingApiEnabled()) {
+  if (!isBookingAvailable()) {
     return (
       <ResultFrame>
         <EmptyState
