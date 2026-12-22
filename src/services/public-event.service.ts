@@ -2,10 +2,15 @@ import { axiosInstance } from "@/lib/axios";
 import { DEFAULT_EVENT_CATEGORIES, eventService } from "@/services/event.service";
 import type { ApiResponse } from "@/types";
 import type { EventCategory, EventItem } from "@/types/event";
-import type { PublicEventsParams } from "@/types/public-event";
+import type {
+  PublicEventsPage,
+  PublicEventsParams,
+} from "@/types/public-event";
+
+export const EVENTS_PAGE_SIZE = 12;
 
 /**
- * Single switch for public event/category data on Home (and FE-09 later).
+ * Single switch for public event/category data (Home and /events).
  * Until the backend event API is integrated, nothing here touches the network.
  */
 function isEventsApiEnabled(): boolean {
@@ -14,11 +19,17 @@ function isEventsApiEnabled(): boolean {
 
 /**
  * Assumed endpoint: GET /events with PublicEventsParams as the query string.
- * Assumed response: ApiResponse<EventItem[]> with PUBLISHED, PUBLIC events only.
+ * Assumed response: ApiResponse<EventItem[]> with a PaginationMeta in `meta`,
+ * PUBLISHED and PUBLIC events only. Filtering, sorting and paging are server-side.
  */
 export const publicEventService = {
-  async listEvents(params: PublicEventsParams = {}): Promise<EventItem[]> {
-    if (!isEventsApiEnabled()) return [];
+  async listEventsPage(params: PublicEventsParams = {}): Promise<PublicEventsPage> {
+    const limit = params.limit ?? EVENTS_PAGE_SIZE;
+    const page = params.page ?? 1;
+
+    if (!isEventsApiEnabled()) {
+      return { events: [], meta: { page, limit, total: 0, totalPages: 0 } };
+    }
 
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(
@@ -29,10 +40,23 @@ export const publicEventService = {
       "/events",
       { params: cleanParams, skipAuth: true }
     );
-    return Array.isArray(data.data) ? data.data : [];
+    const events = Array.isArray(data.data) ? data.data : [];
+    return {
+      events,
+      meta: data.meta ?? {
+        page,
+        limit,
+        total: events.length,
+        totalPages: events.length > 0 ? 1 : 0,
+      },
+    };
   },
 
-  /** Categories for Home: static defaults, no request, while the API is off. */
+  async listEvents(params: PublicEventsParams = {}): Promise<EventItem[]> {
+    return (await publicEventService.listEventsPage(params)).events;
+  },
+
+  /** Categories: static defaults, no request, while the API is off. */
   async listCategories(): Promise<EventCategory[]> {
     if (!isEventsApiEnabled()) return DEFAULT_EVENT_CATEGORIES;
     const { categories } = await eventService.getCategories();

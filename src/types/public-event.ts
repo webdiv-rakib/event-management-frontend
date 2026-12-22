@@ -1,3 +1,4 @@
+import type { PaginationMeta } from "@/types";
 import type { EventItem } from "@/types/event";
 
 /**
@@ -16,8 +17,22 @@ export interface PublicEventsParams {
   featured?: boolean;
   /** Only events that have not started yet. */
   upcoming?: boolean;
-  sortBy?: "startAt" | "createdAt" | "title";
+  /** Start of the date range, ISO instant (inclusive). */
+  dateFrom?: string;
+  /** End of the date range, ISO instant (inclusive). */
+  dateTo?: string;
+  /** "free" = all tickets free, "paid" = has a paid ticket. */
+  priceType?: "free" | "paid";
+  /** Lowest ticket price range in BDT. */
+  minPrice?: number;
+  maxPrice?: number;
+  sortBy?: "startAt" | "createdAt" | "title" | "price" | "popularity";
   sortOrder?: "asc" | "desc";
+}
+
+export interface PublicEventsPage {
+  events: EventItem[];
+  meta: PaginationMeta;
 }
 
 export type StockLevel = "sold-out" | "few-left" | "selling-fast" | null;

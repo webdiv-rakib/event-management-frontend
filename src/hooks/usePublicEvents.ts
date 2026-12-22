@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { publicEventService } from "@/services/public-event.service";
 import type { PublicEventsParams } from "@/types/public-event";
 
@@ -28,6 +28,15 @@ export function usePublicEvents(params: PublicEventsParams) {
   return useQuery({
     queryKey: PUBLIC_EVENT_QUERY_KEYS.list(params),
     queryFn: () => publicEventService.listEvents(params),
+  });
+}
+
+/** Paginated listing for /events. Keeps the previous page visible while loading. */
+export function useEventsPage(params: PublicEventsParams) {
+  return useQuery({
+    queryKey: ["events", "public", "page", params] as const,
+    queryFn: () => publicEventService.listEventsPage(params),
+    placeholderData: keepPreviousData,
   });
 }
 
