@@ -1,5 +1,5 @@
 import type { PaginationMeta } from "@/types";
-import type { EventItem } from "@/types/event";
+import type { EventItem, TicketTypeItem } from "@/types/event";
 
 /**
  * Query parameters for the public event listing (`GET /events`).
@@ -52,6 +52,60 @@ export interface EventCardData {
   remaining: number | null;
   sold: number | null;
   total: number | null;
+}
+
+/** Ticket tier as returned by the API: numbers may arrive as strings. */
+export interface ApiTicketType
+  extends Omit<
+    TicketTypeItem,
+    | "price"
+    | "totalQuantity"
+    | "soldQuantity"
+    | "reservedQuantity"
+    | "minPerBooking"
+    | "maxPerBooking"
+  > {
+  price: number | string | null;
+  totalQuantity: number | string | null;
+  soldQuantity?: number | string | null;
+  reservedQuantity?: number | string | null;
+  availableQuantity?: number | string | null;
+  minPerBooking?: number | string | null;
+  maxPerBooking?: number | string | null;
+}
+
+export interface ApiEvent extends Omit<EventItem, "ticketTypes"> {
+  ticketTypes?: ApiTicketType[];
+  organization?: EventOrganization | null;
+  organizer?: EventOrganizer | null;
+}
+
+export interface EventOrganization {
+  id?: string;
+  name: string;
+  logoUrl?: string | null;
+}
+
+export interface EventOrganizer {
+  id?: string;
+  name: string;
+}
+
+/** Ticket tier after normalisation: every number is a real number. */
+export interface NormalizedTicketType extends TicketTypeItem {
+  id: string;
+  soldQuantity: number;
+  reservedQuantity: number;
+  /** Tickets that can still be bought right now. */
+  availableQuantity: number;
+}
+
+/** Event after normalisation (list and detail share this shape). */
+export interface NormalizedEvent
+  extends Omit<EventItem, "ticketTypes"> {
+  ticketTypes: NormalizedTicketType[];
+  organization?: EventOrganization | null;
+  organizer?: EventOrganizer | null;
 }
 
 export type { EventItem };

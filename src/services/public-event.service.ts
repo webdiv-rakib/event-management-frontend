@@ -1,8 +1,10 @@
 import { axiosInstance } from "@/lib/axios";
+import { normalizeEvent } from "@/lib/event-normalize";
 import { DEFAULT_EVENT_CATEGORIES, eventService } from "@/services/event.service";
 import type { ApiResponse } from "@/types";
 import type { EventCategory, EventItem } from "@/types/event";
 import type {
+  ApiEvent,
   PublicEventsPage,
   PublicEventsParams,
 } from "@/types/public-event";
@@ -36,11 +38,13 @@ export const publicEventService = {
         ([, value]) => value !== undefined && value !== null && value !== ""
       )
     );
-    const { data } = await axiosInstance.get<ApiResponse<EventItem[]>>(
+    const { data } = await axiosInstance.get<ApiResponse<ApiEvent[]>>(
       "/events",
       { params: cleanParams, skipAuth: true }
     );
-    const events = Array.isArray(data.data) ? data.data : [];
+    const events: EventItem[] = Array.isArray(data.data)
+      ? data.data.map(normalizeEvent)
+      : [];
     return {
       events,
       meta: data.meta ?? {
