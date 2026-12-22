@@ -13,7 +13,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="grid flex-[2] grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid min-w-0 basis-full flex-[2] grid-cols-2 gap-8 sm:grid-cols-3 md:basis-0">
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5C6370]">
