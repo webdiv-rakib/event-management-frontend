@@ -109,3 +109,8 @@ export interface NormalizedEvent
 }
 
 export type { EventItem };
+
+/** Result of GET /events/:id. `available: false` while the events API is off. */
+export type EventDetailResult =
+  | { available: false }
+  | { available: true; event: NormalizedEvent };

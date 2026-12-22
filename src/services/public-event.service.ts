@@ -1,15 +1,19 @@
-import { axiosInstance } from "@/lib/axios";
+import { ApiError, axiosInstance } from "@/lib/axios";
 import { normalizeEvent } from "@/lib/event-normalize";
 import { DEFAULT_EVENT_CATEGORIES, eventService } from "@/services/event.service";
 import type { ApiResponse } from "@/types";
 import type { EventCategory, EventItem } from "@/types/event";
 import type {
   ApiEvent,
+  EventDetailResult,
   PublicEventsPage,
   PublicEventsParams,
 } from "@/types/public-event";
 
 export const EVENTS_PAGE_SIZE = 12;
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Single switch for public event/category data (Home and /events).
@@ -54,6 +58,22 @@ export const publicEventService = {
         totalPages: events.length > 0 ? 1 : 0,
       },
     };
+  },
+
+  /**
+   * Assumed endpoint: GET /events/:id (public, :id is a UUID) returning
+   * ApiResponse<ApiEvent>. A 404 rejects with ApiError(404).
+   */
+  async getEventDetail(id: string): Promise<EventDetailResult> {
+    if (!isEventsApiEnabled()) return { available: false };
+    if (!UUID_RE.test(id)) throw new ApiError(404, "Event not found");
+
+    const { data } = await axiosInstance.get<ApiResponse<ApiEvent>>(
+      `/events/${id}`,
+      { skipAuth: true }
+    );
+    if (!data.data) throw new ApiError(404, "Event not found");
+    return { available: true, event: normalizeEvent(data.data) };
   },
 
   async listEvents(params: PublicEventsParams = {}): Promise<EventItem[]> {

@@ -86,7 +86,7 @@ export function EventImage({
   );
 }
 
-function StockBadge({ event }: { event: EventCardData }) {
+export function StockBadge({ event }: { event: Pick<EventCardData, "stock" | "remaining"> }) {
   if (event.stock === "sold-out") {
     return <Badge variant="neutral">Sold out</Badge>;
   }

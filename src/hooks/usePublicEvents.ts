@@ -40,6 +40,21 @@ export function useEventsPage(params: PublicEventsParams) {
   });
 }
 
+/**
+ * Event detail. Ticket stock lives in this query's cache, so live updates
+ * (BE-17) can later patch it with queryClient.setQueryData without UI changes.
+ */
+export const EVENT_DETAIL_QUERY_KEY = (id: string) =>
+  ["events", "public", "detail", id] as const;
+
+export function useEventDetail(id: string) {
+  return useQuery({
+    queryKey: EVENT_DETAIL_QUERY_KEY(id),
+    queryFn: () => publicEventService.getEventDetail(id),
+    staleTime: 30 * 1000,
+  });
+}
+
 export const useFeaturedEvents = () => usePublicEvents(FEATURED_EVENTS_PARAMS);
 export const useUpcomingEvents = () => usePublicEvents(UPCOMING_EVENTS_PARAMS);
 

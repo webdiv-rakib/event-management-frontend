@@ -54,5 +54,6 @@ export function normalizeEvent(raw: ApiEvent): NormalizedEvent {
     const normalized = normalizeTicketType(tier, i);
     return normalized ? [normalized] : [];
   });
-  return { ...raw, ticketTypes };
+  // The online join link is never exposed to the public pages.
+  return { ...raw, onlineUrl: null, ticketTypes };
 }
