@@ -19,7 +19,7 @@ const UUID_RE =
  * Single switch for public event/category data (Home and /events).
  * Until the backend event API is integrated, nothing here touches the network.
  */
-function isEventsApiEnabled(): boolean {
+export function isEventsApiEnabled(): boolean {
   return process.env.NEXT_PUBLIC_EVENTS_API_ENABLED === "true";
 }
 

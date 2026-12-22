@@ -14,6 +14,7 @@ import { EventImage, StockBadge } from "@/components/events/EventCard";
 import { EventDetailSkeleton } from "@/components/event-detail/EventDetailSkeleton";
 import { ShareButton } from "@/components/event-detail/ShareButton";
 import { TicketPanel } from "@/components/event-detail/TicketPanel";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { useEventDetail } from "@/hooks/usePublicEvents";
@@ -283,6 +284,12 @@ function EventDetailView({ event }: { event: NormalizedEvent }) {
               )}
             </div>
           </section>
+
+          <ReviewsSection
+            eventId={event.id}
+            eventTitle={event.title}
+            eventEnded={Boolean(event.endAt) && new Date(event.endAt).getTime() < now}
+          />
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ import { ErrorState } from "@/components/ui/StateViews";
 import { useMyOrders } from "@/hooks/useTickets";
 import { formatTaka } from "@/lib/checkout";
 import { EVENT_TIME_ZONE } from "@/lib/event-format";
-import { ORDER_STATUS_META, sortOrders } from "@/lib/tickets";
+import { ORDER_STATUS_META, REFUND_STATUS_META, sortOrders } from "@/lib/tickets";
 
 function shortDate(iso: string | null): string {
   if (!iso) return "—";
@@ -45,7 +45,7 @@ export function OrderHistory() {
           aria-label="Order history table, scrolls sideways on small screens"
           tabIndex={0}
         >
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[820px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-(--es-border-table) text-xs font-semibold tracking-wide text-(--es-muted) uppercase">
                 <th scope="col" className="px-4 py-3">Order</th>
@@ -54,6 +54,7 @@ export function OrderHistory() {
                 <th scope="col" className="px-4 py-3">Qty</th>
                 <th scope="col" className="px-4 py-3">Amount</th>
                 <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">Refund</th>
               </tr>
             </thead>
             <tbody>
@@ -68,6 +69,20 @@ export function OrderHistory() {
                     <td className="px-4 py-3 font-semibold whitespace-nowrap">{formatTaka(order.totalAmount)}</td>
                     <td className="px-4 py-3">
                       <Badge variant={meta.variant}>{meta.label}</Badge>
+                    </td>
+                    <td className="max-w-[260px] px-4 py-3 align-top">
+                      {order.refundStatus ? (
+                        <>
+                          <Badge variant={REFUND_STATUS_META[order.refundStatus].variant}>
+                            {REFUND_STATUS_META[order.refundStatus].label}
+                          </Badge>
+                          <p className="mt-1 text-xs text-(--es-muted)">
+                            {REFUND_STATUS_META[order.refundStatus].explanation}
+                          </p>
+                        </>
+                      ) : (
+                        <span className="text-(--es-muted)">—</span>
+                      )}
                     </td>
                   </tr>
                 );

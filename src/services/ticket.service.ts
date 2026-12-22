@@ -4,6 +4,7 @@ import { isBookingApiEnabled } from "@/services/booking.service";
 import type { ApiResponse } from "@/types";
 import type {
   ApiOrder,
+  RefundStatus,
   ApiTicket,
   Order,
   OrderStatus,
@@ -26,11 +27,19 @@ import type {
  *     ApiOrder:  { id, bookingNumber, status, createdAt, totalAmount,
  *                  ticketCount | items[].quantity, event: { title } }
  *
+ *     ApiOrder also carries (FE-13): refundStatus PENDING|APPROVED|REJECTED|REFUNDED (null/absent = none),
+ *                  refundAmount, refundCutoffAt (ISO, last time a refund can be requested),
+ *                  refundPolicy (text), refundNote (organizer's note on a decision)
+ *   POST /bookings/:id/refund  { reason }  -> ApiResponse<{ refundStatus }>   (whole booking; PENDING on success)
+ *     Refusals use the usual error shape; the server's `message` is shown to the user
+ *     (409 request already exists, 403/400 not allowed, 410 window closed).
+ *
  * The qrToken is used exactly as received (also read from `qrCode` if that is the field name).
  */
 const PATHS = {
   myTickets: "/tickets/my",
   myOrders: "/bookings/my",
+  requestRefund: (bookingId: string) => `/bookings/${bookingId}/refund`,
 } as const;
 
 const TICKET_STATUSES: readonly TicketStatus[] = [
@@ -39,6 +48,12 @@ const TICKET_STATUSES: readonly TicketStatus[] = [
   "CANCELLED",
   "REFUNDED",
 ];
+const REFUND_STATUSES: readonly RefundStatus[] = ["PENDING", "APPROVED", "REJECTED", "REFUNDED"];
+
+function toRefundStatus(value: string | null | undefined): RefundStatus | null {
+  return REFUND_STATUSES.includes(value as RefundStatus) ? (value as RefundStatus) : null;
+}
+
 const ORDER_STATUSES: readonly OrderStatus[] = ["CONFIRMED", "CANCELLED", "REFUNDED"];
 
 function clean(value: string | null | undefined): string | null {
@@ -67,6 +82,7 @@ export function normalizeTicket(raw: ApiTicket): Ticket | null {
     tierName: clean(raw.tierName) ?? clean(raw.ticketType?.name) ?? "Ticket",
     holderName: clean(raw.holderName),
     checkedInAt: clean(raw.checkedInAt),
+    refundStatus: toRefundStatus(raw.refundStatus ?? raw.booking?.refundStatus),
     event: {
       id: clean(event.id),
       title: clean(event.title) ?? "Event",
@@ -98,10 +114,24 @@ export function normalizeOrder(raw: ApiOrder): Order | null {
     eventTitle: clean(raw.event?.title) ?? "Event",
     quantity: toNumber(raw.ticketCount) ?? fromItems,
     totalAmount: toNumber(raw.totalAmount) ?? 0,
+    refundStatus: toRefundStatus(raw.refundStatus),
+    refundAmount: toNumber(raw.refundAmount),
+    refundCutoffAt: clean(raw.refundCutoffAt),
+    refundPolicy: clean(raw.refundPolicy),
+    refundNote: clean(raw.refundNote),
   };
 }
 
 export const ticketService = {
+  /** Asks to cancel a whole booking and refund it. The server decides eligibility. */
+  async requestRefund(bookingId: string, reason: string): Promise<RefundStatus> {
+    const { data } = await axiosInstance.post<ApiResponse<{ refundStatus?: string }>>(
+      PATHS.requestRefund(bookingId),
+      { reason }
+    );
+    return toRefundStatus(data.data?.refundStatus) ?? "PENDING";
+  },
+
   async getMyTickets(): Promise<Ticket[]> {
     if (!isBookingApiEnabled()) return [];
     const { data } = await axiosInstance.get<ApiResponse<ApiTicket[]>>(PATHS.myTickets);

@@ -9,9 +9,9 @@ import { TicketPanel } from "@/components/tickets/TicketPanel";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { useNow } from "@/hooks/useNow";
-import { useMyTickets } from "@/hooks/useTickets";
+import { useMyOrders, useMyTickets } from "@/hooks/useTickets";
 import { cn } from "@/lib/format";
-import { groupTickets, ticketPosition, TICKET_TABS, type TicketTab } from "@/lib/tickets";
+import { groupTickets, ticketPosition, TICKET_TABS, withRefunds, type TicketTab } from "@/lib/tickets";
 import { isBookingApiEnabled } from "@/services/booking.service";
 
 const EMPTY_COPY: Record<TicketTab, { title: string; description: string }> = {
@@ -50,13 +50,18 @@ function Frame({ children }: { children: React.ReactNode }) {
 
 export function MyTicketsClient() {
   const enabled = isBookingApiEnabled();
-  const { data, isPending, isError, refetch } = useMyTickets();
+  const tickets = useMyTickets();
+  const orders = useMyOrders();
+  const { isError, refetch } = tickets;
+  // Wait for order history too: it carries the refund state that decides whether a QR may show.
+  const isPending = tickets.isPending || orders.isPending;
+  const data = useMemo(() => withRefunds(tickets.data ?? [], orders.data), [tickets.data, orders.data]);
   const now = useNow(60000);
   const [tab, setTab] = useState<TicketTab>("upcoming");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const tabRefs = useRef<Partial<Record<TicketTab, HTMLButtonElement | null>>>({});
 
-  const groups = useMemo(() => groupTickets(data ?? [], now), [data, now]);
+  const groups = useMemo(() => groupTickets(data, now), [data, now]);
   const list = groups[tab];
   const selected = list.find((t) => t.id === selectedId) ?? list[0] ?? null;
 
@@ -159,8 +164,16 @@ export function MyTicketsClient() {
                 <div className="min-w-0 flex-[1_1_420px]">
                   <TicketPanel
                     ticket={selected}
-                    position={ticketPosition(selected, data ?? [])}
+                    position={ticketPosition(selected, data)}
                     now={now}
+                    order={
+                      selected.bookingId
+                        ? (orders.data?.find((o) => o.id === selected.bookingId) ?? null)
+                        : null
+                    }
+                    siblings={
+                      selected.bookingId ? data.filter((t) => t.bookingId === selected.bookingId) : [selected]
+                    }
                   />
                 </div>
               </div>

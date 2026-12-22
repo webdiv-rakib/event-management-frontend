@@ -27,10 +27,15 @@ export interface Ticket {
   tierName: string;
   holderName: string | null;
   checkedInAt: string | null;
+  /** Refund state of the booking this ticket belongs to (null = no request). */
+  refundStatus: RefundStatus | null;
   event: TicketEvent;
 }
 
 export type OrderStatus = "CONFIRMED" | "CANCELLED" | "REFUNDED";
+
+/** Refund request state, as returned by the booking API. */
+export type RefundStatus = "PENDING" | "APPROVED" | "REJECTED" | "REFUNDED";
 
 export interface Order {
   id: string;
@@ -41,6 +46,15 @@ export interface Order {
   eventTitle: string;
   quantity: number;
   totalAmount: number;
+  refundStatus: RefundStatus | null;
+  /** Amount the refund covers, when the API says; otherwise the order total is shown. */
+  refundAmount: number | null;
+  /** Last moment a refund can be requested (ISO). null = API gave no cutoff. */
+  refundCutoffAt: string | null;
+  /** Organizer's refund policy text, when the API sends one. */
+  refundPolicy: string | null;
+  /** Organizer's note on a decision (e.g. why a request was rejected). */
+  refundNote: string | null;
 }
 
 /** Raw API shapes: everything optional, numbers may be strings. */
@@ -77,6 +91,10 @@ export interface ApiOrder {
   bookingNumber?: string | null;
   status?: string;
   refundStatus?: string | null;
+  refundAmount?: number | string | null;
+  refundCutoffAt?: string | null;
+  refundPolicy?: string | null;
+  refundNote?: string | null;
   createdAt?: string | null;
   totalAmount?: number | string | null;
   ticketCount?: number | string | null;

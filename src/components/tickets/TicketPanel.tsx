@@ -4,6 +4,8 @@ import { useState } from "react";
 import { CheckCircle2, Download, Loader2, QrCode as QrIcon, TicketX } from "lucide-react";
 import { toast } from "sonner";
 import { QrCode } from "@/components/tickets/QrCode";
+import { RefundDialog } from "@/components/tickets/RefundDialog";
+import { ReviewPrompt } from "@/components/tickets/ReviewPrompt";
 import { Badge } from "@/components/ui/Badge";
 import {
   formatLongDate,
@@ -11,13 +13,18 @@ import {
   getEventZone,
 } from "@/lib/event-detail-format";
 import { downloadTicketPdf } from "@/lib/ticket-pass";
-import { canShowQr, isEventOver, TICKET_STATUS_META, venueLabel } from "@/lib/tickets";
-import type { Ticket } from "@/types/ticket";
+import { getRefundEligibility } from "@/lib/refund";
+import { canShowQr, isEventOver, REFUND_STATUS_META, ticketBadge, venueLabel } from "@/lib/tickets";
+import type { Order, Ticket } from "@/types/ticket";
 
 interface TicketPanelProps {
   ticket: Ticket;
   position: { index: number; total: number } | null;
   now: number;
+  /** The booking this ticket belongs to (null when order history is unavailable). */
+  order: Order | null;
+  /** All tickets of that booking. A refund always covers every one of them. */
+  siblings: Ticket[];
 }
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -40,9 +47,18 @@ function QrPlaceholder({ ticket }: { ticket: Ticket }) {
     text = ticket.checkedInAt
       ? `Checked in on ${formatLongDate(ticket.checkedInAt, zone)}, ${formatTime(ticket.checkedInAt, zone)}. This ticket cannot be used again.`
       : "This ticket was already scanned at the gate and cannot be used again.";
-  } else if (ticket.status === "CANCELLED" || ticket.status === "REFUNDED") {
+  } else if (
+    ticket.status === "CANCELLED" ||
+    ticket.status === "REFUNDED" ||
+    ticket.refundStatus === "APPROVED"
+  ) {
     icon = <TicketX className="h-7 w-7" aria-hidden="true" />;
-    title = ticket.status === "REFUNDED" ? "Refunded" : "Cancelled";
+    title =
+      ticket.status === "REFUNDED"
+        ? "Refunded"
+        : ticket.refundStatus === "APPROVED"
+          ? "Cancelled — refund approved"
+          : "Cancelled";
     text = "This ticket is no longer valid and has no QR code.";
   }
   return (
@@ -54,16 +70,20 @@ function QrPlaceholder({ ticket }: { ticket: Ticket }) {
   );
 }
 
-export function TicketPanel({ ticket, position, now }: TicketPanelProps) {
+export function TicketPanel({ ticket, position, now, order, siblings }: TicketPanelProps) {
   const [downloading, setDownloading] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
   const zone = getEventZone({ timezone: ticket.event.timezone ?? "" });
-  const meta = TICKET_STATUS_META[ticket.status];
+  const meta = ticketBadge(ticket);
   const start = ticket.event.startAt;
   const when = start
     ? `${formatLongDate(start, zone)} · ${formatTime(start, zone)}`
     : "Date to be announced";
   const showQr = canShowQr(ticket);
   const over = isEventOver(ticket, now);
+  const live = ticket.status === "VALID" || ticket.status === "CHECKED_IN";
+  const refundMeta = ticket.refundStatus ? REFUND_STATUS_META[ticket.refundStatus] : null;
+  const eligibility = order && live ? getRefundEligibility(order, siblings, now) : null;
 
   const handleDownload = async () => {
     if (downloading) return;
@@ -138,6 +158,40 @@ export function TicketPanel({ ticket, position, now }: TicketPanelProps) {
             : "Only valid tickets have a QR code and a downloadable pass."}
         </p>
       </div>
+
+      {refundMeta && (
+        <div className="border-t border-(--es-border-divider) px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={refundMeta.variant}>{refundMeta.label}</Badge>
+          </div>
+          <p className="mt-2 text-sm text-(--es-muted)">{refundMeta.explanation}</p>
+          {ticket.refundStatus === "REJECTED" && order?.refundNote && (
+            <p className="mt-1 text-sm [overflow-wrap:anywhere]">
+              <b>Organizer&apos;s note:</b> {order.refundNote}
+            </p>
+          )}
+        </div>
+      )}
+
+      {eligibility && !(!eligibility.ok && eligibility.code === "existing-request") && (
+        <div className="border-t border-(--es-border-divider) px-5 py-4 sm:px-6">
+          {eligibility.ok ? (
+            <button type="button" className="es-btn es-btn-sm" onClick={() => setRefundOpen(true)}>
+              Cancel booking and request refund
+            </button>
+          ) : (
+            <p className="text-sm text-(--es-muted)">
+              <b className="text-(--es-ink)">Refund not available.</b> {eligibility.reason}
+            </p>
+          )}
+        </div>
+      )}
+
+      {over && live && <ReviewPrompt ticket={ticket} />}
+
+      {refundOpen && order && (
+        <RefundDialog order={order} tickets={siblings} onClose={() => setRefundOpen(false)} />
+      )}
     </section>
   );
 }

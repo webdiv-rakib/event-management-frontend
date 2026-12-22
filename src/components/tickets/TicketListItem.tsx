@@ -2,7 +2,7 @@ import { ChevronRight, Ticket as TicketIcon } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { formatDayTime, getEventZone } from "@/lib/event-detail-format";
 import { cn } from "@/lib/format";
-import { TICKET_STATUS_META, venueLabel } from "@/lib/tickets";
+import { REFUND_STATUS_META, ticketBadge, venueLabel } from "@/lib/tickets";
 import type { Ticket } from "@/types/ticket";
 
 interface TicketListItemProps {
@@ -13,7 +13,11 @@ interface TicketListItemProps {
 
 export function TicketListItem({ ticket, selected, onSelect }: TicketListItemProps) {
   const zone = getEventZone({ timezone: ticket.event.timezone ?? "" });
-  const meta = TICKET_STATUS_META[ticket.status];
+  const meta = ticketBadge(ticket);
+  const extra =
+    ticket.refundStatus === "PENDING" || ticket.refundStatus === "REJECTED"
+      ? REFUND_STATUS_META[ticket.refundStatus]
+      : null;
   const when = ticket.event.startAt ? formatDayTime(ticket.event.startAt, zone) : "Date to be announced";
   return (
     <button
@@ -41,6 +45,7 @@ export function TicketListItem({ ticket, selected, onSelect }: TicketListItemPro
         <span className="mt-2 flex flex-wrap items-center gap-1.5">
           <span className="es-chip">{ticket.tierName}</span>
           <Badge variant={meta.variant}>{meta.label}</Badge>
+          {extra && <Badge variant={extra.variant}>{extra.label}</Badge>}
         </span>
       </span>
       <ChevronRight className="h-[18px] w-[18px] shrink-0 text-(--es-muted)" aria-hidden="true" />
