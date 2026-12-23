@@ -229,13 +229,13 @@ function LoginForm() {
           <div className="mt-5 rounded-[12px] border border-dashed border-[#F3B4C4] bg-[#FDE7EC]/35 p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-[#141826]">
-                Dev preview login (no backend)
+                Demo preview login
               </p>
-              <Badge variant="warning">Dev only</Badge>
+              <Badge variant="warning">Demo mode</Badge>
             </div>
             <p className="mt-1 text-[11px] text-[#5C6370]">
-              Preview protected dashboards locally without running the API
-              server. Automatically disabled in production.
+              Explore Organizer, Admin, and Attendee dashboards without a live
+              backend.
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               <button
