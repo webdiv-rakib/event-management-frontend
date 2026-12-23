@@ -12,6 +12,7 @@ import {
   UserMenu,
 } from "@/components/layout/UserMenu";
 import { Badge } from "@/components/ui/Badge";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { PUBLIC_NAV_LINKS, ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
 
@@ -84,6 +85,8 @@ export function Navbar() {
             />
           </form>
 
+          <ThemeToggle />
+
           {isAuthenticated && user ? (
             <UserMenu />
           ) : (
@@ -101,11 +104,13 @@ export function Navbar() {
           )}
         </div>
 
+        <ThemeToggle className="es-icon-btn ml-auto lg:hidden" />
+
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle menu"
-          className="es-icon-btn ml-auto lg:hidden"
+          className="es-icon-btn lg:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>

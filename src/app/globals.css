@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+
   /* Surfaces & Backgrounds */
   --es-canvas: #f3f4f6;
   --es-bg-public: #f7f7f8;
@@ -69,6 +71,61 @@
   --brand-primary: var(--es-primary);
 }
 
+/* Dark theme — applied via html[data-theme="dark"] (see ThemeToggle +
+   the pre-paint script in app/layout.tsx). Token-based surfaces
+   (es-card/es-btn/es-input/body) flip automatically; hardcoded hex
+   utilities in page components migrate to tokens in the FE-20 follow-up. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --es-canvas: #0b0e15;
+  --es-bg-public: #10131c;
+  --es-surface: #171b26;
+  --es-surface-subtle: #1c212e;
+  --es-pill-bg: #232837;
+  --es-pill-active: #2a3042;
+  --es-track: #262c3b;
+  --es-rose-soft: #3a1626;
+  --es-dark: #e8eaf0;
+  --es-scanner-bg: #1b1f2a;
+
+  --es-primary-hover: #ff3b6b;
+  --es-link: #ff5c85;
+  --es-link-hover: #ff8fa9;
+  --es-rose-border: #6e2439;
+  --es-chart-soft: #6e2439;
+  --es-chart-mid: #b83a5c;
+
+  --es-blue-soft: #16294d;
+  --es-purple-soft: #2a1a47;
+  --es-amber-soft: #3a2b0d;
+
+  --es-ink: #f2f4f8;
+  --es-nav-text: #d8dce6;
+  --es-label: #c6ccd8;
+  --es-secondary: #aab2c2;
+  --es-chip-text: #aeb6c6;
+  --es-muted: #9aa3b4;
+  --es-subtle: #76808f;
+
+  --es-border-header: #232837;
+  --es-border: #262c3b;
+  --es-border-table: #232837;
+  --es-border-divider: #1e2330;
+  --es-border-control: #333a4d;
+  --es-border-input: #39415a;
+  --es-border-btn: #39415a;
+
+  --es-success-bg: #0f2e20;
+  --es-success-text: #5fd08f;
+  --es-warning-bg: #3a2b0d;
+  --es-warning-text: #f2c14e;
+  --es-danger-bg: #3a1420;
+  --es-danger-text: #ff7a9c;
+  --es-info-bg: #16294d;
+  --es-info-text: #8fb0ff;
+}
+
 @theme inline {
   --color-background: var(--es-bg-public);
   --color-foreground: var(--es-ink);
@@ -94,11 +151,33 @@ body {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.5;
+  /* FE-20: guard against page-level horizontal overflow at 375px;
+     inner scroll containers (tables/feeds) still scroll on their own. */
+  overflow-x: clip;
 }
 
 button,
 [role="button"] {
   cursor: pointer;
+}
+
+/* FE-20: one consistent, visible keyboard focus treatment everywhere. */
+:focus-visible {
+  outline: 2px solid var(--es-primary);
+  outline-offset: 2px;
+}
+
+/* FE-20: >=40px touch targets on coarse pointers (mobile/tablet). */
+@media (pointer: coarse) {
+  .es-btn-sm,
+  .es-icon-btn,
+  .es-pill {
+    min-height: 40px;
+  }
+
+  .es-icon-btn {
+    min-width: 40px;
+  }
 }
 
 /* EventSphere Reusable UI Primitives */
