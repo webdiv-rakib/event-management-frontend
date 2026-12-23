@@ -10,6 +10,13 @@ export {
   useUpdateEventMutation,
 } from "@/hooks/useEvents";
 export {
+  PROMO_QUERY_KEYS,
+  useCreatePromoMutation,
+  useDeletePromoMutation,
+  useOrganizerPromos,
+  useUpdatePromoMutation,
+} from "@/hooks/useOrganizerPromos";
+export {
   ORGANIZER_QUERY_KEYS,
   useDeleteEventMutation,
   useMyEvents,
