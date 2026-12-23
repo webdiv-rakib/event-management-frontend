@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, BarChart3, Download, Plus } from "lucide-react";
+import { ArrowRight, BarChart3, Download, Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { AttendeeTable } from "@/components/organizer/AttendeeTable";
 import { BookingsOverview } from "@/components/organizer/BookingsOverview";
@@ -166,6 +166,25 @@ export function OrganizerDashboardClient({
           </Link>
         </div>
       </div>
+
+      {/* AI feedback summary shortcut (FE-19) */}
+      <Link
+        href="/organizer/ai-assistant"
+        className="es-card flex items-center justify-between gap-4 p-5 hover:border-[#E8194F]"
+      >
+        <span className="flex items-center gap-3">
+          <Sparkles className="h-6 w-6 shrink-0 text-[#E8194F]" />
+          <span>
+            <span className="block font-semibold text-[#141826]">
+              AI feedback summary
+            </span>
+            <span className="text-sm text-[#5C6370]">
+              Turn attendee reviews into sentiment highlights and improvements.
+            </span>
+          </span>
+        </span>
+        <ArrowRight className="h-5 w-5 shrink-0 text-[#E8194F]" />
+      </Link>
 
       {/* 4 EventSphere KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
