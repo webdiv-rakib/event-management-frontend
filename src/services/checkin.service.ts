@@ -10,7 +10,7 @@ import type {
 
 const DEMO_SCANS = new Map<string, { checkedInAt: string; gate: string }>();
 
-function parseStatus(raw: string | undefined | null): CheckInStatus | null {
+export function parseStatus(raw: string | undefined | null): CheckInStatus | null {
   if (!raw) return null;
   const normalized = raw.trim().toUpperCase().replace(/[\s-]+/g, "_");
   switch (normalized) {

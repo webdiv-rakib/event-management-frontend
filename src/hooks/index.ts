@@ -9,6 +9,7 @@ export {
   useEventCategories,
   useUpdateEventMutation,
 } from "@/hooks/useEvents";
+export { useEventSocket, useInventoryUpdate } from "@/hooks/useEventSocket";
 export {
   ORGANIZER_QUERY_KEYS,
   useDeleteEventMutation,
