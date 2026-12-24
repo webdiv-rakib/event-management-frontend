@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -84,17 +85,17 @@ export function AdminDashboardClient() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#E8194F] uppercase">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-(--es-primary) uppercase">
           <ShieldCheck className="h-4 w-4" />
           Admin Console
         </span>
-        <h1 className="mt-1 text-2xl font-semibold text-[#141826]">
+        <h1 className="mt-1 text-2xl font-semibold text-(--es-ink)">
           Platform overview
         </h1>
       </div>
 
       {stats?.endpointPending ? (
-        <p className="rounded-[10px] bg-[#FFF1D6] px-4 py-3 text-sm text-[#7F4C00]">
+        <p className="rounded-[10px] bg-(--es-warning-bg) px-4 py-3 text-sm text-(--es-warning-text)">
           Platform stats aren’t available yet (BE-07 pending) — KPI cards show
           placeholders. User management below is fully live.
         </p>
@@ -103,11 +104,11 @@ export function AdminDashboardClient() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {kpiCards.map((card) => (
           <div key={card.label} className="es-card p-5">
-            <card.icon className="h-5 w-5 text-[#E8194F]" />
-            <p className="mt-2 text-sm font-medium text-[#5C6370]">
+            <card.icon className="h-5 w-5 text-(--es-primary)" />
+            <p className="mt-2 text-sm font-medium text-(--es-muted)">
               {card.label}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-[#141826]">
+            <p className="mt-1 text-2xl font-semibold text-(--es-ink)">
               {statsQuery.isLoading
                 ? "…"
                 : card.value === undefined
@@ -118,45 +119,58 @@ export function AdminDashboardClient() {
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <a
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Link
           href="/admin/organizers"
-          className="es-card flex items-center justify-between p-5 hover:border-[#E8194F]"
+          className="es-card flex items-center justify-between p-5 transition hover:border-(--es-primary)"
         >
           <span>
-            <span className="block font-semibold text-[#141826]">
+            <span className="block font-semibold text-(--es-ink)">
               Organizer approvals
             </span>
-            <span className="text-sm text-[#5C6370]">
+            <span className="text-sm text-(--es-muted)">
               Review pending organizer applications
             </span>
           </span>
           {stats?.pendingOrganizers !== undefined ? (
             <Badge variant="warning">{stats.pendingOrganizers} pending</Badge>
           ) : null}
-        </a>
-        <a
+        </Link>
+        <Link
           href="/admin/events"
-          className="es-card flex items-center justify-between p-5 hover:border-[#E8194F]"
+          className="es-card flex items-center justify-between p-5 transition hover:border-(--es-primary)"
         >
           <span>
-            <span className="block font-semibold text-[#141826]">
+            <span className="block font-semibold text-(--es-ink)">
               Event moderation
             </span>
-            <span className="text-sm text-[#5C6370]">
+            <span className="text-sm text-(--es-muted)">
               Approve or reject submitted events
             </span>
           </span>
           {stats?.pendingEvents !== undefined ? (
             <Badge variant="warning">{stats.pendingEvents} pending</Badge>
           ) : null}
-        </a>
+        </Link>
+        <Link
+          href="/admin/refunds"
+          className="es-card flex items-center justify-between p-5 transition hover:border-(--es-primary)"
+        >
+          <span>
+            <span className="block font-semibold text-(--es-ink)">
+              Refund requests
+            </span>
+            <span className="text-sm text-(--es-muted)">
+              Review and process attendee refund requests
+            </span>
+          </span>
+        </Link>
       </div>
 
       <section aria-label="User management">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#141826]">
-            <Users className="h-5 w-5 text-[#E8194F]" />
+          <h2 className="flex items-center gap-2 text-base font-semibold text-(--es-ink)">
+            <Users className="h-5 w-5 text-(--es-primary)" />
             User Management ({users.length})
           </h2>
           <form
@@ -167,21 +181,21 @@ export function AdminDashboardClient() {
             className="flex flex-wrap items-center gap-2"
           >
             <div className="relative">
-              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9AA3B2]" />
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-(--es-subtle)" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search name or email..."
                 aria-label="Search users"
-                className="h-9 rounded-[10px] border border-[#E1E4E8] bg-white pr-3 pl-9 text-xs text-[#141826] outline-none focus:border-[#E8194F]"
+                className="h-9 rounded-[10px] border border-(--es-border-input) bg-(--es-surface) pr-3 pl-9 text-xs text-(--es-ink) outline-none placeholder:text-(--es-subtle) focus:border-(--es-primary)"
               />
             </div>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as Role | "")}
               aria-label="Filter users by role"
-              className="h-9 rounded-[10px] border border-[#E1E4E8] bg-white px-3 text-xs font-medium text-[#141826] outline-none focus:border-[#E8194F]"
+              className="h-9 rounded-[10px] border border-(--es-border-input) bg-(--es-surface) px-3 text-xs font-medium text-(--es-ink) outline-none focus:border-(--es-primary)"
             >
               {ROLE_OPTIONS.map((option) => (
                 <option key={option.label} value={option.value}>
@@ -219,7 +233,7 @@ export function AdminDashboardClient() {
               description="Try a different search or role filter."
             />
           ) : (
-            <div className="divide-y divide-[#ECEEF1]">
+            <div className="divide-y divide-(--es-border-header)">
               {users.map((u) => {
                 const isSelf = u.id === currentUser?.id;
                 const isUpdating =
@@ -230,10 +244,10 @@ export function AdminDashboardClient() {
                     className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#141826]">
+                      <p className="truncate text-sm font-semibold text-(--es-ink)">
                         {u.name}
                       </p>
-                      <p className="text-xs text-[#5C6370]">
+                      <p className="text-xs text-(--es-muted)">
                         {u.email} · Joined {formatDate(u.createdAt)}
                       </p>
                     </div>
@@ -245,7 +259,7 @@ export function AdminDashboardClient() {
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleToggleStatus(u)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E1E4E8] px-3 text-xs font-semibold text-[#141826] hover:bg-[#F7F8FA] disabled:opacity-50"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-semibold text-(--es-ink) hover:bg-(--es-surface-subtle) disabled:opacity-50"
                         >
                           {isUpdating ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />

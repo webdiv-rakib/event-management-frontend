@@ -80,11 +80,11 @@ export function OrganizerApprovalsClient() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold text-[#141826]">
-          <ShieldCheck className="h-6 w-6 text-[#E8194F]" />
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-(--es-ink)">
+          <ShieldCheck className="h-6 w-6 text-(--es-primary)" />
           Organizer approvals
         </h1>
-        <p className="mt-1 text-sm text-[#5C6370]">
+        <p className="mt-1 text-sm text-(--es-muted)">
           Review applications, then approve, reject, or block organizers.
         </p>
       </div>
@@ -101,10 +101,10 @@ export function OrganizerApprovalsClient() {
               setSelectedId(null);
             }}
             className={cn(
-              "h-9 rounded-full px-4 text-sm font-semibold",
+              "h-9 rounded-full px-4 text-sm font-semibold transition",
               filter === option.value
-                ? "bg-[#141826] text-white"
-                : "border border-[#E1E4E8] bg-white text-[#141826] hover:bg-[#F7F8FA]",
+                ? "bg-(--es-ink) text-(--es-surface)"
+                : "border border-(--es-border-control) bg-(--es-surface) text-(--es-ink) hover:bg-(--es-surface-subtle)",
             )}
           >
             {option.label}
@@ -134,7 +134,7 @@ export function OrganizerApprovalsClient() {
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-          <div className="es-card divide-y divide-[#ECEEF1] overflow-hidden">
+          <div className="es-card divide-y divide-(--es-border-header) overflow-hidden">
             {items.map((app) => (
               <button
                 key={app.id}
@@ -142,15 +142,17 @@ export function OrganizerApprovalsClient() {
                 onClick={() => setSelectedId(app.id)}
                 aria-pressed={selectedId === app.id}
                 className={cn(
-                  "flex w-full flex-wrap items-center justify-between gap-3 px-5 py-4 text-left",
-                  selectedId === app.id ? "bg-[#FDE6EB]/40" : "hover:bg-[#F7F8FA]",
+                  "flex w-full flex-wrap items-center justify-between gap-3 px-5 py-4 text-left transition",
+                  selectedId === app.id
+                    ? "bg-(--es-rose-soft)/60"
+                    : "hover:bg-(--es-surface-subtle)",
                 )}
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-[#141826]">
+                  <span className="block truncate text-sm font-semibold text-(--es-ink)">
                     {organizationName(app)}
                   </span>
-                  <span className="block text-xs text-[#5C6370]">
+                  <span className="block text-xs text-(--es-muted)">
                     {applicantName(app)} · {applicantEmail(app)}
                     {app.createdAt ? ` · Applied ${formatDate(app.createdAt)}` : ""}
                   </span>
@@ -163,30 +165,30 @@ export function OrganizerApprovalsClient() {
           <aside className="es-card h-fit p-5" aria-label="Application details">
             {selected ? (
               <>
-                <h2 className="text-base font-semibold text-[#141826]">
+                <h2 className="text-base font-semibold text-(--es-ink)">
                   {organizationName(selected)}
                 </h2>
                 <dl className="mt-3 space-y-2 text-sm">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#5C6370]">Applicant</dt>
-                    <dd className="font-medium text-[#141826]">
+                    <dt className="text-(--es-muted)">Applicant</dt>
+                    <dd className="font-medium text-(--es-ink)">
                       {applicantName(selected)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#5C6370]">Email</dt>
-                    <dd className="font-medium text-[#141826]">
+                    <dt className="text-(--es-muted)">Email</dt>
+                    <dd className="font-medium text-(--es-ink)">
                       {applicantEmail(selected)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#5C6370]">Applied</dt>
-                    <dd className="font-medium text-[#141826]">
+                    <dt className="text-(--es-muted)">Applied</dt>
+                    <dd className="font-medium text-(--es-ink)">
                       {formatDate(selected.createdAt)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#5C6370]">Status</dt>
+                    <dt className="text-(--es-muted)">Status</dt>
                     <dd>{statusBadge(selected.status)}</dd>
                   </div>
                 </dl>
@@ -215,7 +217,7 @@ export function OrganizerApprovalsClient() {
                       onClick={() =>
                         act(selected.id, "REJECTED", organizationName(selected))
                       }
-                      className="inline-flex h-8 items-center rounded-lg border border-[#E1E4E8] px-3 text-xs font-semibold text-[#A80E36] hover:bg-[#FDE6EB] disabled:opacity-50"
+                      className="inline-flex h-8 items-center rounded-lg border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-semibold text-(--es-danger-text) hover:bg-(--es-danger-bg) disabled:opacity-50"
                     >
                       Reject
                     </button>
@@ -227,7 +229,7 @@ export function OrganizerApprovalsClient() {
                       onClick={() =>
                         act(selected.id, "BLOCKED", organizationName(selected))
                       }
-                      className="inline-flex h-8 items-center rounded-lg border border-[#E1E4E8] px-3 text-xs font-semibold text-[#141826] hover:bg-[#F7F8FA] disabled:opacity-50"
+                      className="inline-flex h-8 items-center rounded-lg border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-semibold text-(--es-ink) hover:bg-(--es-surface-subtle) disabled:opacity-50"
                     >
                       Block
                     </button>
@@ -235,7 +237,7 @@ export function OrganizerApprovalsClient() {
                 </div>
               </>
             ) : (
-              <p className="text-sm text-[#5C6370]">
+              <p className="text-sm text-(--es-muted)">
                 Select an application to review its details and take action.
               </p>
             )}

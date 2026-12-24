@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminService } from "@/services/admin.service";
 import type { UserStatus } from "@/types";
 import type {
+  AdminRefundStatusFilter,
   AdminUsersParams,
   ModerationStatusFilter,
   OrganizerApplicationStatus,
@@ -17,6 +18,8 @@ export const ADMIN_QUERY_KEYS = {
     [...ADMIN_QUERY_KEYS.all, "organizers", filter] as const,
   moderationEvents: (filter: ModerationStatusFilter) =>
     [...ADMIN_QUERY_KEYS.all, "events", filter] as const,
+  refunds: (filter: AdminRefundStatusFilter) =>
+    [...ADMIN_QUERY_KEYS.all, "refunds", filter] as const,
   users: (params: AdminUsersParams) =>
     [...ADMIN_QUERY_KEYS.all, "users", params] as const,
 };
@@ -71,6 +74,51 @@ export function useUpdateOrganizerStatusMutation() {
       id: string;
       status: OrganizerApplicationStatus;
     }) => adminService.updateOrganizerStatus(id, status),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.all });
+    },
+  });
+}
+
+export function useAdminRefunds(filter: AdminRefundStatusFilter = "ALL") {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.refunds(filter),
+    queryFn: () => adminService.getRefunds(filter),
+  });
+}
+
+export function useReviewRefundMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      status,
+      adminNote,
+    }: {
+      id: string;
+      status: "APPROVED" | "REJECTED";
+      adminNote?: string;
+    }) => adminService.reviewRefund(id, status, adminNote),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.all });
+    },
+  });
+}
+
+export function useProcessRefundMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminService.processRefund(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.all });
+    },
+  });
+}
+
+export function useCheckRefundGatewayStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminService.checkRefundGatewayStatus(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.all });
     },

@@ -53,7 +53,7 @@ export function Navbar() {
   const mobileRoleInfo = user ? getRoleDisplay(user.role) : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#ECEEF1] bg-white">
+    <header className="sticky top-0 z-40 border-b border-(--es-border-header) bg-(--es-surface)">
       <div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:gap-8 lg:px-10">
         <Logo href={ROUTES.HOME} />
 
@@ -64,8 +64,8 @@ export function Navbar() {
               href={item.href}
               className={`text-sm font-medium transition ${
                 isLinkActive(item.href)
-                  ? "font-semibold text-[#141826]"
-                  : "text-[#454B57] hover:text-[#141826]"
+                  ? "font-semibold text-(--es-ink)"
+                  : "text-(--es-secondary) hover:text-(--es-ink)"
               }`}
             >
               {item.label}
@@ -75,13 +75,13 @@ export function Navbar() {
 
         <div className="ml-auto hidden items-center gap-3 lg:flex">
           <form onSubmit={handleSearch} className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8A909B]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-(--es-subtle)" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search events"
-              className="h-10 w-[220px] rounded-[10px] border border-[#E1E4E8] bg-white pr-3 pl-9 text-sm text-[#141826] outline-none placeholder:text-[#8A909B] focus:border-[#E8194F] lg:w-[200px] xl:w-[260px]"
+              className="h-10 w-[220px] rounded-[10px] border border-(--es-border-control) bg-(--es-surface) pr-3 pl-9 text-sm text-(--es-ink) outline-none placeholder:text-(--es-subtle) focus:border-(--es-primary) lg:w-[200px] xl:w-[260px]"
             />
           </form>
 
@@ -117,15 +117,15 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#ECEEF1] bg-white px-4 py-4 lg:hidden">
+        <div className="border-t border-(--es-border-header) bg-(--es-surface) px-4 py-4 lg:hidden">
           <form onSubmit={handleSearch} className="relative mb-3">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8A909B]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-(--es-subtle)" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search events"
-              className="h-10 w-full rounded-[10px] border border-[#E1E4E8] bg-white pr-3 pl-9 text-sm text-[#141826] outline-none placeholder:text-[#8A909B] focus:border-[#E8194F]"
+              className="h-10 w-full rounded-[10px] border border-(--es-border-control) bg-(--es-surface) pr-3 pl-9 text-sm text-(--es-ink) outline-none placeholder:text-(--es-subtle) focus:border-(--es-primary)"
             />
           </form>
 
@@ -137,8 +137,8 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={`rounded-[10px] px-3 py-2.5 text-sm font-medium ${
                   isLinkActive(item.href)
-                    ? "bg-[#F1F2F4] font-semibold text-[#141826]"
-                    : "text-[#454B57] hover:bg-[#F7F7F8]"
+                    ? "bg-(--es-pill-bg) font-semibold text-(--es-ink)"
+                    : "text-(--es-secondary) hover:bg-(--es-surface-subtle)"
                 }`}
               >
                 {item.label}
@@ -146,15 +146,15 @@ export function Navbar() {
             ))}
           </div>
 
-          <div className="mt-3 border-t border-[#F0F1F3] pt-3">
+          <div className="mt-3 border-t border-(--es-border-divider) pt-3">
             {isAuthenticated && user && mobileRoleInfo ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between rounded-[12px] bg-[#FAFAFB] px-3 py-2.5">
+                <div className="flex items-center justify-between rounded-[12px] bg-(--es-surface-subtle) px-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#141826]">
+                    <p className="truncate text-sm font-semibold text-(--es-ink)">
                       {user.name}
                     </p>
-                    <p className="truncate text-xs text-[#5C6370]">
+                    <p className="truncate text-xs text-(--es-muted)">
                       {user.email}
                     </p>
                   </div>
@@ -169,7 +169,7 @@ export function Navbar() {
                       key={`${item.label}-${item.href}`}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-medium text-[#2A2F3A] hover:bg-[#F3F4F6]"
+                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-medium text-(--es-nav-text) hover:bg-(--es-canvas)"
                     >
                       {item.icon}
                       <span>{item.label}</span>
@@ -180,7 +180,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="es-btn es-btn-sm w-full border-[#F3B4C4] text-[#A80E36] hover:bg-[#FDE6EB]"
+                  className="es-btn es-btn-sm w-full border-(--es-rose-border) text-(--es-danger-text) hover:bg-(--es-danger-bg)"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Log out

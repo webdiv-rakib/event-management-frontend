@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { QrCode, Radio } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
@@ -93,32 +94,32 @@ export function OrganizerCheckInClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold text-[#141826]">
-            <Radio className="h-6 w-6 text-[#E8194F]" />
+          <h1 className="flex items-center gap-2 text-2xl font-semibold text-(--es-ink)">
+            <Radio className="h-6 w-6 text-(--es-primary)" />
             Live check-in
           </h1>
-          <p className="mt-1 text-sm text-[#5C6370]">
+          <p className="mt-1 text-sm text-(--es-muted)">
             Real-time gate activity for the selected event — no refresh needed.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {connectionBadge(status)}
-          <a href="/scanner" className="es-btn es-btn-primary es-btn-sm">
+          <Link href="/scanner" className="es-btn es-btn-primary es-btn-sm">
             <QrCode className="h-4 w-4" />
             Open QR scanner
-          </a>
+          </Link>
         </div>
       </div>
 
       <label className="block max-w-md">
-        <span className="mb-1.5 block text-sm font-medium text-[#141826]">
+        <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">
           Event
         </span>
         <select
           value={effectiveEventId}
           onChange={(e) => setSelectedEventId(e.target.value)}
           aria-label="Select event for live check-in"
-          className="h-10 w-full rounded-[10px] border border-[#E1E4E8] bg-white px-3 text-sm font-medium text-[#141826] outline-none focus:border-[#E8194F]"
+          className="h-10 w-full rounded-[10px] border border-(--es-border-input) bg-(--es-surface) px-3 text-sm font-medium text-(--es-ink) outline-none focus:border-(--es-primary)"
         >
           {events.map((event) => (
             <option key={event.id} value={event.id}>
@@ -131,8 +132,8 @@ export function OrganizerCheckInClient({
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {counterCards.map((card) => (
           <div key={card.label} className="es-card p-5">
-            <p className="text-sm font-medium text-[#5C6370]">{card.label}</p>
-            <p className="mt-1 text-3xl font-semibold text-[#141826]">
+            <p className="text-sm font-medium text-(--es-muted)">{card.label}</p>
+            <p className="mt-1 text-3xl font-semibold text-(--es-ink)">
               {card.value}
             </p>
           </div>
@@ -140,7 +141,7 @@ export function OrganizerCheckInClient({
       </div>
 
       <section aria-label="Live check-in feed">
-        <h2 className="mb-3 text-base font-semibold text-[#141826]">
+        <h2 className="mb-3 text-base font-semibold text-(--es-ink)">
           Check-in activity
         </h2>
         {checkIns.length === 0 ? (
@@ -163,15 +164,15 @@ export function OrganizerCheckInClient({
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1F2F4] text-sm font-semibold text-[#141826]"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--es-pill-bg) text-sm font-semibold text-(--es-ink)"
                   >
                     {(item.attendeeName ?? "?").charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#141826]">
+                    <p className="truncate text-sm font-semibold text-(--es-ink)">
                       {item.attendeeName ?? "Attendee"}
                     </p>
-                    <p className="text-xs text-[#5C6370]">
+                    <p className="text-xs text-(--es-muted)">
                       {[item.tierName, item.gate && `Gate ${item.gate}`, formatTime(item.at)]
                         .filter(Boolean)
                         .join(" · ")}

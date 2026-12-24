@@ -66,4 +66,47 @@ export interface AdminUsersParams {
   limit?: number;
 }
 
+export type AdminRefundStatus =
+  | "REQUESTED"
+  | "APPROVED"
+  | "REJECTED"
+  | "PROCESSING"
+  | "COMPLETED"
+  | "FAILED";
+
+export type AdminRefundStatusFilter = AdminRefundStatus | "ALL";
+
+/** Refund request row from backend (`GET /refunds`). */
+export interface AdminRefundItem {
+  id: string;
+  bookingId?: string | null;
+  paymentId?: string | null;
+  amount: number | string;
+  currency?: string | null;
+  reason?: string | null;
+  status: AdminRefundStatus;
+  adminNote?: string | null;
+  gatewayRefundId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  user?: {
+    id?: string;
+    name?: string | null;
+    email?: string | null;
+  } | null;
+  requester?: {
+    id?: string;
+    name?: string | null;
+    email?: string | null;
+  } | null;
+  booking?: {
+    id?: string;
+    bookingNumber?: string | null;
+    event?: {
+      id?: string;
+      title?: string | null;
+    } | null;
+  } | null;
+}
+
 export type { UserStatus };

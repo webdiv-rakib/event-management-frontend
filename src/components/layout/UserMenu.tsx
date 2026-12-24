@@ -29,7 +29,7 @@ interface MenuLink {
 }
 
 export function getRoleMenuLinks(role: Role): MenuLink[] {
-  const iconClass = "h-4 w-4 shrink-0 text-[#5C6370]";
+  const iconClass = "h-4 w-4 shrink-0 text-(--es-muted)";
 
   switch (role) {
     case "ADMIN":
@@ -226,8 +226,8 @@ export function UserMenu({ compact = false }: UserMenuProps) {
         aria-haspopup="menu"
         aria-expanded={open}
         className={cn(
-          "flex items-center gap-2.5 rounded-full border border-[#E1E4E8] bg-white py-1 pr-3 pl-1 transition hover:border-[#C8CCD3] hover:bg-[#FAFAFB]",
-          open && "border-[#E8194F]/40 bg-[#FAFAFB]"
+          "flex items-center gap-2.5 rounded-full border border-(--es-border-control) bg-(--es-surface) py-1 pr-3 pl-1 transition hover:border-(--es-subtle) hover:bg-(--es-surface-subtle)",
+          open && "border-(--es-primary)/40 bg-(--es-surface-subtle)"
         )}
       >
         <span
@@ -241,10 +241,10 @@ export function UserMenu({ compact = false }: UserMenuProps) {
 
         {!compact && (
           <span className="hidden text-left sm:block">
-            <span className="block max-w-[130px] truncate text-xs font-semibold leading-tight text-[#141826]">
+            <span className="block max-w-[130px] truncate text-xs font-semibold leading-tight text-(--es-ink)">
               {user.name}
             </span>
-            <span className="block text-[11px] leading-tight text-[#5C6370]">
+            <span className="block text-[11px] leading-tight text-(--es-muted)">
               {roleInfo.label}
             </span>
           </span>
@@ -252,7 +252,7 @@ export function UserMenu({ compact = false }: UserMenuProps) {
 
         <ChevronDown
           className={cn(
-            "h-3.5 w-3.5 text-[#5C6370] transition-transform",
+            "h-3.5 w-3.5 text-(--es-muted) transition-transform",
             open && "rotate-180"
           )}
         />
@@ -261,13 +261,13 @@ export function UserMenu({ compact = false }: UserMenuProps) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-[260px] rounded-[14px] border border-[#E6E8EC] bg-white p-2 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
+          className="absolute right-0 z-50 mt-2 w-[260px] rounded-[14px] border border-(--es-border) bg-(--es-surface) p-2 shadow-[0_12px_32px_rgba(16,24,40,0.18)]"
         >
-          <div className="border-b border-[#F0F1F3] px-3 pt-2 pb-3">
-            <p className="truncate text-sm font-semibold text-[#141826]">
+          <div className="border-b border-(--es-border-divider) px-3 pt-2 pb-3">
+            <p className="truncate text-sm font-semibold text-(--es-ink)">
               {user.name}
             </p>
-            <p className="truncate text-xs text-[#5C6370]">{user.email}</p>
+            <p className="truncate text-xs text-(--es-muted)">{user.email}</p>
             <div className="mt-2">
               <Badge variant={roleInfo.badgeVariant}>{roleInfo.label}</Badge>
             </div>
@@ -280,7 +280,7 @@ export function UserMenu({ compact = false }: UserMenuProps) {
                 href={item.href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-medium text-[#2A2F3A] transition hover:bg-[#F3F4F6] hover:text-[#141826]"
+                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-medium text-(--es-nav-text) transition hover:bg-(--es-canvas) hover:text-(--es-ink)"
               >
                 {item.icon}
                 <span>{item.label}</span>
@@ -288,13 +288,13 @@ export function UserMenu({ compact = false }: UserMenuProps) {
             ))}
           </div>
 
-          <div className="border-t border-[#F0F1F3] pt-1.5">
+          <div className="border-t border-(--es-border-divider) pt-1.5">
             <button
               type="button"
               role="menuitem"
               disabled={loggingOut}
               onClick={() => void handleLogout()}
-              className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold text-[#A80E36] transition hover:bg-[#FDE6EB] disabled:opacity-50"
+              className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold text-(--es-danger-text) transition hover:bg-(--es-danger-bg) disabled:opacity-50"
             >
               <LogOut className="h-4 w-4 shrink-0" />
               <span>{loggingOut ? "Signing out..." : "Log out"}</span>

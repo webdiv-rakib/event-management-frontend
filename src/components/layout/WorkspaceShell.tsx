@@ -6,7 +6,6 @@ import { useState } from "react";
 import {
   Activity,
   BarChart3,
-  Bell,
   Calendar,
   ClipboardList,
   Compass,
@@ -182,7 +181,7 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
         )}
 
         {(!collapsed || isMobile) && (
-          <p className="mt-5 mb-2 px-3 text-xs font-medium text-[#5C6370]">
+          <p className="mt-5 mb-2 px-3 text-xs font-medium text-(--es-muted)">
             {config.sectionLabel}
           </p>
         )}
@@ -200,25 +199,25 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
                   "relative flex h-[44px] items-center rounded-[10px] px-3 text-sm transition",
                   collapsed && !isMobile ? "justify-center" : "gap-3",
                   active
-                    ? "bg-white font-semibold text-[#141826] shadow-[0_1px_3px_rgba(16,24,40,0.08)]"
-                    : "font-medium text-[#2A2F3A] hover:bg-white/70 hover:text-[#141826]"
+                    ? "bg-(--es-surface) font-semibold text-(--es-ink) shadow-[0_1px_3px_rgba(16,24,40,0.08)]"
+                    : "font-medium text-(--es-nav-text) hover:bg-(--es-surface)/70 hover:text-(--es-ink)"
                 )}
               >
-                <span className={active ? "text-[#E8194F]" : "text-[#5C6370]"}>
+                <span className={active ? "text-(--es-primary)" : "text-(--es-muted)"}>
                   {renderNavIcon(item.icon)}
                 </span>
                 {(!collapsed || isMobile) && (
                   <>
                     <span className="flex-1 truncate">{item.label}</span>
                     {item.badge && (
-                      <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FDE6EB] px-1.5 text-[11px] font-semibold text-[#A80E36]">
+                      <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-(--es-danger-bg) px-1.5 text-[11px] font-semibold text-(--es-danger-text)">
                         {item.badge}
                       </span>
                     )}
                   </>
                 )}
                 {active && (
-                  <span className="absolute right-0 h-[22px] w-[3px] rounded-l-full bg-[#E8194F]" />
+                  <span className="absolute right-0 h-[22px] w-[3px] rounded-l-full bg-(--es-primary)" />
                 )}
               </Link>
             );
@@ -230,20 +229,20 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
         <div
           className={cn(
             "es-card p-4",
-            config.widget.tone === "rose" && "border-[#F3B4C4] bg-[#FDE7EC]/50"
+            config.widget.tone === "rose" && "border-(--es-rose-border) bg-(--es-rose-soft)/50"
           )}
         >
-          <p className="text-xs font-semibold text-[#141826]">
+          <p className="text-xs font-semibold text-(--es-ink)">
             {config.widget.title}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#5C6370]">
+          <p className="mt-1 text-xs leading-relaxed text-(--es-muted)">
             {config.widget.description}
           </p>
           {config.widget.href && config.widget.ctaLabel && (
             <Link
               href={config.widget.href}
               onClick={() => setMobileOpen(false)}
-              className="mt-2.5 inline-block text-xs font-semibold text-[#D61F4E] hover:text-[#A8143A]"
+              className="mt-2.5 inline-block text-xs font-semibold text-(--es-link) hover:text-(--es-link-hover)"
             >
               {config.widget.ctaLabel} &rarr;
             </Link>
@@ -254,7 +253,7 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] p-2.5 sm:p-3.5">
+    <div className="min-h-screen bg-(--es-canvas) p-2.5 sm:p-3.5">
       <div className="flex items-start gap-3.5">
         {/* Desktop Sidebar */}
         <aside
@@ -273,17 +272,17 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
               type="button"
               aria-label="Close overlay"
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-[#141826]/40"
+              className="fixed inset-0 bg-black/40"
             />
-            <aside className="relative z-10 h-full w-[264px] overflow-y-auto bg-[#F3F4F6] p-3.5 shadow-xl">
+            <aside className="relative z-10 h-full w-[264px] overflow-y-auto bg-(--es-canvas) p-3.5 shadow-xl">
               {sidebarContent(true)}
             </aside>
           </div>
         )}
 
         {/* Main Workspace Panel */}
-        <main className="min-h-[calc(100vh-28px)] min-w-0 flex-1 rounded-[20px] border border-[#E6E8EC] bg-white px-4 py-5 sm:px-7 sm:py-6 lg:px-9 lg:pb-9">
-          <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#F0F1F3] pb-4">
+        <main className="min-h-[calc(100vh-28px)] min-w-0 flex-1 rounded-[20px] border border-(--es-border) bg-(--es-surface) px-4 py-5 sm:px-7 sm:py-6 lg:px-9 lg:pb-9">
+          <div className="mb-6 flex items-center justify-between gap-4 border-b border-(--es-border-divider) pb-4">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -296,12 +295,12 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
               <div className="flex items-center gap-2 text-sm">
                 <Link
                   href={config.homeHref}
-                  className="font-medium text-[#5C6370] transition hover:text-[#141826]"
+                  className="font-medium text-(--es-muted) transition hover:text-(--es-ink)"
                 >
                   {config.homeLabel}
                 </Link>
-                <span className="text-[#8A909B]">/</span>
-                <span className="font-semibold text-[#141826]">
+                <span className="text-(--es-subtle)">/</span>
+                <span className="font-semibold text-(--es-ink)">
                   {currentLabel}
                 </span>
               </div>
@@ -309,15 +308,6 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
 
             <div className="flex items-center gap-3">
               <ThemeToggle />
-
-              <button
-                type="button"
-                aria-label="Notifications"
-                className="es-icon-btn relative"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute top-1.5 right-2 h-[7px] w-[7px] rounded-full bg-[#E8194F]" />
-              </button>
 
               <UserMenu />
             </div>

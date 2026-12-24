@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -18,7 +19,11 @@ import { TicketPanel } from "@/components/event-detail/TicketPanel";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { EmptyState, ErrorState } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
-import { useEventDetail } from "@/hooks/usePublicEvents";
+import { subscribeInventoryUpdates } from "@/hooks/useEventSocket";
+import {
+  EVENT_DETAIL_QUERY_KEY,
+  useEventDetail,
+} from "@/hooks/usePublicEvents";
 import { ApiError } from "@/lib/axios";
 import {
   buildDirectionsUrl,
@@ -30,7 +35,110 @@ import {
 } from "@/lib/event-detail-format";
 import { toEventCardData } from "@/lib/event-format";
 import { sanitizeSelection, type Selection } from "@/lib/ticket-selection";
-import type { NormalizedEvent } from "@/types/public-event";
+import type { EventDetailResult, NormalizedEvent } from "@/types/public-event";
+import type { InventoryUpdatePayload } from "@/types/socket";
+
+function applyInventoryUpdate(
+  prev: EventDetailResult | undefined,
+  payload: InventoryUpdatePayload,
+): EventDetailResult | undefined {
+  if (!prev || !prev.available) return prev;
+  const tiers = prev.event.ticketTypes;
+  if (!tiers.length) return prev;
+
+  let changed = false;
+
+  const updateTier = (tier: (typeof tiers)[number]) => {
+    let next = tier;
+
+    if (payload.soldOut === true && next.availableQuantity !== 0) {
+      next = { ...next, availableQuantity: 0 };
+      changed = true;
+    }
+
+    if (Array.isArray(payload.tiers)) {
+      const match = payload.tiers.find(
+        (t) => (t.id ?? t.tierId) === tier.id,
+      );
+      if (match) {
+        const totalQuantity =
+          typeof match.capacity === "number" && Number.isFinite(match.capacity)
+            ? Math.max(0, match.capacity)
+            : next.totalQuantity;
+        const soldQuantity =
+          typeof match.sold === "number" && Number.isFinite(match.sold)
+            ? Math.max(0, match.sold)
+            : next.soldQuantity;
+        const availableQuantity =
+          typeof match.remaining === "number" && Number.isFinite(match.remaining)
+            ? Math.max(0, match.remaining)
+            : Math.max(0, totalQuantity - soldQuantity - next.reservedQuantity);
+
+        if (
+          totalQuantity !== next.totalQuantity ||
+          soldQuantity !== next.soldQuantity ||
+          availableQuantity !== next.availableQuantity
+        ) {
+          next = { ...next, totalQuantity, soldQuantity, availableQuantity };
+          changed = true;
+        }
+      }
+      return next;
+    }
+
+    const flatTierId =
+      typeof payload.ticketTypeId === "string"
+        ? payload.ticketTypeId
+        : typeof payload.tierId === "string"
+          ? payload.tierId
+          : null;
+
+    if (flatTierId && flatTierId === tier.id) {
+      const rawAvailable =
+        typeof payload.availableQuantity === "number"
+          ? payload.availableQuantity
+          : typeof payload.remaining === "number"
+            ? payload.remaining
+            : null;
+      const rawSold =
+        typeof payload.soldQuantity === "number"
+          ? payload.soldQuantity
+          : typeof payload.sold === "number"
+            ? payload.sold
+            : null;
+
+      const soldQuantity =
+        rawSold !== null && Number.isFinite(rawSold)
+          ? Math.max(0, rawSold)
+          : next.soldQuantity;
+      const availableQuantity =
+        rawAvailable !== null && Number.isFinite(rawAvailable)
+          ? Math.max(0, rawAvailable)
+          : next.availableQuantity;
+
+      if (
+        soldQuantity !== next.soldQuantity ||
+        availableQuantity !== next.availableQuantity
+      ) {
+        next = { ...next, soldQuantity, availableQuantity };
+        changed = true;
+      }
+    }
+
+    return next;
+  };
+
+  const nextTicketTypes = tiers.map(updateTier);
+  if (!changed) return prev;
+
+  return {
+    ...prev,
+    event: {
+      ...prev.event,
+      ticketTypes: nextTicketTypes,
+    },
+  };
+}
 
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--es-primary)";
@@ -67,7 +175,14 @@ function InfoCell({
   );
 }
 
-function EventDetailView({ event }: { event: NormalizedEvent }) {
+function EventDetailView({
+  event,
+  queryId,
+}: {
+  event: NormalizedEvent;
+  queryId: string;
+}) {
+  const queryClient = useQueryClient();
   const now = useNow();
   const zone = getEventZone(event);
   const card = useMemo(() => toEventCardData(event), [event]);
@@ -76,6 +191,22 @@ function EventDetailView({ event }: { event: NormalizedEvent }) {
   const eventClosed =
     event.status !== "PUBLISHED" ||
     (Boolean(event.endAt) && new Date(event.endAt).getTime() < now);
+
+  useEffect(() => {
+    if (eventClosed) return;
+    return subscribeInventoryUpdates(event.id, (payload) => {
+      queryClient.setQueryData<EventDetailResult>(
+        EVENT_DETAIL_QUERY_KEY(queryId),
+        (prev) => applyInventoryUpdate(prev, payload),
+      );
+      if (queryId !== event.id) {
+        queryClient.setQueryData<EventDetailResult>(
+          EVENT_DETAIL_QUERY_KEY(event.id),
+          (prev) => applyInventoryUpdate(prev, payload),
+        );
+      }
+    });
+  }, [event.id, eventClosed, queryClient, queryId]);
 
   // Stock stays in the query cache; the selection is re-clamped against it on every render.
   const selection = useMemo(
@@ -343,5 +474,5 @@ export function EventDetailClient({ id }: { id: string }) {
     );
   }
 
-  return <EventDetailView key={data.event.id} event={data.event} />;
+  return <EventDetailView key={data.event.id} event={data.event} queryId={id} />;
 }
