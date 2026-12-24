@@ -4,6 +4,7 @@ import { useState } from "react";
 import { KeyRound, Loader2, Save, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { Badge } from "@/components/ui/Badge";
 import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -61,29 +62,29 @@ function DashboardContent() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-6">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="es-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--es-rose-soft) text-(--es-primary)">
               <UserIcon className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-slate-900">
+              <h1 className="text-xl font-bold text-(--es-ink)">
                 {user?.name}
               </h1>
-              <p className="text-sm text-slate-500">{user?.email}</p>
+              <p className="text-sm text-(--es-muted)">{user?.email}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-bold">
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700">
-              {user?.role}
-            </span>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
-              {user?.status}
-            </span>
-            <span className="text-slate-400">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            {user?.role && <Badge variant="info">{user.role}</Badge>}
+            {user?.status && (
+              <Badge variant={user.status === "ACTIVE" ? "success" : "warning"}>
+                {user.status}
+              </Badge>
+            )}
+            <span className="text-(--es-muted)">
               Joined {formatDate(user?.createdAt)}
             </span>
           </div>
@@ -91,93 +92,103 @@ function DashboardContent() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <form
-          onSubmit={handleUpdateProfile}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
-        >
-          <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
-            <Save className="h-4 w-4 text-indigo-600" />
+        <form onSubmit={handleUpdateProfile} className="es-card space-y-4 p-6">
+          <h2 className="flex items-center gap-2 text-base font-bold text-(--es-ink)">
+            <Save className="h-4 w-4 text-(--es-primary)" />
             Profile Details
           </h2>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">
+            <label
+              htmlFor="profile-name"
+              className="mb-1.5 block text-xs font-semibold text-(--es-label)"
+            >
               Full Name
             </label>
             <input
+              id="profile-name"
               type="text"
               required
               minLength={2}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">
+            <label
+              htmlFor="profile-phone"
+              className="mb-1.5 block text-xs font-semibold text-(--es-label)"
+            >
               Phone
             </label>
             <input
+              id="profile-phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Optional phone number"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
           </div>
 
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50"
+            className="es-btn es-btn-primary es-btn-sm"
           >
             {savingProfile && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Save Profile
           </button>
         </form>
 
-        <form
-          onSubmit={handleChangePassword}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
-        >
-          <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
-            <KeyRound className="h-4 w-4 text-indigo-600" />
+        <form onSubmit={handleChangePassword} className="es-card space-y-4 p-6">
+          <h2 className="flex items-center gap-2 text-base font-bold text-(--es-ink)">
+            <KeyRound className="h-4 w-4 text-(--es-primary)" />
             Change Password
           </h2>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">
+            <label
+              htmlFor="current-password"
+              className="mb-1.5 block text-xs font-semibold text-(--es-label)"
+            >
               Current Password
             </label>
             <input
+              id="current-password"
               type="password"
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">
+            <label
+              htmlFor="new-password"
+              className="mb-1.5 block text-xs font-semibold text-(--es-label)"
+            >
               New Password
             </label>
             <input
+              id="new-password"
               type="password"
               required
               minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Min 8 chars, upper, lower, number, symbol"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-indigo-500"
+              className="es-input"
             />
           </div>
 
           <button
             type="submit"
             disabled={savingPassword}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="es-btn es-btn-sm"
           >
             {savingPassword && (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

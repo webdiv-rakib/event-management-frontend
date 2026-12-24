@@ -75,11 +75,11 @@ export function EventModerationClient() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold text-[#141826]">
-          <CalendarDays className="h-6 w-6 text-[#E8194F]" />
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-(--es-ink)">
+          <CalendarDays className="h-6 w-6 text-(--es-primary)" />
           Event moderation
         </h1>
-        <p className="mt-1 text-sm text-[#5C6370]">
+        <p className="mt-1 text-sm text-(--es-muted)">
           Approve submitted events for publishing or reject them with a reason.
         </p>
       </div>
@@ -93,10 +93,10 @@ export function EventModerationClient() {
             aria-selected={filter === option.value}
             onClick={() => setFilter(option.value)}
             className={cn(
-              "h-9 rounded-full px-4 text-sm font-semibold",
+              "h-9 rounded-full px-4 text-sm font-semibold transition",
               filter === option.value
-                ? "bg-[#141826] text-white"
-                : "border border-[#E1E4E8] bg-white text-[#141826] hover:bg-[#F7F8FA]",
+                ? "bg-(--es-ink) text-(--es-surface)"
+                : "border border-(--es-border-control) bg-(--es-surface) text-(--es-ink) hover:bg-(--es-surface-subtle)",
             )}
           >
             {option.label}
@@ -125,7 +125,7 @@ export function EventModerationClient() {
           description="Nothing awaiting moderation right now."
         />
       ) : (
-        <div className="es-card divide-y divide-[#ECEEF1] overflow-hidden">
+        <div className="es-card divide-y divide-(--es-border-header) overflow-hidden">
           {items.map((event) => {
             const isPending =
               moderate.isPending && moderate.variables?.id === event.id;
@@ -135,10 +135,10 @@ export function EventModerationClient() {
                 className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#141826]">
+                  <p className="truncate text-sm font-semibold text-(--es-ink)">
                     {event.title}
                   </p>
-                  <p className="text-xs text-[#5C6370]">
+                  <p className="text-xs text-(--es-muted)">
                     {event.venueName ?? event.city} ·{" "}
                     {formatDateTime(event.startAt)}
                     {event.rejectionReason
@@ -166,7 +166,7 @@ export function EventModerationClient() {
                       type="button"
                       disabled={isPending}
                       onClick={() => setRejectTargetId(event.id)}
-                      className="inline-flex h-8 items-center rounded-lg border border-[#E1E4E8] px-3 text-xs font-semibold text-[#A80E36] hover:bg-[#FDE6EB] disabled:opacity-50"
+                      className="inline-flex h-8 items-center rounded-lg border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-semibold text-(--es-danger-text) hover:bg-(--es-danger-bg) disabled:opacity-50"
                     >
                       Reject
                     </button>
@@ -186,15 +186,15 @@ export function EventModerationClient() {
         >
           <div className="space-y-4">
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-[#141826]">
-                Rejection reason <span className="text-[#5C6370]">(optional)</span>
+              <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">
+                Rejection reason <span className="text-(--es-muted)">(optional)</span>
               </span>
               <textarea
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 rows={4}
                 placeholder="Tell the organizer what needs to change…"
-                className="w-full rounded-[10px] border border-[#E1E4E8] bg-white px-3 py-2 text-sm text-[#141826] outline-none focus:border-[#E8194F]"
+                className="w-full rounded-[10px] border border-(--es-border-input) bg-(--es-surface) px-3 py-2 text-sm text-(--es-ink) outline-none placeholder:text-(--es-subtle) focus:border-(--es-primary)"
               />
             </label>
             <div className="flex justify-end gap-2">
@@ -202,7 +202,7 @@ export function EventModerationClient() {
                 type="button"
                 disabled={moderate.isPending}
                 onClick={() => setRejectTargetId(null)}
-                className="inline-flex h-9 items-center rounded-lg border border-[#E1E4E8] px-4 text-sm font-semibold text-[#141826] hover:bg-[#F7F8FA] disabled:opacity-50"
+                className="inline-flex h-9 items-center rounded-lg border border-(--es-border-control) bg-(--es-surface) px-4 text-sm font-semibold text-(--es-ink) hover:bg-(--es-surface-subtle) disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -210,7 +210,7 @@ export function EventModerationClient() {
                 type="button"
                 disabled={moderate.isPending}
                 onClick={confirmReject}
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#A80E36] px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-(--es-primary) px-4 text-sm font-semibold text-white hover:bg-(--es-primary-hover) disabled:opacity-50"
               >
                 {moderate.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

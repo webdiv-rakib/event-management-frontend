@@ -214,7 +214,7 @@ button,
 
   .es-btn:hover {
     background-color: var(--es-surface-subtle);
-    border-color: #c8ccd3;
+    border-color: var(--es-subtle);
   }
 
   .es-btn:disabled {

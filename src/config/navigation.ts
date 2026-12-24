@@ -71,7 +71,7 @@ export const ROUTES = {
   ORGANIZER_CREATE_EVENT: "/organizer/events/new",
   ORGANIZER_ANALYTICS: "/organizer/analytics",
   ADMIN_DASHBOARD: "/admin",
-  SUPER_ADMIN_DASHBOARD: "/super-admin",
+  SUPER_ADMIN_DASHBOARD: "/admin",
   SCANNER: "/scanner",
 } as const;
 
@@ -79,7 +79,7 @@ export const PUBLIC_NAV_LINKS: { label: string; href: string }[] = [
   { label: "Explore", href: ROUTES.EVENTS },
   { label: "Categories", href: `${ROUTES.EVENTS}#categories` },
   { label: "For organizers", href: ROUTES.ORGANIZER_DASHBOARD },
-  { label: "Help", href: "/#help" },
+  { label: "My tickets", href: ROUTES.MY_TICKETS },
 ];
 
 export const FOOTER_COLUMNS: FooterColumnConfig[] = [
@@ -95,16 +95,16 @@ export const FOOTER_COLUMNS: FooterColumnConfig[] = [
     title: "Organizers",
     links: [
       { label: "Apply", href: ROUTES.REGISTER },
-      { label: "Pricing", href: ROUTES.ORGANIZER_DASHBOARD },
+      { label: "Dashboard", href: ROUTES.ORGANIZER_DASHBOARD },
       { label: "Check-in app", href: ROUTES.SCANNER },
     ],
   },
   {
-    title: "Support",
+    title: "Account",
     links: [
-      { label: "Help center", href: "/#help" },
-      { label: "Refund policy", href: "/#refund-policy" },
-      { label: "Contact", href: "/#contact" },
+      { label: "My tickets", href: ROUTES.MY_TICKETS },
+      { label: "Profile & settings", href: ROUTES.DASHBOARD },
+      { label: "Sign in", href: ROUTES.LOGIN },
     ],
   },
 ];
@@ -118,15 +118,12 @@ export const WORKSPACE_CONFIGS: Record<WorkspaceVariant, WorkspaceConfig> = {
       { label: "Dashboard", href: ROUTES.ORGANIZER_DASHBOARD, icon: "dashboard" },
       { label: "Events", href: ROUTES.ORGANIZER_EVENTS, icon: "calendar" },
       { label: "Create event", href: ROUTES.ORGANIZER_CREATE_EVENT, icon: "plus-square" },
-      { label: "Tickets", href: "/organizer/tickets", icon: "ticket" },
       { label: "Bookings", href: "/organizer/bookings", icon: "shopping-bag" },
       { label: "Promo codes", href: "/organizer/promos", icon: "tag" },
       { label: "Check-in", href: "/organizer/check-in", icon: "qr-code" },
       { label: "Attendees", href: "/organizer/attendees", icon: "users" },
-      { label: "Team", href: "/organizer/team", icon: "user-plus" },
       { label: "Analytics", href: ROUTES.ORGANIZER_ANALYTICS, icon: "bar-chart" },
       { label: "AI assistant", href: "/organizer/ai-assistant", icon: "sparkles" },
-      { label: "Settings", href: "/organizer/settings", icon: "settings" },
     ],
     widget: {
       title: "AI event assistant",
@@ -144,9 +141,7 @@ export const WORKSPACE_CONFIGS: Record<WorkspaceVariant, WorkspaceConfig> = {
       { label: "Home", href: ROUTES.HOME, icon: "home" },
       { label: "Explore events", href: ROUTES.EVENTS, icon: "compass" },
       { label: "My tickets", href: ROUTES.MY_TICKETS, icon: "ticket" },
-      { label: "Orders", href: ROUTES.DASHBOARD, icon: "shopping-bag" },
-      { label: "Reviews", href: "/dashboard/reviews", icon: "star" },
-      { label: "Settings", href: ROUTES.DASHBOARD, icon: "settings" },
+      { label: "Profile & settings", href: ROUTES.DASHBOARD, icon: "settings" },
     ],
     widget: {
       title: "Rate your last event",
@@ -162,35 +157,24 @@ export const WORKSPACE_CONFIGS: Record<WorkspaceVariant, WorkspaceConfig> = {
     homeHref: ROUTES.ADMIN_DASHBOARD,
     navItems: [
       { label: "Dashboard", href: ROUTES.ADMIN_DASHBOARD, icon: "dashboard" },
-      { label: "Organizer approval", href: "/admin/organizers", icon: "shield-check", badge: "7" },
-      { label: "User management", href: ROUTES.ADMIN_DASHBOARD, icon: "users" },
-      { label: "Event moderation", href: "/admin/events", icon: "calendar", badge: "4" },
-      { label: "Categories", href: "/admin/categories", icon: "layers" },
-      { label: "Reports", href: "/admin/reports", icon: "flag", badge: "3" },
-      { label: "Refund requests", href: "/admin/refunds", icon: "rotate-ccw", badge: "5" },
-      { label: "Support", href: "/admin/support", icon: "life-buoy" },
-      { label: "Analytics", href: "/admin/analytics", icon: "bar-chart" },
+      { label: "Organizer approval", href: "/admin/organizers", icon: "shield-check" },
+      { label: "Event moderation", href: "/admin/events", icon: "calendar" },
     ],
     widget: {
       title: "Your permissions",
-      description: "Users, organizers, events, refunds, and moderation actions are logged.",
+      description: "Users, organizers, and event moderation actions are logged.",
       tone: "default",
     },
   },
   "super-admin": {
     sectionLabel: "Super Admin",
     homeLabel: "Super Admin",
-    homeHref: ROUTES.SUPER_ADMIN_DASHBOARD,
+    homeHref: ROUTES.ADMIN_DASHBOARD,
     navItems: [
-      { label: "Dashboard", href: ROUTES.SUPER_ADMIN_DASHBOARD, icon: "dashboard" },
-      { label: "Admin management", href: "/super-admin/admins", icon: "shield-check" },
-      { label: "Users", href: ROUTES.ADMIN_DASHBOARD, icon: "users" },
-      { label: "Organizers", href: "/super-admin/organizers", icon: "clipboard-list" },
-      { label: "Events", href: "/super-admin/events", icon: "calendar" },
-      { label: "Financial overview", href: "/super-admin/finance", icon: "wallet" },
-      { label: "Platform config", href: "/super-admin/config", icon: "sliders" },
-      { label: "Security & audit", href: "/super-admin/audit", icon: "lock" },
-      { label: "System monitoring", href: "/super-admin/monitoring", icon: "activity" },
+      { label: "Dashboard", href: ROUTES.ADMIN_DASHBOARD, icon: "dashboard" },
+      { label: "Organizer approval", href: "/admin/organizers", icon: "shield-check" },
+      { label: "Event moderation", href: "/admin/events", icon: "calendar" },
+      { label: "Organizer workspace", href: ROUTES.ORGANIZER_DASHBOARD, icon: "clipboard-list" },
     ],
     widget: {
       title: "Super Admin",
