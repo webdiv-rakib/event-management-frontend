@@ -10,11 +10,11 @@ interface BadgeProps {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  success: "bg-[#E5F5EC] text-[#0B6635]",
-  warning: "bg-[#FFF1D6] text-[#7F4C00]",
-  danger: "bg-[#FDE6EB] text-[#A80E36]",
-  info: "bg-[#E7EEFE] text-[#1D43B0]",
-  neutral: "bg-[#F1F2F4] text-[#454B57]",
+  success: "bg-(--es-success-bg) text-(--es-success-text)",
+  warning: "bg-(--es-warning-bg) text-(--es-warning-text)",
+  danger: "bg-(--es-danger-bg) text-(--es-danger-text)",
+  info: "bg-(--es-info-bg) text-(--es-info-text)",
+  neutral: "bg-(--es-pill-bg) text-(--es-secondary)",
 };
 
 export function Badge({
@@ -32,7 +32,7 @@ export function Badge({
       )}
     >
       {pulseDot && (
-        <span className="h-1.5 w-1.5 rounded-full bg-[#12A150] animate-pulse" />
+        <span className="h-1.5 w-1.5 rounded-full bg-(--es-success-dot) animate-pulse" />
       )}
       {children}
     </span>

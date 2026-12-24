@@ -35,6 +35,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Logo } from "@/components/layout/Logo";
 import { UserMenu } from "@/components/layout/UserMenu";
 import {
@@ -307,6 +308,8 @@ export function WorkspaceShell({ variant, children }: WorkspaceShellProps) {
             </div>
 
             <div className="flex items-center gap-3">
+              <ThemeToggle />
+
               <button
                 type="button"
                 aria-label="Notifications"
