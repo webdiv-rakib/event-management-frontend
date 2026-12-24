@@ -2,11 +2,19 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/format";
 
-interface PaginationProps {
-  page: number;
-  totalPages: number;
-  hrefForPage: (page: number) => string;
-}
+type PaginationProps =
+  | {
+      page: number;
+      totalPages: number;
+      hrefForPage: (page: number) => string;
+      onPageChange?: never;
+    }
+  | {
+      page: number;
+      totalPages: number;
+      onPageChange: (page: number) => void;
+      hrefForPage?: never;
+    };
 
 type Item = number | "gap-start" | "gap-end";
 
@@ -25,21 +33,54 @@ function getItems(page: number, total: number): Item[] {
 const BASE =
   "flex h-9 min-w-9 items-center justify-center rounded-[10px] border px-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--es-primary)";
 
-export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
+export function Pagination(props: PaginationProps) {
+  const { page, totalPages } = props;
   if (totalPages <= 1) return null;
+
+  const renderControl = (
+    targetPage: number,
+    label: string,
+    className: string,
+    content: React.ReactNode,
+    isCurrent = false
+  ) => {
+    if (props.hrefForPage) {
+      return (
+        <Link
+          href={props.hrefForPage(targetPage)}
+          aria-label={label}
+          aria-current={isCurrent ? "page" : undefined}
+          className={className}
+        >
+          {content}
+        </Link>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => props.onPageChange(targetPage)}
+        aria-label={label}
+        aria-current={isCurrent ? "page" : undefined}
+        className={className}
+      >
+        {content}
+      </button>
+    );
+  };
 
   return (
     <nav aria-label="Pagination" className="mt-8 flex justify-center">
       <ul className="flex flex-wrap items-center justify-center gap-1.5">
         <li>
           {page > 1 ? (
-            <Link
-              href={hrefForPage(page - 1)}
-              aria-label="Previous page"
-              className={cn(BASE, "border-(--es-border-btn) bg-(--es-surface) hover:bg-(--es-surface-subtle)")}
-            >
+            renderControl(
+              page - 1,
+              "Previous page",
+              cn(BASE, "border-(--es-border-btn) bg-(--es-surface) hover:bg-(--es-surface-subtle)"),
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            )
           ) : (
             <span aria-hidden="true" className={cn(BASE, "border-(--es-border) text-(--es-subtle) opacity-60")}>
               <ChevronLeft className="h-4 w-4" />
@@ -53,31 +94,29 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
             </li>
           ) : (
             <li key={item}>
-              <Link
-                href={hrefForPage(item)}
-                  aria-label={`Page ${item}`}
-                aria-current={item === page ? "page" : undefined}
-                className={cn(
+              {renderControl(
+                item,
+                `Page ${item}`,
+                cn(
                   BASE,
                   item === page
                     ? "border-(--es-primary) bg-(--es-primary) text-white"
                     : "border-(--es-border-btn) bg-(--es-surface) text-(--es-ink) hover:bg-(--es-surface-subtle)"
-                )}
-              >
-                {item}
-              </Link>
+                ),
+                item,
+                item === page
+              )}
             </li>
           )
         )}
         <li>
           {page < totalPages ? (
-            <Link
-              href={hrefForPage(page + 1)}
-              aria-label="Next page"
-              className={cn(BASE, "border-(--es-border-btn) bg-(--es-surface) hover:bg-(--es-surface-subtle)")}
-            >
+            renderControl(
+              page + 1,
+              "Next page",
+              cn(BASE, "border-(--es-border-btn) bg-(--es-surface) hover:bg-(--es-surface-subtle)"),
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            )
           ) : (
             <span aria-hidden="true" className={cn(BASE, "border-(--es-border) text-(--es-subtle) opacity-60")}>
               <ChevronRight className="h-4 w-4" />
