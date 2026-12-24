@@ -159,10 +159,11 @@ export const WORKSPACE_CONFIGS: Record<WorkspaceVariant, WorkspaceConfig> = {
       { label: "Dashboard", href: ROUTES.ADMIN_DASHBOARD, icon: "dashboard" },
       { label: "Organizer approval", href: "/admin/organizers", icon: "shield-check" },
       { label: "Event moderation", href: "/admin/events", icon: "calendar" },
+      { label: "Refund requests", href: "/admin/refunds", icon: "rotate-ccw" },
     ],
     widget: {
       title: "Your permissions",
-      description: "Users, organizers, and event moderation actions are logged.",
+      description: "Users, organizers, events, and refund actions are logged.",
       tone: "default",
     },
   },
@@ -174,6 +175,7 @@ export const WORKSPACE_CONFIGS: Record<WorkspaceVariant, WorkspaceConfig> = {
       { label: "Dashboard", href: ROUTES.ADMIN_DASHBOARD, icon: "dashboard" },
       { label: "Organizer approval", href: "/admin/organizers", icon: "shield-check" },
       { label: "Event moderation", href: "/admin/events", icon: "calendar" },
+      { label: "Refund requests", href: "/admin/refunds", icon: "rotate-ccw" },
       { label: "Organizer workspace", href: ROUTES.ORGANIZER_DASHBOARD, icon: "clipboard-list" },
     ],
     widget: {

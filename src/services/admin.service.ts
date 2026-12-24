@@ -2,6 +2,8 @@ import { ApiError, axiosInstance } from "@/lib/axios";
 import type { ApiResponse, User, UserStatus } from "@/types";
 import type {
   AdminListResult,
+  AdminRefundItem,
+  AdminRefundStatusFilter,
   AdminStatsResult,
   AdminUsersParams,
   ModerationEventItem,
@@ -151,6 +153,65 @@ export const adminService = {
     const { data } = await axiosInstance.patch<ApiResponse<User>>(
       `/users/${id}/status`,
       { status },
+    );
+    return data;
+  },
+
+  /** Refund requests queue (backend `GET /refunds`). 404 → endpointPending. */
+  async getRefunds(
+    filter: AdminRefundStatusFilter = "ALL",
+  ): Promise<AdminListResult<AdminRefundItem>> {
+    try {
+      const { data } = await axiosInstance.get<ApiResponse<AdminRefundItem[]>>(
+        "/refunds",
+        {
+          params: cleanParams({
+            status: filter === "ALL" ? undefined : filter,
+          }),
+        },
+      );
+      return {
+        items: Array.isArray(data.data) ? data.data : [],
+        endpointPending: false,
+      };
+    } catch (error) {
+      if (error instanceof ApiError && error.statusCode === 404) {
+        return { items: [], endpointPending: true };
+      }
+      throw error;
+    }
+  },
+
+  /** Approve or reject a refund request (`PATCH /refunds/:id/review`). */
+  async reviewRefund(
+    id: string,
+    status: "APPROVED" | "REJECTED",
+    adminNote?: string,
+  ): Promise<ApiResponse<AdminRefundItem>> {
+    const { data } = await axiosInstance.patch<ApiResponse<AdminRefundItem>>(
+      `/refunds/${id}/review`,
+      {
+        status,
+        ...(adminNote?.trim() ? { adminNote: adminNote.trim() } : {}),
+      },
+    );
+    return data;
+  },
+
+  /** Initiate gateway refund (`POST /refunds/:id/process`). */
+  async processRefund(id: string): Promise<ApiResponse<AdminRefundItem>> {
+    const { data } = await axiosInstance.post<ApiResponse<AdminRefundItem>>(
+      `/refunds/${id}/process`,
+    );
+    return data;
+  },
+
+  /** Check gateway refund status (`GET /refunds/:id/gateway-status`). */
+  async checkRefundGatewayStatus(
+    id: string,
+  ): Promise<ApiResponse<AdminRefundItem>> {
+    const { data } = await axiosInstance.get<ApiResponse<AdminRefundItem>>(
+      `/refunds/${id}/gateway-status`,
     );
     return data;
   },

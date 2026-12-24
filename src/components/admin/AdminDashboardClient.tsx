@@ -119,7 +119,7 @@ export function AdminDashboardClient() {
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Link
           href="/admin/organizers"
           className="es-card flex items-center justify-between p-5 transition hover:border-(--es-primary)"
@@ -151,6 +151,19 @@ export function AdminDashboardClient() {
           {stats?.pendingEvents !== undefined ? (
             <Badge variant="warning">{stats.pendingEvents} pending</Badge>
           ) : null}
+        </Link>
+        <Link
+          href="/admin/refunds"
+          className="es-card flex items-center justify-between p-5 transition hover:border-(--es-primary)"
+        >
+          <span>
+            <span className="block font-semibold text-(--es-ink)">
+              Refund requests
+            </span>
+            <span className="text-sm text-(--es-muted)">
+              Review and process attendee refund requests
+            </span>
+          </span>
         </Link>
       </div>
 
