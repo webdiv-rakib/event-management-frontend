@@ -31,6 +31,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AiDescriptionGenerator } from "@/components/organizer/AiDescriptionGenerator";
 import { Badge } from "@/components/ui/Badge";
 import { ROUTES } from "@/config/navigation";
 import {
@@ -665,6 +666,24 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     {errors.description.message}
                   </p>
                 )}
+                <div className="mt-3">
+                  <AiDescriptionGenerator
+                    title={watchedValues.title}
+                    categoryName={
+                      categories.find(
+                        (cat) => cat.id === watchedValues.categoryId,
+                      )?.name
+                    }
+                    format={watchedFormat}
+                    currentDescription={watchedValues.description}
+                    onUse={(description) =>
+                      setValue("description", description, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                  />
+                </div>
               </div>
 
               <div>

@@ -11,6 +11,10 @@ export {
   useUpdateOrganizerStatusMutation,
   useUpdateUserStatusMutation,
 } from "@/hooks/useAdmin";
+export {
+  useGenerateDescriptionMutation,
+  useSummarizeFeedbackMutation,
+} from "@/hooks/useAi";
 export { useAuth } from "@/hooks/useAuth";
 export {
   EVENT_QUERY_KEYS,
