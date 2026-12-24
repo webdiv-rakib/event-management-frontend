@@ -2,6 +2,16 @@
  * Shared React hooks barrel module.
  */
 export {
+  ADMIN_QUERY_KEYS,
+  useAdminOrganizers,
+  useAdminStats,
+  useAdminUsers,
+  useModerateEventMutation,
+  useModerationEvents,
+  useUpdateOrganizerStatusMutation,
+  useUpdateUserStatusMutation,
+} from "@/hooks/useAdmin";
+export {
   useGenerateDescriptionMutation,
   useSummarizeFeedbackMutation,
 } from "@/hooks/useAi";
@@ -13,6 +23,14 @@ export {
   useEventCategories,
   useUpdateEventMutation,
 } from "@/hooks/useEvents";
+export { useEventSocket, useInventoryUpdate } from "@/hooks/useEventSocket";
+export {
+  PROMO_QUERY_KEYS,
+  useCreatePromoMutation,
+  useDeletePromoMutation,
+  useOrganizerPromos,
+  useUpdatePromoMutation,
+} from "@/hooks/useOrganizerPromos";
 export {
   ORGANIZER_QUERY_KEYS,
   useDeleteEventMutation,
