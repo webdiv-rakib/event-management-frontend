@@ -3,7 +3,7 @@ import type { EventItem, TicketTypeItem } from "@/types/event";
 
 /**
  * Query parameters for the public event listing (`GET /events`).
- * Names are an assumption until the backend event API (BE) is merged.
+ * These are the UI names; public-event.service.ts maps them to the API names.
  */
 export interface PublicEventsParams {
   page?: number;

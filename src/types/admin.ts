@@ -28,6 +28,9 @@ export type OrganizerApplicationStatus =
   | "REJECTED"
   | "BLOCKED";
 
+/** Path segment of `PATCH /admin/organizers/:id/<action>`. */
+export type OrganizerAction = "approve" | "block" | "unblock";
+
 export type OrganizerStatusFilter = OrganizerApplicationStatus | "ALL";
 
 /** One organizer application row from BE-07 (`GET /admin/organizers`). */
@@ -53,7 +56,7 @@ export interface OrganizerApplication {
   } | null;
 }
 
-export type ModerationStatusFilter = "ALL" | "PENDING_APPROVAL" | "PUBLISHED" | "REJECTED";
+export type ModerationStatusFilter = "ALL" | "PENDING_APPROVAL" | "APPROVED" | "PUBLISHED" | "REJECTED";
 
 /** Event row in the moderation queue (BE-07 `GET /admin/events`). */
 export interface ModerationEventItem extends EventItem {

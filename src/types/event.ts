@@ -5,6 +5,7 @@ export type EventVisibility = "PUBLIC" | "PRIVATE" | "UNLISTED";
 export type EventStatus =
   | "DRAFT"
   | "PENDING_APPROVAL"
+  | "APPROVED"
   | "PUBLISHED"
   | "REJECTED"
   | "CANCELLED"
@@ -49,6 +50,7 @@ export interface EventItem {
   id: string;
   organizerId?: string;
   organizationId?: string | null;
+  organization?: { id?: string; name: string } | null;
   categoryId: string;
   category?: EventCategory;
   title: string;
