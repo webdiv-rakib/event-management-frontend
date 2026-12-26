@@ -30,26 +30,8 @@ export function useCreatePromoMutation() {
 export function useUpdatePromoMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      eventId,
-      id,
-      input,
-    }: {
-      eventId: string;
-      id: string;
-      input: Partial<PromoUpsertInput>;
-    }) => promoService.updatePromo(eventId, id, input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: PROMO_QUERY_KEYS.all });
-    },
-  });
-}
-
-export function useDeletePromoMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ eventId, id }: { eventId: string; id: string }) =>
-      promoService.deletePromo(eventId, id),
+    mutationFn: ({ id, input }: { id: string; input: Partial<PromoUpsertInput> }) =>
+      promoService.updatePromo(id, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: PROMO_QUERY_KEYS.all });
     },

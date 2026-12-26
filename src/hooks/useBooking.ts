@@ -74,6 +74,15 @@ export function useRemoveBookingPromo(bookingId: string) {
   });
 }
 
+export function useCancelBooking(bookingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => bookingService.cancelBooking(bookingId),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: BOOKING_QUERY_KEY(bookingId) }),
+  });
+}
+
 export function useInitiatePayment() {
   return useMutation({
     mutationFn: (bookingId: string) => bookingService.initiatePayment(bookingId),
