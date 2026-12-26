@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Lock, SearchX } from "lucide-react";
 import { CheckoutShell, StepFooter } from "@/components/checkout/CheckoutShell";
@@ -12,6 +13,7 @@ import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
   useApplyBookingPromo,
+  useCancelBooking,
   useBooking,
   useInitiatePayment,
   useRemoveBookingPromo,
@@ -20,8 +22,9 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { useEventDetail } from "@/hooks/usePublicEvents";
 import { ApiError } from "@/lib/axios";
 import { formatTaka, loginUrlFor } from "@/lib/checkout";
+import { rememberPendingPayment } from "@/lib/pending-payment";
 import { cn } from "@/lib/format";
-import { describeBookingError } from "@/services/booking.service";
+import { canCancelBooking, canEditBookingPromo, describeBookingError } from "@/services/booking.service";
 import type { BookingErrorInfo } from "@/types/booking";
 
 const FOCUS =
@@ -34,6 +37,7 @@ export function PaymentStep({
   bookingId: string;
   eventIdHint: string | null;
 }) {
+  const router = useRouter();
   const { user } = useAuth();
   const booking = useBooking(bookingId);
   const data = booking.data;
@@ -54,6 +58,7 @@ export function PaymentStep({
   const applyPromo = useApplyBookingPromo(bookingId);
   const removePromo = useRemoveBookingPromo(bookingId);
   const pay = useInitiatePayment();
+  const cancel = useCancelBooking(bookingId);
   const payLock = useRef(false);
   const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<BookingErrorInfo | null>(null);
@@ -126,6 +131,7 @@ export function PaymentStep({
     pay.mutate(bookingId, {
       onSuccess: (url) => {
         setRedirecting(true);
+        rememberPendingPayment(bookingId);
         window.location.assign(url);
       },
       onError: (err) => {
@@ -137,9 +143,17 @@ export function PaymentStep({
     });
   };
 
+  const handleCancel = () => {
+    setError(null);
+    cancel.mutate(undefined, {
+      onSuccess: () => router.replace(backHref),
+      onError: (err) => setError(describeBookingError(err)),
+    });
+  };
+
   const confirmed = data.status === "CONFIRMED";
   const refunded = data.status === "REFUNDED";
-  const canPay = data.status === "PENDING" && !expired && !redirecting && !pay.isPending;
+  const canPay = data.status === "PENDING" && !expired && !redirecting && !pay.isPending && !cancel.isPending;
 
   return (
     <CheckoutShell eventId={data.eventId} eventTitle={eventTitle} step={2}>
@@ -235,15 +249,21 @@ export function PaymentStep({
               amount: i.lineTotal,
             }))}
             promo={
-              <PromoBox
-                idPrefix="payment"
-                status={promoStatus}
-                appliedCode={data.promoCode}
-                message={promoStatus === "applied" ? `${data.promoCode} applied` : promoMessage}
-                disabled={!canPay}
-                onApply={(code) => applyPromo.mutate({ code, eventId: data.eventId })}
-                onRemove={() => removePromo.mutate()}
-              />
+              canEditBookingPromo() ? (
+                <PromoBox
+                  idPrefix="payment"
+                  status={promoStatus}
+                  appliedCode={data.promoCode}
+                  message={promoStatus === "applied" ? `${data.promoCode} applied` : promoMessage}
+                  disabled={!canPay}
+                  onApply={(code) => applyPromo.mutate({ code, eventId: data.eventId })}
+                  onRemove={() => removePromo.mutate()}
+                />
+              ) : data.promoCode ? (
+                <p className="text-sm font-medium text-(--es-success-text)">
+                  {data.promoCode} applied
+                </p>
+              ) : null
             }
             subtotal={data.subtotal}
             discount={data.discountAmount}
@@ -261,6 +281,11 @@ export function PaymentStep({
         <Link href={backHref} className={cn("es-btn", FOCUS)}>
           Back to event
         </Link>
+        {canCancelBooking() && data.status === "PENDING" && !expired && (
+          <button type="button" onClick={handleCancel} disabled={!canPay} className={cn("es-btn", FOCUS)}>
+            {cancel.isPending ? "Cancelling…" : "Cancel booking"}
+          </button>
+        )}
         <button type="button" onClick={handlePay} disabled={!canPay} className="es-btn es-btn-primary min-w-[140px]">
           {redirecting || pay.isPending ? "Redirecting…" : "Pay now"}
         </button>
