@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/format";
 import { formatDate } from "@/lib/format";
 import type {
+  OrganizerAction,
   OrganizerApplication,
   OrganizerApplicationStatus,
   OrganizerStatusFilter,
@@ -41,6 +42,17 @@ function organizationName(app: OrganizerApplication): string {
   );
 }
 
+/** Name used in messages: an organizer may not have an organization yet. */
+function actionName(app: OrganizerApplication): string {
+  return app.organizationName ?? applicantName(app);
+}
+
+const ACTION_DONE: Record<OrganizerAction, string> = {
+  approve: "approved",
+  block: "blocked",
+  unblock: "unblocked",
+};
+
 function statusBadge(status: OrganizerApplicationStatus) {
   switch (status) {
     case "APPROVED":
@@ -64,11 +76,11 @@ export function OrganizerApprovalsClient() {
   const items = useMemo(() => query.data?.items ?? [], [query.data]);
   const selected = items.find((item) => item.id === selectedId) ?? null;
 
-  const act = (id: string, status: OrganizerApplicationStatus, name: string) => {
+  const act = (id: string, action: OrganizerAction, name: string) => {
     updateStatus.mutate(
-      { id, status },
+      { id, action },
       {
-        onSuccess: () => toast.success(`${name} marked ${status}`),
+        onSuccess: () => toast.success(`${name} ${ACTION_DONE[action]}`),
         onError: (error) =>
           toast.error(
             error instanceof Error ? error.message : "Action failed",
@@ -85,7 +97,7 @@ export function OrganizerApprovalsClient() {
           Organizer approvals
         </h1>
         <p className="mt-1 text-sm text-(--es-muted)">
-          Review applications, then approve, reject, or block organizers.
+          Review applications, then approve or block organizers.
         </p>
       </div>
 
@@ -199,7 +211,11 @@ export function OrganizerApprovalsClient() {
                       type="button"
                       disabled={updateStatus.isPending}
                       onClick={() =>
-                        act(selected.id, "APPROVED", organizationName(selected))
+                        act(
+                          selected.id,
+                          selected.status === "BLOCKED" ? "unblock" : "approve",
+                          actionName(selected),
+                        )
                       }
                       className="es-btn es-btn-primary es-btn-sm disabled:opacity-50"
                     >
@@ -207,19 +223,7 @@ export function OrganizerApprovalsClient() {
                       updateStatus.variables?.id === selected.id ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : null}
-                      Approve
-                    </button>
-                  ) : null}
-                  {selected.status !== "REJECTED" ? (
-                    <button
-                      type="button"
-                      disabled={updateStatus.isPending}
-                      onClick={() =>
-                        act(selected.id, "REJECTED", organizationName(selected))
-                      }
-                      className="inline-flex h-8 items-center rounded-lg border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-semibold text-(--es-danger-text) hover:bg-(--es-danger-bg) disabled:opacity-50"
-                    >
-                      Reject
+                      {selected.status === "BLOCKED" ? "Unblock" : "Approve"}
                     </button>
                   ) : null}
                   {selected.status !== "BLOCKED" ? (
@@ -227,7 +231,7 @@ export function OrganizerApprovalsClient() {
                       type="button"
                       disabled={updateStatus.isPending}
                       onClick={() =>
-                        act(selected.id, "BLOCKED", organizationName(selected))
+                        act(selected.id, "block", actionName(selected))
                       }
                       className="inline-flex h-8 items-center rounded-lg border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-semibold text-(--es-ink) hover:bg-(--es-surface-subtle) disabled:opacity-50"
                     >
