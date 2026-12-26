@@ -55,5 +55,11 @@ export function normalizeEvent(raw: ApiEvent): NormalizedEvent {
     return normalized ? [normalized] : [];
   });
   // The online join link is never exposed to the public pages.
-  return { ...raw, onlineUrl: null, ticketTypes };
+  return {
+    ...raw,
+    // The API sends the category as an object only.
+    categoryId: raw.categoryId ?? raw.category?.id ?? "",
+    onlineUrl: null,
+    ticketTypes,
+  };
 }

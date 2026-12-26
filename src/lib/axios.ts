@@ -5,10 +5,15 @@ import axios, {
 } from "axios";
 import type { ApiResponse, AuthSessionResponse } from "@/types";
 
-export const API_BASE_URL =
+/** Real backend address. The server and Socket.IO use it directly. */
+const BACKEND_API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
-export const API_ORIGIN = API_BASE_URL.replace(/\/api\/v\d+\/?$/, "");
+/** In the browser every request goes through the rewrite in next.config.ts. */
+export const API_BASE_URL =
+  typeof window === "undefined" ? BACKEND_API_URL : "/api/v1";
+
+export const API_ORIGIN = BACKEND_API_URL.replace(/\/api\/v\d+\/?$/, "");
 
 const ACCESS_TOKEN_KEY = "app_access_token";
 const REFRESH_TOKEN_KEY = "app_refresh_token";
@@ -61,16 +66,20 @@ export interface ErrorSource {
 export class ApiError extends Error {
   public readonly statusCode: number;
   public readonly errorSources?: ErrorSource[];
+  /** `data` of the error response, when the API sends one (e.g. check-in). */
+  public readonly data?: unknown;
 
   constructor(
     statusCode: number,
     message: string,
-    errorSources?: ErrorSource[]
+    errorSources?: ErrorSource[],
+    data?: unknown
   ) {
     super(message);
     this.name = "ApiError";
     this.statusCode = statusCode;
     this.errorSources = errorSources;
+    this.data = data;
   }
 }
 
@@ -79,6 +88,7 @@ interface ErrorResponsePayload {
   statusCode?: number;
   message?: string;
   errorSources?: ErrorSource[];
+  data?: unknown;
 }
 
 export function normalizeAxiosError(error: unknown): ApiError {
@@ -91,7 +101,12 @@ export function normalizeAxiosError(error: unknown): ApiError {
       error.response?.data?.message ||
       error.message ||
       "Something went wrong";
-    return new ApiError(statusCode, message, error.response?.data?.errorSources);
+    return new ApiError(
+      statusCode,
+      message,
+      error.response?.data?.errorSources,
+      error.response?.data?.data
+    );
   }
 
   if (error instanceof Error) {
