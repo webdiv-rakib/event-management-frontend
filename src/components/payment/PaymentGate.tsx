@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { CalendarClock, LinkIcon } from "lucide-react";
 import { RoleGuard } from "@/components/auth/RoleGuard";
@@ -8,6 +9,9 @@ import { EmptyState } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { isValidBookingId, loginUrlFor } from "@/lib/checkout";
 import { isBookingAvailable } from "@/lib/data-mode";
+import { readPendingPayment } from "@/lib/pending-payment";
+
+const noSubscription = () => () => {};
 
 interface PaymentGateProps {
   /** Receives the validated booking id and the raw `reason` value (fail page only). */
@@ -21,6 +25,12 @@ interface PaymentGateProps {
 export function PaymentGate({ children }: PaymentGateProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  // undefined while rendering on the server, where the tab storage is unknown.
+  const pendingBookingId = useSyncExternalStore(
+    noSubscription,
+    readPendingPayment,
+    () => undefined
+  );
 
   if (!isBookingAvailable()) {
     return (
@@ -36,7 +46,18 @@ export function PaymentGate({ children }: PaymentGateProps) {
     );
   }
 
-  const bookingId = searchParams.get("bookingId");
+  const bookingId = searchParams.get("bookingId") ?? pendingBookingId;
+  if (bookingId === undefined) {
+    return (
+      <ResultFrame>
+        <div
+          className="h-48 animate-pulse rounded-[20px] bg-(--es-track)"
+          role="status"
+          aria-label="Loading"
+        />
+      </ResultFrame>
+    );
+  }
   if (!isValidBookingId(bookingId)) {
     return (
       <ResultFrame>
