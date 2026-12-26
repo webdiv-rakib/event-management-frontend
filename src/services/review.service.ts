@@ -1,4 +1,4 @@
-import { axiosInstance } from "@/lib/axios";
+import { ApiError, axiosInstance } from "@/lib/axios";
 import { toNumber } from "@/lib/event-normalize";
 import { eventsSource } from "@/lib/data-mode";
 import type { ApiResponse } from "@/types";
@@ -13,7 +13,8 @@ import type {
 export const REVIEWS_PAGE_SIZE = 5;
 
 /**
- * ASSUMED ENDPOINTS (backend not merged; all paths live here only). Gated by
+ * The backend has no review endpoints yet. Until it does, a 404 is shown as
+ * "no reviews". Expected contract, gated by
  * NEXT_PUBLIC_EVENTS_API_ENABLED: when it is off nothing is requested.
  *
  *   GET  /events/:id/reviews?page=&limit=
@@ -83,20 +84,24 @@ export const reviewService = {
       const { data, meta } = (await import("@/demo/api")).getReviews(eventId, page, REVIEWS_PAGE_SIZE);
       return parseReviews(data, meta, page);
     }
-    if (source === "off") {
-      return {
-        summary: { average: null, count: 0, breakdown: null },
-        reviews: [],
-        myReview: null,
-        page,
-        totalPages: 0,
-      };
+    const empty: ReviewsPage = {
+      summary: { average: null, count: 0, breakdown: null },
+      reviews: [],
+      myReview: null,
+      page,
+      totalPages: 0,
+    };
+    if (source === "off") return empty;
+    try {
+      const { data } = await axiosInstance.get<ApiResponse<ApiReviewsData>>(
+        PATHS.reviews(eventId),
+        { params: { page, limit: REVIEWS_PAGE_SIZE } }
+      );
+      return parseReviews(data.data ?? {}, data.meta, page);
+    } catch (error) {
+      if (error instanceof ApiError && error.statusCode === 404) return empty;
+      throw error;
     }
-    const { data } = await axiosInstance.get<ApiResponse<ApiReviewsData>>(
-      PATHS.reviews(eventId),
-      { params: { page, limit: REVIEWS_PAGE_SIZE } }
-    );
-    return parseReviews(data.data ?? {}, data.meta, page);
   },
 
   async submitReview(eventId: string, input: SubmitReviewInput): Promise<void> {
@@ -104,9 +109,16 @@ export const reviewService = {
       await (await import("@/demo/api")).submitReview(eventId, input);
       return;
     }
-    await axiosInstance.post(PATHS.reviews(eventId), {
-      rating: input.rating,
-      comment: input.comment,
-    });
+    try {
+      await axiosInstance.post(PATHS.reviews(eventId), {
+        rating: input.rating,
+        comment: input.comment,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.statusCode === 404) {
+        throw new ApiError(404, "Reviews are not available yet.");
+      }
+      throw error;
+    }
   },
 };

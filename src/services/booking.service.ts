@@ -13,26 +13,47 @@ import type {
 } from "@/types/booking";
 
 /**
- * ASSUMED ENDPOINTS (backend not merged; all paths live here only):
- *   POST   /bookings                { eventId, items:[{ticketTypeId, quantity}], promoCode? }
- *          header Idempotency-Key   -> ApiResponse<ApiBooking>  (status PENDING, expiresAt)
- *   GET    /bookings/:id            -> ApiResponse<ApiBooking>   (owner only)
- *   POST   /promos/validate         { code, eventId, bookingId?, items? }
- *                                   -> ApiResponse<{ code, discountAmount }>
- *          with bookingId the server attaches the code to the booking
- *   DELETE /bookings/:id/promo      -> ApiResponse<ApiBooking>   (removes the code)
- *   POST   /payments/initiate       { bookingId }
- *                                   -> ApiResponse<{ paymentUrl }> (also accepts redirectUrl / gatewayUrl)
- * Errors: 401 unauthorized, 404 not found, 409 sold out / promo used up,
- * 410 expired (booking or promo). The `message` is shown to the user.
+ *   POST /bookings               { eventId, items, promoCode? } + Idempotency-Key header
+ *   GET  /bookings/:id           owner only
+ *   PATCH /bookings/:id/cancel   unpaid bookings only
+ *   POST /promo-codes/validate   { code, eventId, amount } -> { code, discountAmount }
+ *   POST /payments/initiate      { bookingId } -> { checkoutUrl }
+ * A promo code can only be used while creating the booking. The API cannot add
+ * one to an existing booking or remove it.
  */
 const PATHS = {
   bookings: "/bookings",
   booking: (id: string) => `/bookings/${id}`,
-  bookingPromo: (id: string) => `/bookings/${id}/promo`,
-  validatePromo: "/promos/validate",
+  cancelBooking: (id: string) => `/bookings/${id}/cancel`,
+  myBookings: "/bookings/my-bookings",
+  validatePromo: "/promo-codes/validate",
   initiatePayment: "/payments/initiate",
 } as const;
+
+/** False when the promo code is fixed once the booking exists (real API). */
+export const canEditBookingPromo = (): boolean => bookingSource() !== "api";
+export const canCancelBooking = (): boolean => bookingSource() === "api";
+
+/** Only one unpaid booking per event is allowed. This one is in the way of a new one. */
+class PendingBookingError extends ApiError {
+  constructor(public readonly bookingId: string) {
+    super(409, "You already have an unpaid booking for this event. Pay for it or cancel it first.");
+  }
+}
+
+async function findPendingBookingId(eventId: string): Promise<string | null> {
+  const { data } = await axiosInstance.get<ApiResponse<{ bookings: ApiBooking[] }>>(
+    PATHS.myBookings,
+    { params: { status: "PENDING", limit: 100 } }
+  );
+  return data.data.bookings.find((item) => item.eventId === eventId)?.id ?? null;
+}
+
+/** GET /bookings/:id has only promoCodeId, POST /bookings also has the code. */
+function promoLabel(raw: ApiBooking): string | null {
+  if (typeof raw.promoCode === "string") return raw.promoCode;
+  return raw.promoCode?.code ?? (raw.promoCodeId ? "Promo code" : null);
+}
 
 function normalizeBooking(raw: ApiBooking): Booking {
   const items = (raw.items ?? []).map((item) => {
@@ -43,7 +64,7 @@ function normalizeBooking(raw: ApiBooking): Booking {
       ticketTypeName: item.ticketTypeName ?? "Ticket",
       quantity,
       unitPrice,
-      lineTotal: toNumber(item.lineTotal) ?? unitPrice * quantity,
+      lineTotal: toNumber(item.lineTotal) ?? toNumber(item.subtotal) ?? unitPrice * quantity,
     };
   });
   const subtotal =
@@ -56,7 +77,7 @@ function normalizeBooking(raw: ApiBooking): Booking {
     bookingNumber: raw.bookingNumber ?? null,
     eventId: raw.eventId,
     status: raw.status,
-    expiresAt: raw.expiresAt ?? null,
+    expiresAt: raw.expiresAt ?? raw.reservedUntil ?? null,
     items,
     subtotal,
     discountAmount,
@@ -64,7 +85,7 @@ function normalizeBooking(raw: ApiBooking): Booking {
     totalAmount:
       toNumber(raw.totalAmount) ??
       Math.max(subtotal - discountAmount, 0) + (serviceFee ?? 0),
-    promoCode: raw.promoCode ?? null,
+    promoCode: promoLabel(raw),
   };
 }
 
@@ -81,6 +102,9 @@ export function parseGatewayUrl(value: unknown): string | null {
 
 /** Turns any thrown error into a user-facing message and a kind the UI can act on. */
 export function describeBookingError(error: unknown): BookingErrorInfo {
+  if (error instanceof PendingBookingError) {
+    return { kind: "pending-booking", message: error.message, bookingId: error.bookingId };
+  }
   if (error instanceof ApiError) {
     if (error.statusCode === 401) {
       return { kind: "unauthorized", message: "Your session has expired. Please sign in again." };
@@ -109,16 +133,33 @@ export const bookingService = {
       if (!detail.available) throw new ApiError(404, "We could not find this event.");
       return normalizeBooking((await import("@/demo/api")).createBooking(input, detail.event));
     }
-    const { data } = await axiosInstance.post<ApiResponse<ApiBooking>>(
-      PATHS.bookings,
-      {
-        eventId: input.eventId,
-        items: input.items,
-        ...(input.promoCode ? { promoCode: input.promoCode } : {}),
-      },
-      { headers: { "Idempotency-Key": input.idempotencyKey } }
-    );
-    return normalizeBooking(data.data);
+    try {
+      const { data } = await axiosInstance.post<ApiResponse<ApiBooking>>(
+        PATHS.bookings,
+        {
+          eventId: input.eventId,
+          items: input.items,
+          ...(input.promoCode ? { promoCode: input.promoCode } : {}),
+        },
+        { headers: { "Idempotency-Key": input.idempotencyKey } }
+      );
+      return normalizeBooking(data.data);
+    } catch (error) {
+      if (
+        error instanceof ApiError &&
+        error.statusCode === 409 &&
+        error.message.toLowerCase().includes("pending booking")
+      ) {
+        const pendingId = await findPendingBookingId(input.eventId).catch(() => null);
+        if (pendingId) throw new PendingBookingError(pendingId);
+      }
+      throw error;
+    }
+  },
+
+  /** Releases the reserved tickets of an unpaid booking. */
+  async cancelBooking(bookingId: string): Promise<void> {
+    await axiosInstance.patch(PATHS.cancelBooking(bookingId));
   },
 
   async getBooking(id: string): Promise<Booking> {
@@ -132,23 +173,30 @@ export const bookingService = {
   },
 
   async validatePromo(input: ValidatePromoInput): Promise<PromoValidation> {
-    if (bookingSource() === "demo") {
-      // Without a booking, price the preview from the event's tiers.
-      let subtotal: number | null = null;
-      if (!input.bookingId) {
-        const detail = await publicEventService.getEventDetail(input.eventId);
-        if (detail.available) {
-          subtotal = (input.items ?? []).reduce((sum, line) => {
-            const tier = detail.event.ticketTypes.find((t) => t.id === line.ticketTypeId);
-            return sum + (tier ? tier.price * line.quantity : 0);
-          }, 0);
-        }
+    // Without a booking, price the preview from the event's tiers.
+    let subtotal: number | null = null;
+    if (!input.bookingId) {
+      const detail = await publicEventService.getEventDetail(input.eventId);
+      if (detail.available) {
+        subtotal = (input.items ?? []).reduce((sum, line) => {
+          const tier = detail.event.ticketTypes.find((t) => t.id === line.ticketTypeId);
+          return sum + (tier ? tier.price * line.quantity : 0);
+        }, 0);
       }
+    }
+    if (bookingSource() === "demo") {
       return (await import("@/demo/api")).validatePromo(input, subtotal);
+    }
+    if (!subtotal) {
+      throw new ApiError(400, "A promo code cannot be used for this order.");
     }
     const { data } = await axiosInstance.post<
       ApiResponse<{ code?: string; discountAmount?: number | string }>
-    >(PATHS.validatePromo, input);
+    >(PATHS.validatePromo, {
+      code: input.code,
+      eventId: input.eventId,
+      amount: subtotal,
+    });
     return {
       code: data.data.code ?? input.code,
       discountAmount: toNumber(data.data.discountAmount) ?? 0,
@@ -159,10 +207,7 @@ export const bookingService = {
     if (bookingSource() === "demo") {
       return normalizeBooking((await import("@/demo/api")).removePromo(bookingId));
     }
-    const { data } = await axiosInstance.delete<ApiResponse<ApiBooking>>(
-      PATHS.bookingPromo(bookingId)
-    );
-    return normalizeBooking(data.data);
+    throw new ApiError(400, "A promo code cannot be removed from a booking.");
   },
 
   /** Starts payment and returns the https gateway URL to redirect to. */
@@ -175,11 +220,9 @@ export const bookingService = {
       return path;
     }
     const { data } = await axiosInstance.post<
-      ApiResponse<{ paymentUrl?: string; redirectUrl?: string; gatewayUrl?: string }>
+      ApiResponse<{ checkoutUrl?: string | null }>
     >(PATHS.initiatePayment, { bookingId });
-    const url = parseGatewayUrl(
-      data.data.paymentUrl ?? data.data.redirectUrl ?? data.data.gatewayUrl
-    );
+    const url = parseGatewayUrl(data.data.checkoutUrl);
     if (!url) {
       throw new ApiError(502, "We received an invalid payment link. Please try again.");
     }

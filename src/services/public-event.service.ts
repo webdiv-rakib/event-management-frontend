@@ -1,11 +1,13 @@
 import { ApiError, axiosInstance } from "@/lib/axios";
 import { normalizeEvent } from "@/lib/event-normalize";
 import { eventsSource } from "@/lib/data-mode";
+import { API_MAX_LIMIT, fetchAllPages } from "@/lib/fetch-pages";
 import { DEFAULT_EVENT_CATEGORIES, eventService } from "@/services/event.service";
 import type { ApiResponse } from "@/types";
 import type { EventCategory, EventItem } from "@/types/event";
 import type {
   ApiEvent,
+  ApiTicketType,
   EventDetailResult,
   PublicEventsPage,
   PublicEventsParams,
@@ -16,12 +18,58 @@ export const EVENTS_PAGE_SIZE = 12;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const SORTS: Record<string, string> = {
+  "price:asc": "price_asc",
+  "price:desc": "price_desc",
+  "popularity:desc": "popular",
+};
 
-/**
- * Assumed endpoint: GET /events with PublicEventsParams as the query string.
- * Assumed response: ApiResponse<EventItem[]> with a PaginationMeta in `meta`,
- * PUBLISHED and PUBLIC events only. Filtering, sorting and paging are server-side.
- */
+/** GET /events rejects unknown keys, so only the names it knows are sent. */
+function toApiQuery(params: PublicEventsParams) {
+  const query = {
+    // `search` also matches venue, address and city.
+    search: params.search || params.location,
+    category: params.category,
+    from: params.dateFrom,
+    to: params.dateTo,
+    type: params.priceType,
+    minPrice: params.minPrice,
+    maxPrice: params.maxPrice,
+    sort: SORTS[`${params.sortBy}:${params.sortOrder}`] ?? "date",
+  };
+  return Object.fromEntries(
+    Object.entries(query).filter(([, value]) => value !== undefined && value !== "")
+  );
+}
+
+function matchesLocation(event: EventItem, location: string): boolean {
+  const needle = location.toLowerCase();
+  return [event.city, event.venueName, event.address].some((text) =>
+    text?.toLowerCase().includes(needle)
+  );
+}
+
+type TierLimits = Pick<ApiTicketType, "id" | "minPerBooking" | "maxPerBooking">;
+
+/** The event response has no per-booking limits, so they come from the ticket type list. */
+export async function withTierLimits(event: ApiEvent): Promise<ApiEvent> {
+  if (!event.ticketTypes?.length) return event;
+  const { data } = await axiosInstance.get<ApiResponse<TierLimits[]>>(
+    `/ticket-types/events/${event.id}`,
+    { params: { limit: API_MAX_LIMIT }, skipAuth: true }
+  );
+  const limits = new Map((data.data ?? []).map((tier) => [tier.id, tier]));
+  return {
+    ...event,
+    ticketTypes: event.ticketTypes.map((tier) => ({
+      ...tier,
+      minPerBooking: limits.get(tier.id)?.minPerBooking ?? tier.minPerBooking,
+      maxPerBooking: limits.get(tier.id)?.maxPerBooking ?? tier.maxPerBooking,
+    })),
+  };
+}
+
+/** Public event pages: GET /events and GET /events/:id (published, public events only). */
 export const publicEventService = {
   async listEventsPage(params: PublicEventsParams = {}): Promise<PublicEventsPage> {
     const limit = params.limit ?? EVENTS_PAGE_SIZE;
@@ -37,14 +85,34 @@ export const publicEventService = {
       return { events: result.data.map(normalizeEvent), meta: result.meta };
     }
 
-    const cleanParams = Object.fromEntries(
-      Object.entries(params).filter(
-        ([, value]) => value !== undefined && value !== null && value !== ""
-      )
-    );
+    const query = toApiQuery(params);
+
+    // The API has one text filter. With both a keyword and a location, the
+    // keyword is searched there and the location is matched here.
+    if (params.search && params.location) {
+      const location = params.location;
+      const rows = await fetchAllPages(async (p, size) => {
+        const res = await axiosInstance.get<ApiResponse<ApiEvent[]>>("/events", {
+          params: { ...query, page: p, limit: size },
+          skipAuth: true,
+        });
+        return { rows: res.data.data ?? [], meta: res.data.meta };
+      });
+      const matches = rows.map(normalizeEvent).filter((e) => matchesLocation(e, location));
+      return {
+        events: matches.slice((page - 1) * limit, page * limit),
+        meta: {
+          page,
+          limit,
+          total: matches.length,
+          totalPages: Math.ceil(matches.length / limit),
+        },
+      };
+    }
+
     const { data } = await axiosInstance.get<ApiResponse<ApiEvent[]>>(
       "/events",
-      { params: cleanParams, skipAuth: true }
+      { params: { ...query, page, limit }, skipAuth: true }
     );
     const events: EventItem[] = Array.isArray(data.data)
       ? data.data.map(normalizeEvent)
@@ -60,10 +128,7 @@ export const publicEventService = {
     };
   },
 
-  /**
-   * Assumed endpoint: GET /events/:id (public, :id is a UUID) returning
-   * ApiResponse<ApiEvent>. A 404 rejects with ApiError(404).
-   */
+  /** GET /events/:id. A 404 rejects with ApiError(404). */
   async getEventDetail(id: string): Promise<EventDetailResult> {
     const source = eventsSource();
     if (source === "off") return { available: false };
@@ -79,7 +144,7 @@ export const publicEventService = {
       { skipAuth: true }
     );
     if (!data.data) throw new ApiError(404, "Event not found");
-    return { available: true, event: normalizeEvent(data.data) };
+    return { available: true, event: normalizeEvent(await withTierLimits(data.data)) };
   },
 
   async listEvents(params: PublicEventsParams = {}): Promise<EventItem[]> {

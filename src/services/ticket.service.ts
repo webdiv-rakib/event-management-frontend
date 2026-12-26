@@ -1,7 +1,8 @@
 import { axiosInstance } from "@/lib/axios";
 import { toNumber } from "@/lib/event-normalize";
 import { bookingSource } from "@/lib/data-mode";
-import type { ApiResponse } from "@/types";
+import { fetchAllPages } from "@/lib/fetch-pages";
+import type { ApiResponse, PaginationMeta } from "@/types";
 import type {
   ApiOrder,
   RefundStatus,
@@ -13,33 +14,17 @@ import type {
 } from "@/types/ticket";
 
 /**
- * ASSUMED ENDPOINTS (backend not merged; all paths live here only). Both are
- * scoped to the signed-in user by the server and gated by
- * NEXT_PUBLIC_BOOKING_API_ENABLED: when it is off nothing is requested (or demo data is used, see data-mode.ts).
- *
- *   GET /tickets/my     -> ApiResponse<ApiTicket[]>  (all of the user's tickets, no paging)
- *     ApiTicket: { id, ticketCode (BE-15; ticketNumber as fallback), status: VALID|CHECKED_IN|CANCELLED,
- *                  REFUNDED is derived from refundStatus / booking.status / booking.refundStatus,
- *                  qrToken (signed, from the server), bookingId, tierName | ticketType.name,
- *                  holderName, checkedInAt,
- *                  event: { id, title, startAt, endAt, timezone, venueName, city, format } }
- *   GET /bookings/my    -> ApiResponse<ApiOrder[]>   (order history)
- *     ApiOrder:  { id, bookingNumber, status, createdAt, totalAmount,
- *                  ticketCount | items[].quantity, event: { title } }
- *
- *     ApiOrder also carries (FE-13): refundStatus PENDING|APPROVED|REJECTED|REFUNDED (null/absent = none),
- *                  refundAmount, refundCutoffAt (ISO, last time a refund can be requested),
- *                  refundPolicy (text), refundNote (organizer's note on a decision)
- *   POST /bookings/:id/refund  { reason }  -> ApiResponse<{ refundStatus }>   (whole booking; PENDING on success)
- *     Refusals use the usual error shape; the server's `message` is shown to the user
- *     (409 request already exists, 403/400 not allowed, 410 window closed).
- *
- * The qrToken is used exactly as received (also read from `qrCode` if that is the field name).
+ *   GET  /tickets/my             all tickets of the user, each with its signed qrToken
+ *   GET  /bookings/my-bookings   { bookings, pagination }
+ *   GET  /refunds/my-refunds     refund requests, joined to bookings and tickets here
+ *   POST /refunds/request        { bookingId, reason } (whole booking)
+ * The qrToken is used exactly as received.
  */
 const PATHS = {
   myTickets: "/tickets/my",
-  myOrders: "/bookings/my",
-  requestRefund: (bookingId: string) => `/bookings/${bookingId}/refund`,
+  myOrders: "/bookings/my-bookings",
+  myRefunds: "/refunds/my-refunds",
+  requestRefund: "/refunds/request",
 } as const;
 
 const TICKET_STATUSES: readonly TicketStatus[] = [
@@ -48,10 +33,43 @@ const TICKET_STATUSES: readonly TicketStatus[] = [
   "CANCELLED",
   "REFUNDED",
 ];
-const REFUND_STATUSES: readonly RefundStatus[] = ["PENDING", "APPROVED", "REJECTED", "REFUNDED"];
+/** API refund status -> what the attendee sees. FAILED is retried by an admin. */
+const REFUND_STATUS_MAP: Record<string, RefundStatus> = {
+  PENDING: "PENDING",
+  REQUESTED: "PENDING",
+  APPROVED: "APPROVED",
+  PROCESSING: "APPROVED",
+  FAILED: "APPROVED",
+  REJECTED: "REJECTED",
+  COMPLETED: "REFUNDED",
+  REFUNDED: "REFUNDED",
+};
 
 function toRefundStatus(value: string | null | undefined): RefundStatus | null {
-  return REFUND_STATUSES.includes(value as RefundStatus) ? (value as RefundStatus) : null;
+  return (value && REFUND_STATUS_MAP[value]) || null;
+}
+
+interface ApiMyRefund {
+  bookingId: string;
+  status: string;
+  amount?: number | string | null;
+  adminNote?: string | null;
+}
+
+/** The latest refund request of each booking (the API returns newest first). */
+async function loadRefunds(): Promise<Map<string, ApiMyRefund>> {
+  const rows = await fetchAllPages(async (page, limit) => {
+    const { data } = await axiosInstance.get<ApiResponse<ApiMyRefund[]>>(
+      PATHS.myRefunds,
+      { params: { page, limit } }
+    );
+    return { rows: data.data ?? [], meta: data.meta };
+  });
+  const latest = new Map<string, ApiMyRefund>();
+  for (const row of rows) {
+    if (!latest.has(row.bookingId)) latest.set(row.bookingId, row);
+  }
+  return latest;
 }
 
 const ORDER_STATUSES: readonly OrderStatus[] = ["CONFIRMED", "CANCELLED", "REFUNDED"];
@@ -64,9 +82,9 @@ function clean(value: string | null | undefined): string | null {
 /** Returns null for rows that cannot be shown safely (no id / unknown status). */
 export function normalizeTicket(raw: ApiTicket): Ticket | null {
   if (!raw || typeof raw.id !== "string" || !raw.id) return null;
-  let status = raw.status as TicketStatus;
+  let status = (raw.status === "USED" ? "CHECKED_IN" : raw.status) as TicketStatus;
   if (!TICKET_STATUSES.includes(status)) return null;
-  // BE-15 has no REFUNDED ticket status: it comes from the booking or refund status.
+  // A refunded booking makes its tickets refunded, whatever the ticket row says.
   const refunded =
     raw.refundStatus === "REFUNDED" ||
     raw.booking?.refundStatus === "REFUNDED" ||
@@ -81,7 +99,7 @@ export function normalizeTicket(raw: ApiTicket): Ticket | null {
     bookingId: clean(raw.bookingId),
     tierName: clean(raw.tierName) ?? clean(raw.ticketType?.name) ?? "Ticket",
     holderName: clean(raw.holderName),
-    checkedInAt: clean(raw.checkedInAt),
+    checkedInAt: clean(raw.checkedInAt) ?? clean(raw.usedAt),
     refundStatus: toRefundStatus(raw.refundStatus ?? raw.booking?.refundStatus),
     event: {
       id: clean(event.id),
@@ -98,8 +116,10 @@ export function normalizeTicket(raw: ApiTicket): Ticket | null {
 
 export function normalizeOrder(raw: ApiOrder): Order | null {
   if (!raw || typeof raw.id !== "string" || !raw.id) return null;
-  let status = raw.status as OrderStatus;
-  if (raw.refundStatus === "REFUNDED") status = "REFUNDED";
+  // A booking with an open or partial refund is still a paid purchase.
+  const paid = raw.status === "REFUND_REQUESTED" || raw.status === "PARTIALLY_REFUNDED";
+  let status = (paid ? "CONFIRMED" : raw.status) as OrderStatus;
+  if (toRefundStatus(raw.refundStatus) === "REFUNDED") status = "REFUNDED";
   // Pending / expired reservations are not purchases, so they are not history.
   if (!ORDER_STATUSES.includes(status)) return null;
   const fromItems = (raw.items ?? []).reduce(
@@ -129,11 +149,11 @@ export const ticketService = {
       const result = await (await import("@/demo/api")).requestRefund(bookingId, reason);
       return toRefundStatus(result.refundStatus) ?? "PENDING";
     }
-    const { data } = await axiosInstance.post<ApiResponse<{ refundStatus?: string }>>(
-      PATHS.requestRefund(bookingId),
-      { reason }
+    const { data } = await axiosInstance.post<ApiResponse<{ status?: string }>>(
+      PATHS.requestRefund,
+      { bookingId, reason }
     );
-    return toRefundStatus(data.data?.refundStatus) ?? "PENDING";
+    return toRefundStatus(data.data?.status) ?? "PENDING";
   },
 
   async getMyTickets(): Promise<Ticket[]> {
@@ -143,8 +163,14 @@ export const ticketService = {
       const rows = (await import("@/demo/api")).getMyTickets();
       return rows.map(normalizeTicket).filter((t): t is Ticket => t !== null);
     }
-    const { data } = await axiosInstance.get<ApiResponse<ApiTicket[]>>(PATHS.myTickets);
-    const rows = Array.isArray(data.data) ? data.data : [];
+    const [{ data }, refunds] = await Promise.all([
+      axiosInstance.get<ApiResponse<ApiTicket[]>>(PATHS.myTickets),
+      loadRefunds(),
+    ]);
+    const rows = (data.data ?? []).map((row) => ({
+      ...row,
+      refundStatus: toRefundStatus(refunds.get(row.bookingId ?? "")?.status),
+    }));
     return rows.map(normalizeTicket).filter((t): t is Ticket => t !== null);
   },
 
@@ -155,8 +181,26 @@ export const ticketService = {
       const rows = (await import("@/demo/api")).getMyOrders();
       return rows.map(normalizeOrder).filter((o): o is Order => o !== null);
     }
-    const { data } = await axiosInstance.get<ApiResponse<ApiOrder[]>>(PATHS.myOrders);
-    const rows = Array.isArray(data.data) ? data.data : [];
+    const [bookings, refunds] = await Promise.all([
+      fetchAllPages(async (page, limit) => {
+        const { data } = await axiosInstance.get<
+          ApiResponse<{ bookings: ApiOrder[]; pagination: PaginationMeta }>
+        >(PATHS.myOrders, { params: { page, limit } });
+        return { rows: data.data.bookings, meta: data.data.pagination };
+      }),
+      loadRefunds(),
+    ]);
+    // A booking that was cancelled before payment was never an order.
+    const purchases = bookings.filter((row) => row.status !== "CANCELLED" || row.confirmedAt);
+    const rows = purchases.map((row) => {
+      const refund = refunds.get(row.id ?? "");
+      return {
+        ...row,
+        refundStatus: refund?.status,
+        refundAmount: refund?.amount,
+        refundNote: refund?.adminNote,
+      };
+    });
     return rows.map(normalizeOrder).filter((o): o is Order => o !== null);
   },
 };
