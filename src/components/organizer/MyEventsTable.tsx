@@ -32,6 +32,8 @@ import type { EventItem, EventStatus } from "@/types/event";
 const STATUS_TABS: Array<{ label: string; value?: EventStatus }> = [
   { label: "All", value: undefined },
   { label: "Published", value: "PUBLISHED" },
+  { label: "Pending", value: "PENDING_APPROVAL" },
+  { label: "Approved", value: "APPROVED" },
   { label: "Draft", value: "DRAFT" },
   { label: "Cancelled", value: "CANCELLED" },
   { label: "Completed", value: "COMPLETED" },
@@ -46,6 +48,8 @@ function getStatusBadge(status: EventStatus): {
       return { label: "Published", variant: "success" };
     case "PENDING_APPROVAL":
       return { label: "Pending", variant: "warning" };
+    case "APPROVED":
+      return { label: "Approved", variant: "info" };
     case "CANCELLED":
       return { label: "Cancelled", variant: "danger" };
     case "REJECTED":
@@ -99,6 +103,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
     search: appliedSearch || undefined,
     sortBy: "createdAt",
     sortOrder: "desc",
+    withSales: true,
   });
 
   const deleteMutation = useDeleteEventMutation();
@@ -375,7 +380,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
                           Edit
                         </Link>
 
-                        {event.status === "DRAFT" && (
+                        {event.status === "APPROVED" && (
                           <button
                             type="button"
                             disabled={isMutatingThis}

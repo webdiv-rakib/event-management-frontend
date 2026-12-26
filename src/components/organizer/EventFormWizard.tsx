@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   useFieldArray,
   useForm,
@@ -51,6 +51,8 @@ import {
   DEFAULT_EVENT_CATEGORIES,
   eventService,
 } from "@/services/event.service";
+import { organizerService } from "@/services/organizer.service";
+import { useAuth } from "@/context/AuthContext";
 import type { EventFormat, EventItem, EventVisibility } from "@/types/event";
 
 const STEPS = [
@@ -134,6 +136,7 @@ interface EventFormWizardProps {
 
 export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
   const router = useRouter();
+  const { user } = useAuth();
   const { data: categoryResult } = useEventCategories();
   const categories = categoryResult?.categories ?? DEFAULT_EVENT_CATEGORIES;
   const usingFallbackCategories = categoryResult?.isFallback ?? false;
@@ -265,6 +268,16 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
   });
 
   const watchedValues = useWatch({ control });
+
+  // The form opens with a default category. Once the real list has loaded, move
+  // to its first entry if the chosen one is not in it, or the API refuses it.
+  const selectedCategoryId = watchedValues.categoryId;
+  useEffect(() => {
+    if (!categoryResult || categories.length === 0) return;
+    if (!categories.some((category) => category.id === selectedCategoryId)) {
+      setValue("categoryId", categories[0].id);
+    }
+  }, [categories, categoryResult, selectedCategoryId, setValue]);
   const watchedFormat = watchedValues.format || "IN_PERSON";
   const watchedVisibility = watchedValues.visibility || "PUBLIC";
   const watchedBannerUrl = watchedValues.bannerUrl || "";
@@ -342,29 +355,39 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
   const onSubmitWithStatus = (targetStatus: "DRAFT" | "PUBLISHED") => {
     setPendingStatus(targetStatus);
     const submitHandler: SubmitHandler<EventFormValues> = async (values) => {
-      const payload = buildEventApiPayload(values, targetStatus);
       setIsSyncingExtras(true);
       try {
+        const { status, ...details } = buildEventApiPayload(values, targetStatus);
+        // An event that is already published keeps its status when it is edited.
+        const keepStatus = mode === "edit" && initialEvent?.status === "PUBLISHED";
+        // Promo codes need an organization, so a new event joins the organizer's own.
+        const organizationId =
+          mode === "create" && user?.role === "ORGANIZER"
+            ? await organizerService.getOwnOrganizationId()
+            : null;
         const res =
           mode === "edit" && initialEvent?.id
-            ? await updateEventMutation.mutateAsync(payload)
-            : await createEventMutation.mutateAsync(payload);
+            ? await updateEventMutation.mutateAsync(
+                keepStatus ? details : { ...details, status }
+              )
+            : await createEventMutation.mutateAsync({
+                ...details,
+                status,
+                ...(organizationId ? { organizationId } : {}),
+              });
 
         const savedEvent = res.data;
         const skippedReasons: string[] = [];
 
         if (savedEvent?.id) {
-          const tierSync = await eventService.syncTicketTypes(
+          await eventService.syncTicketTypes(
             savedEvent.id,
             values.ticketTypes
           );
-          if (tierSync.skipped && tierSync.reason) {
-            skippedReasons.push(tierSync.reason);
-          }
 
           if (values.promoCodes.length > 0) {
             const promoSync = await eventService.createPromoCodes(
-              savedEvent.id,
+              savedEvent,
               values.promoCodes
             );
             if (promoSync.skipped && promoSync.reason) {
@@ -373,19 +396,15 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
           }
         }
 
-        if (skippedReasons.length > 0) {
-          toast.success(
-            `Event ${targetStatus === "DRAFT" ? "saved as draft" : "published"}! (${skippedReasons.join(" ")})`
-          );
-        } else {
-          toast.success(
-            mode === "edit"
-              ? "Event updated successfully!"
-              : targetStatus === "DRAFT"
-                ? "Event saved as draft!"
-                : "Event published successfully!"
-          );
-        }
+        const outcome =
+          mode === "edit"
+            ? "Event updated successfully!"
+            : savedEvent?.status === "PENDING_APPROVAL"
+              ? "Event sent for approval. You can publish it once an admin approves it."
+              : savedEvent?.status === "PUBLISHED"
+                ? "Event published successfully!"
+                : "Event saved as draft!";
+        toast.success([outcome, ...skippedReasons].join(" "));
 
         router.push(ROUTES.ORGANIZER_DASHBOARD);
       } catch (error) {

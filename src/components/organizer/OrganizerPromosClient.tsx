@@ -3,14 +3,13 @@
 import { useMemo, useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Copy, Loader2, Pencil, Plus, Tag, Trash2 } from "lucide-react";
+import { Check, Copy, Loader2, Pencil, Plus, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState, ErrorState, PageLoader } from "@/components/ui/StateViews";
 import {
   useCreatePromoMutation,
-  useDeletePromoMutation,
   useOrganizerPromos,
   useUpdatePromoMutation,
 } from "@/hooks/useOrganizerPromos";
@@ -115,7 +114,7 @@ function PromoFormModal({
     };
     if (editing) {
       updateMutation.mutate(
-        { eventId: values.eventId, id: editing.id, input },
+        { id: editing.id, input },
         {
           onSuccess: () => {
             toast.success(`Promo code ${values.code} updated`);
@@ -142,9 +141,21 @@ function PromoFormModal({
       busy={isSaving}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        {editing ? (
+          <p className="text-xs text-[#5C6370]">
+            The event, code and discount type cannot be changed after a promo code is
+            created. Turn this code off and create a new one instead.
+          </p>
+        ) : null}
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-[#141826]">Event</span>
-          <select {...register("eventId")} className={INPUT_CLASS} defaultValue={undefined}>
+          <select
+              {...register("eventId")}
+              className={cn(INPUT_CLASS, editing && "pointer-events-none opacity-60")}
+              aria-disabled={Boolean(editing)}
+              tabIndex={editing ? -1 : undefined}
+              defaultValue={undefined}
+            >
             <option value="" disabled>
               Select an event
             </option>
@@ -164,7 +175,8 @@ function PromoFormModal({
           <input
             {...register("code")}
             placeholder="EID10"
-            className={cn(INPUT_CLASS, "uppercase")}
+            readOnly={Boolean(editing)}
+            className={cn(INPUT_CLASS, "uppercase", editing && "opacity-60")}
           />
           {errors.code ? (
             <span className="mt-1 block text-xs text-[#A80E36]">{errors.code.message}</span>
@@ -176,7 +188,12 @@ function PromoFormModal({
             <span className="mb-1.5 block text-sm font-medium text-[#141826]">
               Discount type
             </span>
-            <select {...register("discountType")} className={INPUT_CLASS}>
+            <select
+              {...register("discountType")}
+              className={cn(INPUT_CLASS, editing && "pointer-events-none opacity-60")}
+              aria-disabled={Boolean(editing)}
+              tabIndex={editing ? -1 : undefined}
+            >
               <option value="PERCENTAGE">Percentage (%)</option>
               <option value="FIXED">Fixed amount (৳)</option>
             </select>
@@ -249,7 +266,6 @@ export function OrganizerPromosClient() {
   const [eventFilter, setEventFilter] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<OrganizerPromo | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<OrganizerPromo | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const { data: eventsRes, isLoading: eventsLoading } = useMyEvents({
@@ -264,7 +280,6 @@ export function OrganizerPromosClient() {
 
   const promosQuery = useOrganizerPromos(eventFilter || undefined);
   const updateMutation = useUpdatePromoMutation();
-  const deleteMutation = useDeletePromoMutation();
 
   const promos = promosQuery.data?.items ?? [];
 
@@ -280,37 +295,13 @@ export function OrganizerPromosClient() {
   };
 
   const togglePromo = (promo: OrganizerPromo) => {
-    const eventId = promoEventId(promo);
-    if (!eventId) {
-      toast.error("This promo is missing its event scope and can't be updated.");
-      return;
-    }
     const nextActive = promo.isActive === false;
     updateMutation.mutate(
-      { eventId, id: promo.id, input: { isActive: nextActive } },
+      { id: promo.id, input: { isActive: nextActive } },
       {
         onSuccess: () =>
           toast.success(`${promo.code} ${nextActive ? "activated" : "deactivated"}`),
         onError: (error) => mutationErrorToast(error, "Failed to update promo code"),
-      },
-    );
-  };
-
-  const confirmDelete = () => {
-    if (!deleteTarget) return;
-    const eventId = promoEventId(deleteTarget);
-    if (!eventId) {
-      toast.error("This promo is missing its event scope and can't be deleted.");
-      return;
-    }
-    deleteMutation.mutate(
-      { eventId, id: deleteTarget.id },
-      {
-        onSuccess: () => {
-          toast.success(`Promo code ${deleteTarget.code} deleted`);
-          setDeleteTarget(null);
-        },
-        onError: (error) => mutationErrorToast(error, "Failed to delete promo code"),
       },
     );
   };
@@ -504,15 +495,6 @@ export function OrganizerPromosClient() {
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete promo code ${promo.code}`}
-                          title="Delete"
-                          onClick={() => setDeleteTarget(promo)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5C6370] hover:bg-[#FDE6EB] hover:text-[#A80E36]"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
                       </span>
                     </td>
                   </tr>
@@ -532,44 +514,6 @@ export function OrganizerPromosClient() {
         />
       ) : null}
 
-      {deleteTarget ? (
-        <Modal
-          title="Delete promo code"
-          onClose={() => setDeleteTarget(null)}
-          busy={deleteMutation.isPending}
-        >
-          <div className="space-y-4">
-            <p className="text-sm text-[#5C6370]">
-              Permanently delete{" "}
-              <code className="font-mono font-bold text-[#141826]">
-                {deleteTarget.code}
-              </code>
-              ? Attendees will no longer be able to redeem it. This cannot be undone.
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={deleteMutation.isPending}
-                onClick={() => setDeleteTarget(null)}
-                className="inline-flex h-9 items-center rounded-lg border border-[#E1E4E8] px-4 text-sm font-semibold text-[#141826] hover:bg-[#F7F8FA] disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={deleteMutation.isPending}
-                onClick={confirmDelete}
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#A80E36] px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-              >
-                {deleteMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : null}
-                Delete promo code
-              </button>
-            </div>
-          </div>
-        </Modal>
-      ) : null}
     </div>
   );
 }
