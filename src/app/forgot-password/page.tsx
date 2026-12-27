@@ -57,13 +57,13 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell>
       <div>
-        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#FDE7EC] text-[#E8194F]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-(--es-rose-soft) text-(--es-primary)">
           <KeyRound className="h-5 w-5" />
         </div>
-        <h1 className="mt-4 text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
+        <h1 className="mt-4 text-[30px] font-bold tracking-[-0.02em] text-(--es-ink)">
           Reset password
         </h1>
-        <p className="mt-1.5 text-sm text-[#5C6370]">
+        <p className="mt-1.5 text-sm text-(--es-muted)">
           {step === "request"
             ? "Enter your account email to receive a 6-digit reset OTP."
             : `Enter the OTP sent to ${email} and choose a new password.`}
@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
             <div>
               <label
                 htmlFor="forgot-email"
-                className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
               >
                 Email
               </label>
@@ -103,7 +103,7 @@ export default function ForgotPasswordPage() {
             <div>
               <label
                 htmlFor="reset-otp"
-                className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
               >
                 6-digit OTP
               </label>
@@ -123,7 +123,7 @@ export default function ForgotPasswordPage() {
             <div>
               <label
                 htmlFor="reset-password"
-                className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
               >
                 New password
               </label>
@@ -151,11 +151,11 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        <p className="mt-5 text-center text-xs text-[#5C6370]">
+        <p className="mt-5 text-center text-xs text-(--es-muted)">
           Remember your password?{" "}
           <Link
             href={ROUTES.LOGIN}
-            className="font-semibold text-[#D61F4E] hover:text-[#A8143A]"
+            className="font-semibold text-(--es-link) hover:text-(--es-link-hover)"
           >
             Back to sign in
           </Link>

@@ -186,10 +186,10 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
   return (
     <div className="es-card overflow-hidden">
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0F1F3] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--es-border-divider) px-5 py-4">
         <div>
-          <h2 className="text-[16px] font-bold text-[#141826]">Your events</h2>
-          <p className="text-xs text-[#5C6370]">
+          <h2 className="text-[16px] font-bold text-(--es-ink)">Your events</h2>
+          <p className="text-xs text-(--es-muted)">
             Track status, ticket sell-through, and edit or publish listings.
           </p>
         </div>
@@ -214,7 +214,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0F1F3] bg-[#FAFAFB] px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--es-border-divider) bg-(--es-surface-subtle) px-5 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {STATUS_TABS.map((tab) => {
             const active = statusFilter === tab.value;
@@ -235,13 +235,13 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
         </div>
 
         <form onSubmit={handleSearchSubmit} className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#8A909B]" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--es-subtle)" />
           <input
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search your events..."
-            className="h-9 w-[220px] rounded-[10px] border border-[#E1E4E8] bg-white pr-3 pl-8 text-xs text-[#141826] outline-none placeholder:text-[#8A909B] focus:border-[#E8194F]"
+            className="h-9 w-[220px] rounded-[10px] border border-(--es-border-control) bg-(--es-surface) pr-3 pl-8 text-xs text-(--es-ink) outline-none placeholder:text-(--es-subtle) focus:border-(--es-primary)"
           />
         </form>
       </div>
@@ -252,7 +252,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
           {[1, 2, 3].map((row) => (
             <div
               key={row}
-              className="h-14 animate-pulse rounded-[10px] bg-[#F1F2F4]"
+              className="h-14 animate-pulse rounded-[10px] bg-(--es-pill-bg)"
             />
           ))}
         </div>
@@ -285,7 +285,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-sm">
-            <thead className="border-b border-[#E9EBEE] bg-[#FAFAFB] text-xs font-semibold text-[#5C6370]">
+            <thead className="border-b border-(--es-border-table) bg-(--es-surface-subtle) text-xs font-semibold text-(--es-muted)">
               <tr>
                 <th className="px-5 py-3">Event</th>
                 <th className="px-4 py-3">Status</th>
@@ -294,7 +294,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
                 <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0F1F3]">
+            <tbody className="divide-y divide-(--es-border-divider)">
               {events.map((event) => {
                 const badge = getStatusBadge(event.status);
                 const stats = computeEventStats(event);
@@ -309,21 +309,21 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
                 return (
                   <tr
                     key={event.id}
-                    className="transition hover:bg-[#FAFAFB]"
+                    className="transition hover:bg-(--es-surface-subtle)"
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-start gap-3">
-                        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#FDE7EC] text-[#E8194F]">
+                        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-(--es-rose-soft) text-(--es-primary)">
                           <Calendar className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
                           <Link
                             href={`/organizer/events/${event.id}/edit`}
-                            className="block truncate font-semibold text-[#141826] hover:text-[#D61F4E]"
+                            className="block truncate font-semibold text-(--es-ink) hover:text-(--es-link)"
                           >
                             {event.title}
                           </Link>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#5C6370]">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-(--es-muted)">
                             <span>{formatDate(event.startAt)}</span>
                             {(event.venueName || event.city) && (
                               <span className="inline-flex items-center gap-1">
@@ -350,23 +350,23 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
                     <td className="px-4 py-3.5">
                       <div className="w-[150px]">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#141826]">
+                          <span className="font-semibold text-(--es-ink)">
                             {stats.sold}
                           </span>
-                          <span className="text-[#5C6370]">
+                          <span className="text-(--es-muted)">
                             / {stats.total || "—"} ({pct}%)
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F0F1F3]">
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-(--es-track)">
                           <div
-                            className="h-full rounded-full bg-[#E8194F]"
+                            className="h-full rounded-full bg-(--es-primary)"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
                       </div>
                     </td>
 
-                    <td className="px-4 py-3.5 font-semibold text-[#141826]">
+                    <td className="px-4 py-3.5 font-semibold text-(--es-ink)">
                       {formatBDT(stats.revenue)}
                     </td>
 
@@ -387,7 +387,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
                             onClick={() =>
                               void handleStatusChange(event, "PUBLISHED")
                             }
-                            className="es-btn es-btn-sm h-8 border-[#C8EAD6] bg-[#E5F5EC] px-2.5 text-xs text-[#0B6635] hover:bg-[#D4EEDF]"
+                            className="es-btn es-btn-sm h-8 border-(--es-success-text)/30 bg-(--es-success-bg) px-2.5 text-xs text-(--es-success-text) hover:bg-[#D4EEDF]"
                           >
                             {isMutatingThis ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -405,7 +405,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
                             onClick={() =>
                               void handleStatusChange(event, "CANCELLED")
                             }
-                            className="es-btn es-btn-sm h-8 px-2.5 text-xs text-[#7F4C00] hover:bg-[#FFF1D6]"
+                            className="es-btn es-btn-sm h-8 px-2.5 text-xs text-(--es-warning-text) hover:bg-(--es-warning-bg)"
                           >
                             {isMutatingThis ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -420,7 +420,7 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
                           type="button"
                           onClick={() => setPendingDelete(event)}
                           aria-label={`Delete ${event.title}`}
-                          className="es-icon-btn h-8 w-8 hover:border-[#F3B4C4] hover:bg-[#FDE6EB] hover:text-[#A80E36]"
+                          className="es-icon-btn h-8 w-8 hover:border-(--es-rose-border) hover:bg-(--es-danger-bg) hover:text-(--es-danger-text)"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -436,10 +436,10 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
 
       {/* Pagination */}
       {meta && meta.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-[#F0F1F3] px-5 py-3 text-xs text-[#5C6370]">
+        <div className="flex items-center justify-between border-t border-(--es-border-divider) px-5 py-3 text-xs text-(--es-muted)">
           <span>
-            Page <strong className="text-[#141826]">{meta.page}</strong> of{" "}
-            <strong className="text-[#141826]">{meta.totalPages}</strong> (
+            Page <strong className="text-(--es-ink)">{meta.page}</strong> of{" "}
+            <strong className="text-(--es-ink)">{meta.totalPages}</strong> (
             {meta.total} total)
           </span>
           <div className="flex items-center gap-1.5">
@@ -467,14 +467,14 @@ export function MyEventsTable({ compact = false }: { compact?: boolean }) {
 
       {/* Delete Confirmation Modal */}
       {pendingDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141826]/40 p-4">
-          <div className="w-full max-w-md rounded-[16px] border border-[#E6E8EC] bg-white p-6 shadow-xl">
-            <h3 className="text-[18px] font-bold text-[#141826]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-[16px] border border-(--es-border) bg-(--es-surface) p-6 shadow-xl">
+            <h3 className="text-[18px] font-bold text-(--es-ink)">
               Delete event?
             </h3>
-            <p className="mt-2 text-sm text-[#5C6370]">
+            <p className="mt-2 text-sm text-(--es-muted)">
               Are you sure you want to delete{" "}
-              <strong className="text-[#141826]">{pendingDelete.title}</strong>?
+              <strong className="text-(--es-ink)">{pendingDelete.title}</strong>?
               This action cannot be undone.
             </p>
             <div className="mt-6 flex items-center justify-end gap-2.5">

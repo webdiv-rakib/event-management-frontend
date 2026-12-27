@@ -21,14 +21,14 @@ export function Logo({
   const svgClass = size === "sm" ? "h-5 w-5" : "h-6 w-6";
   const textClass =
     size === "sm"
-      ? "text-[16px] font-bold tracking-[-0.01em] text-[#141826]"
-      : "text-[18px] font-bold tracking-[-0.01em] text-[#141826]";
+      ? "text-[16px] font-bold tracking-[-0.01em] text-(--es-ink)"
+      : "text-[18px] font-bold tracking-[-0.01em] text-(--es-ink)";
 
   const content = (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center bg-[#E8194F] text-white",
+          "flex shrink-0 items-center justify-center bg-(--es-primary) text-white",
           iconBoxClass
         )}
       >

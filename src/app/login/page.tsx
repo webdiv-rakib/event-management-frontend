@@ -87,10 +87,10 @@ function LoginForm() {
   return (
     <AuthShell>
       <div>
-        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
+        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-(--es-ink)">
           Welcome back
         </h1>
-        <p className="mt-1.5 text-sm text-[#5C6370]">
+        <p className="mt-1.5 text-sm text-(--es-muted)">
           Sign in to manage bookings, tickets, and events.
         </p>
 
@@ -108,8 +108,8 @@ function LoginForm() {
               }}
             />
             <div className="relative my-5 flex items-center justify-center">
-              <div className="w-full border-t border-[#E6E8EC]" />
-              <span className="absolute bg-white px-3 text-xs font-medium text-[#8A909B]">
+              <div className="w-full border-t border-(--es-border)" />
+              <span className="absolute bg-(--es-surface) px-3 text-xs font-medium text-(--es-subtle)">
                 or with email
               </span>
             </div>
@@ -120,7 +120,7 @@ function LoginForm() {
           <div>
             <label
               htmlFor="login-email"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Email
             </label>
@@ -139,7 +139,7 @@ function LoginForm() {
               className="es-input"
             />
             {fieldErrors.email && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.email}
               </p>
             )}
@@ -149,13 +149,13 @@ function LoginForm() {
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor="login-password"
-                className="text-[13px] font-medium text-[#353B47]"
+                className="text-[13px] font-medium text-(--es-label)"
               >
                 Password
               </label>
               <Link
                 href={ROUTES.FORGOT_PASSWORD}
-                className="text-xs font-semibold text-[#D61F4E] hover:text-[#A8143A]"
+                className="text-xs font-semibold text-(--es-link) hover:text-(--es-link-hover)"
               >
                 Forgot password?
               </Link>
@@ -182,7 +182,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#8A909B] hover:text-[#141826]"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-(--es-subtle) hover:text-(--es-ink)"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -192,7 +192,7 @@ function LoginForm() {
               </button>
             </div>
             {fieldErrors.password && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.password}
               </p>
             )}
@@ -210,30 +210,30 @@ function LoginForm() {
 
         <div className="es-card-subtle mt-6 flex items-center justify-between gap-3 p-3.5">
           <div>
-            <p className="text-xs font-semibold text-[#141826]">
+            <p className="text-xs font-semibold text-(--es-ink)">
               Hosting events?
             </p>
-            <p className="text-xs text-[#5C6370]">
+            <p className="text-xs text-(--es-muted)">
               Apply for an organizer account on EventSphere.
             </p>
           </div>
           <Link
             href={ROUTES.REGISTER}
-            className="shrink-0 text-xs font-semibold text-[#D61F4E] hover:text-[#A8143A]"
+            className="shrink-0 text-xs font-semibold text-(--es-link) hover:text-(--es-link-hover)"
           >
             Apply &rarr;
           </Link>
         </div>
 
         {DEMO_ENABLED && (
-          <div className="mt-5 rounded-[12px] border border-dashed border-[#F3B4C4] bg-[#FDE7EC]/35 p-4">
+          <div className="mt-5 rounded-[12px] border border-dashed border-(--es-rose-border) bg-(--es-rose-soft)/35 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-[#141826]">
+              <p className="text-xs font-semibold text-(--es-ink)">
                 Demo preview login
               </p>
               <Badge variant="warning">Demo mode</Badge>
             </div>
-            <p className="mt-1 text-[11px] text-[#5C6370]">
+            <p className="mt-1 text-[11px] text-(--es-muted)">
               Explore Organizer, Admin, and Attendee dashboards without a live
               backend.
             </p>

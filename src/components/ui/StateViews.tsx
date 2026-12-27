@@ -5,8 +5,8 @@ import { cn } from "@/lib/format";
 export function PageLoader({ label = "Loading..." }: { label?: string }) {
   return (
     <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 px-4 py-12">
-      <Loader2 className="h-7 w-7 animate-spin text-[#E8194F]" />
-      <p className="text-sm font-medium text-[#5C6370]">{label}</p>
+      <Loader2 className="h-7 w-7 animate-spin text-(--es-primary)" />
+      <p className="text-sm font-medium text-(--es-muted)">{label}</p>
     </div>
   );
 }
@@ -119,12 +119,12 @@ export function EmptyState({
         className
       )}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F2F4] text-[#5C6370]">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-(--es-pill-bg) text-(--es-muted)">
         {icon ?? <Inbox className="h-5 w-5" />}
       </div>
-      <h3 className="mt-4 text-[16px] font-semibold text-[#141826]">{title}</h3>
+      <h3 className="mt-4 text-[16px] font-semibold text-(--es-ink)">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-md text-sm text-[#5C6370]">{description}</p>
+        <p className="mt-1.5 max-w-md text-sm text-(--es-muted)">{description}</p>
       )}
       {actionLabel && actionHref && (
         <Link href={actionHref} className="es-btn es-btn-primary es-btn-sm mt-5">
@@ -157,11 +157,11 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div className="es-card flex flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FDE6EB] text-[#A80E36]">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-(--es-danger-bg) text-(--es-danger-text)">
         <AlertTriangle className="h-5 w-5" />
       </div>
-      <h3 className="mt-4 text-[16px] font-semibold text-[#141826]">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm text-[#5C6370]">{message}</p>
+      <h3 className="mt-4 text-[16px] font-semibold text-(--es-ink)">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm text-(--es-muted)">{message}</p>
       {onRetry && (
         <button
           type="button"

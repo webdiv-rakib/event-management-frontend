@@ -122,31 +122,31 @@ export function getRoleDisplay(role: Role): {
     case "SUPER_ADMIN":
       return {
         label: "Super Admin",
-        avatarClass: "bg-[#FDE6EB] text-[#A80E36]",
+        avatarClass: "bg-(--es-danger-bg) text-(--es-danger-text)",
         badgeVariant: "danger",
       };
     case "ADMIN":
       return {
         label: "Admin",
-        avatarClass: "bg-[#F1EAFE] text-[#6D3FD4]",
+        avatarClass: "bg-(--es-purple-soft) text-(--es-purple)",
         badgeVariant: "info",
       };
     case "ORGANIZER":
       return {
         label: "Organizer",
-        avatarClass: "bg-[#E8EFFE] text-[#2952CC]",
+        avatarClass: "bg-(--es-blue-soft) text-(--es-blue)",
         badgeVariant: "info",
       };
     case "EVENT_STAFF":
       return {
         label: "Event Staff",
-        avatarClass: "bg-[#FFF1DD] text-[#B45309]",
+        avatarClass: "bg-(--es-amber-soft) text-(--es-amber)",
         badgeVariant: "warning",
       };
     default:
       return {
         label: "Attendee",
-        avatarClass: "bg-[#E5F5EC] text-[#0B6635]",
+        avatarClass: "bg-(--es-success-bg) text-(--es-success-text)",
         badgeVariant: "success",
       };
   }

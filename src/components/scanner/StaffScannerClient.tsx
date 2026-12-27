@@ -21,6 +21,7 @@ import {
 } from "@/components/scanner/ScannerResultCard";
 import { Badge } from "@/components/ui/Badge";
 import { DemoLabel } from "@/components/ui/DemoLabel";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { bookingSource } from "@/lib/data-mode";
 import { cn } from "@/lib/format";
@@ -216,9 +217,9 @@ export function StaffScannerClient() {
     : "/";
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] text-[#141826]">
+    <div className="min-h-screen bg-(--es-canvas) text-(--es-ink)">
       {/* Sticky mobile-first StaffScanner header */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E8EC] bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-(--es-border) bg-(--es-surface)/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
@@ -231,11 +232,11 @@ export function StaffScannerClient() {
             <div className="hidden sm:block">
               <Logo href="/" size="sm" />
             </div>
-            <div className="min-w-0 sm:border-l sm:border-[#E6E8EC] sm:pl-3">
+            <div className="min-w-0 sm:border-l sm:border-(--es-border) sm:pl-3">
               <h1 className="truncate text-[15px] font-bold">
                 QR Check-in Scanner
               </h1>
-              <p className="truncate text-[12px] text-[#5C6370]">
+              <p className="truncate text-[12px] text-(--es-muted)">
                 {gate.trim() || "Main Gate"}
               </p>
             </div>
@@ -254,6 +255,7 @@ export function StaffScannerClient() {
               )}
               <span>{isOnline ? "Online" : "Offline"}</span>
             </Badge>
+            <ThemeToggle />
             <UserMenu compact />
           </div>
         </div>
@@ -266,7 +268,7 @@ export function StaffScannerClient() {
           <div>
             <label
               htmlFor="scanner-event"
-              className="mb-1 block text-[11px] font-semibold tracking-wide text-[#5C6370] uppercase"
+              className="mb-1 block text-[11px] font-semibold tracking-wide text-(--es-muted) uppercase"
             >
               Event scope
             </label>
@@ -303,7 +305,7 @@ export function StaffScannerClient() {
           <div>
             <label
               htmlFor="scanner-gate"
-              className="mb-1 block text-[11px] font-semibold tracking-wide text-[#5C6370] uppercase"
+              className="mb-1 block text-[11px] font-semibold tracking-wide text-(--es-muted) uppercase"
             >
               Gate / checkpoint
             </label>
@@ -325,9 +327,9 @@ export function StaffScannerClient() {
             {verifying && (
               <div
                 role="status"
-                className="flex items-center justify-center gap-2.5 rounded-[16px] border border-[#E6E8EC] bg-white px-4 py-3 text-sm font-semibold text-[#141826]"
+                className="flex items-center justify-center gap-2.5 rounded-[16px] border border-(--es-border) bg-(--es-surface) px-4 py-3 text-sm font-semibold text-(--es-ink)"
               >
-                <Loader2 className="h-4 w-4 animate-spin text-[#E8194F]" />
+                <Loader2 className="h-4 w-4 animate-spin text-(--es-primary)" />
                 Verifying ticket...
               </div>
             )}
@@ -350,7 +352,7 @@ export function StaffScannerClient() {
             <section className="es-card p-4">
               <div className="mb-2.5 flex items-center gap-2">
                 <Keyboard
-                  className="h-4 w-4 text-[#5C6370]"
+                  className="h-4 w-4 text-(--es-muted)"
                   aria-hidden="true"
                 />
                 <h2 className="text-[14px] font-semibold">
@@ -385,8 +387,8 @@ export function StaffScannerClient() {
               </form>
 
               {isDemo && (
-                <div className="mt-3 border-t border-[#F0F1F3] pt-3">
-                  <p className="mb-1.5 text-[11px] font-medium text-[#5C6370]">
+                <div className="mt-3 border-t border-(--es-border-divider) pt-3">
+                  <p className="mb-1.5 text-[11px] font-medium text-(--es-muted)">
                     Demo test codes (tap to fill):
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -395,7 +397,7 @@ export function StaffScannerClient() {
                         key={sample}
                         type="button"
                         onClick={() => setManualCode(sample)}
-                        className="rounded-md border border-[#E1E4E8] bg-[#FAFAFB] px-2 py-1 font-mono text-[11px] font-semibold text-[#353B47] transition hover:border-[#E8194F]/40 hover:bg-[#FDE7EC]/50"
+                        className="rounded-md border border-(--es-border-control) bg-(--es-surface-subtle) px-2 py-1 font-mono text-[11px] font-semibold text-(--es-label) transition hover:border-(--es-primary)/40 hover:bg-(--es-rose-soft)/50"
                       >
                         {sample}
                       </button>
@@ -413,41 +415,41 @@ export function StaffScannerClient() {
               className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
             >
               <div className="es-card p-3.5">
-                <p className="text-[11px] font-semibold tracking-wide text-[#5C6370] uppercase">
+                <p className="text-[11px] font-semibold tracking-wide text-(--es-muted) uppercase">
                   Total
                 </p>
-                <p className="mt-1 text-2xl font-bold text-[#141826]">
+                <p className="mt-1 text-2xl font-bold text-(--es-ink)">
                   {counters.total}
                 </p>
               </div>
-              <div className="rounded-[14px] border border-[#B8E3CB] bg-[#E5F5EC]/60 p-3.5">
-                <p className="text-[11px] font-semibold tracking-wide text-[#0B6635] uppercase">
+              <div className="rounded-[14px] border border-(--es-success-text)/35 bg-(--es-success-bg)/60 p-3.5">
+                <p className="text-[11px] font-semibold tracking-wide text-(--es-success-text) uppercase">
                   Valid
                 </p>
-                <p className="mt-1 text-2xl font-bold text-[#0B6635]">
+                <p className="mt-1 text-2xl font-bold text-(--es-success-text)">
                   {counters.valid}
                 </p>
               </div>
-              <div className="rounded-[14px] border border-[#F5D693] bg-[#FFF1D6]/60 p-3.5">
-                <p className="text-[11px] font-semibold tracking-wide text-[#7F4C00] uppercase">
+              <div className="rounded-[14px] border border-(--es-warning-text)/35 bg-(--es-warning-bg)/60 p-3.5">
+                <p className="text-[11px] font-semibold tracking-wide text-(--es-warning-text) uppercase">
                   Used
                 </p>
-                <p className="mt-1 text-2xl font-bold text-[#7F4C00]">
+                <p className="mt-1 text-2xl font-bold text-(--es-warning-text)">
                   {counters.alreadyUsed}
                 </p>
               </div>
-              <div className="rounded-[14px] border border-[#F5B7C6] bg-[#FDE6EB]/60 p-3.5">
-                <p className="text-[11px] font-semibold tracking-wide text-[#A80E36] uppercase">
+              <div className="rounded-[14px] border border-(--es-rose-border) bg-(--es-danger-bg)/60 p-3.5">
+                <p className="text-[11px] font-semibold tracking-wide text-(--es-danger-text) uppercase">
                   Rejected
                 </p>
-                <p className="mt-1 text-2xl font-bold text-[#A80E36]">
+                <p className="mt-1 text-2xl font-bold text-(--es-danger-text)">
                   {counters.invalid}
                 </p>
               </div>
             </section>
 
             <section className="es-card overflow-hidden">
-              <div className="flex items-center justify-between gap-2 border-b border-[#F0F1F3] px-4 py-3">
+              <div className="flex items-center justify-between gap-2 border-b border-(--es-border-divider) px-4 py-3">
                 <h2 className="text-[14px] font-semibold">
                   Recent scans ({history.length})
                 </h2>
@@ -455,7 +457,7 @@ export function StaffScannerClient() {
                   <button
                     type="button"
                     onClick={() => setHistory([])}
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5C6370] transition hover:text-[#A80E36]"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-(--es-muted) transition hover:text-(--es-danger-text)"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Clear
@@ -465,16 +467,16 @@ export function StaffScannerClient() {
 
               {history.length === 0 ? (
                 <div className="px-4 py-10 text-center">
-                  <p className="text-sm font-medium text-[#454B57]">
+                  <p className="text-sm font-medium text-(--es-secondary)">
                     No scans yet in this session
                   </p>
-                  <p className="mt-1 text-xs text-[#8A909B]">
+                  <p className="mt-1 text-xs text-(--es-subtle)">
                     Verified passes will appear here with their gate status and
                     timestamp.
                   </p>
                 </div>
               ) : (
-                <ul className="divide-y divide-[#F0F1F3]">
+                <ul className="divide-y divide-(--es-border-divider)">
                   {history.map((item) => {
                     const theme = CHECKIN_STATUS_THEME[item.status];
                     const badgeVariant =
@@ -490,11 +492,11 @@ export function StaffScannerClient() {
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="truncate font-mono text-[13px] font-semibold text-[#141826]">
+                            <span className="truncate font-mono text-[13px] font-semibold text-(--es-ink)">
                               {item.code}
                             </span>
                             <span
-                              className="inline-flex items-center gap-0.5 text-[11px] text-[#8A909B]"
+                              className="inline-flex items-center gap-0.5 text-[11px] text-(--es-subtle)"
                               title={
                                 item.source === "camera"
                                   ? "Scanned via camera"
@@ -511,7 +513,7 @@ export function StaffScannerClient() {
                               )}
                             </span>
                           </div>
-                          <p className="truncate text-[12px] text-[#5C6370]">
+                          <p className="truncate text-[12px] text-(--es-muted)">
                             {item.attendeeName || "Unknown attendee"}
                             {item.tierName ? ` · ${item.tierName}` : ""}
                           </p>
@@ -524,7 +526,7 @@ export function StaffScannerClient() {
                           >
                             {theme.label}
                           </Badge>
-                          <span className="text-[11px] text-[#8A909B]">
+                          <span className="text-[11px] text-(--es-subtle)">
                             {formatScanTime(item.scannedAt)}
                           </span>
                         </div>

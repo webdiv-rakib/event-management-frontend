@@ -193,12 +193,12 @@ export function OrganizerAnalyticsClient() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#141826]">
+            <h1 className="text-[28px] font-bold tracking-[-0.02em] text-(--es-ink)">
               Analytics
             </h1>
             {isPreviewActive && <Badge variant="warning">Sample preview</Badge>}
           </div>
-          <p className="mt-1 text-sm text-[#5C6370]">
+          <p className="mt-1 text-sm text-(--es-muted)">
             Track ticket sales velocity, revenue breakdown by tier, and live
             check-in conversion.
           </p>
@@ -209,7 +209,7 @@ export function OrganizerAnalyticsClient() {
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
             aria-label="Filter analytics by event"
-            className="h-9 rounded-[10px] border border-[#E1E4E8] bg-white px-3 text-xs font-medium text-[#141826] outline-none focus:border-[#E8194F]"
+            className="h-9 rounded-[10px] border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-medium text-(--es-ink) outline-none focus:border-(--es-primary)"
           >
             <option value="">All events</option>
             {events.map((ev) => (
@@ -219,7 +219,7 @@ export function OrganizerAnalyticsClient() {
             ))}
           </select>
 
-          <div className="inline-flex rounded-[10px] bg-[#F1F2F4] p-0.5">
+          <div className="inline-flex rounded-[10px] bg-(--es-pill-bg) p-0.5">
             {RANGE_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
@@ -228,8 +228,8 @@ export function OrganizerAnalyticsClient() {
                 className={cn(
                   "h-8 rounded-[8px] px-3 text-xs font-semibold transition",
                   range === opt.value
-                    ? "bg-white text-[#141826] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                    : "text-[#5C6370] hover:text-[#141826]"
+                    ? "bg-(--es-surface) text-(--es-ink) shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                    : "text-(--es-muted) hover:text-(--es-ink)"
                 )}
               >
                 {opt.label}
@@ -250,9 +250,9 @@ export function OrganizerAnalyticsClient() {
 
       {/* Pending Endpoint Info Banner */}
       {endpointPending && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#F3B4C4] bg-[#FDE7EC]/50 px-4 py-3 text-xs text-[#454B57]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-(--es-rose-border) bg-(--es-rose-soft)/50 px-4 py-3 text-xs text-(--es-secondary)">
           <div className="flex items-start gap-2">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D61F4E]" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-(--es-link)" />
             <span>
               Waiting on backend analytics API (
               <code className="font-mono">GET /organizer/analytics</code> —
@@ -263,7 +263,7 @@ export function OrganizerAnalyticsClient() {
           <button
             type="button"
             onClick={() => setShowSamplePreview((prev) => !prev)}
-            className="es-btn es-btn-sm h-8 border-[#F3B4C4] bg-white text-xs font-semibold text-[#D61F4E] hover:bg-[#FDE7EC]"
+            className="es-btn es-btn-sm h-8 border-(--es-rose-border) bg-(--es-surface) text-xs font-semibold text-(--es-link) hover:bg-(--es-rose-soft)"
           >
             <Eye className="h-3.5 w-3.5" />
             {showSamplePreview ? "Hide sample preview" : "Preview sample charts"}
@@ -274,55 +274,55 @@ export function OrganizerAnalyticsClient() {
       {/* 4 KPI Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="es-card p-5">
-          <p className="text-xs font-medium text-[#5C6370]">Total revenue</p>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="text-xs font-medium text-(--es-muted)">Total revenue</p>
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {formatBDT(summary.totalRevenue)}
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">
+          <p className="mt-1 text-xs text-(--es-muted)">
             {range === "all" ? "All-time gross" : `Last ${range}`}
           </p>
         </div>
 
         <div className="es-card p-5">
-          <p className="text-xs font-medium text-[#5C6370]">Tickets sold</p>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="text-xs font-medium text-(--es-muted)">Tickets sold</p>
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {summary.ticketsSold.toLocaleString("en-US")}
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">
+          <p className="mt-1 text-xs text-(--es-muted)">
             of {summary.totalCapacity.toLocaleString("en-US")} total capacity
           </p>
         </div>
 
         <div className="es-card p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-[#5C6370]">Check-in rate</p>
+            <p className="text-xs font-medium text-(--es-muted)">Check-in rate</p>
             <Badge variant="success" pulseDot>
               Live
             </Badge>
           </div>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {summary.checkInRate}%
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">
+          <p className="mt-1 text-xs text-(--es-muted)">
             {summary.checkedInCount.toLocaleString("en-US")} attendees scanned
           </p>
         </div>
 
         <div className="es-card p-5">
-          <p className="text-xs font-medium text-[#5C6370]">Active events</p>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="text-xs font-medium text-(--es-muted)">Active events</p>
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {summary.activeEvents}
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">Currently published</p>
+          <p className="mt-1 text-xs text-(--es-muted)">Currently published</p>
         </div>
       </div>
 
       {/* Loading / Empty / Charts */}
       {isLoading ? (
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="h-[360px] animate-pulse rounded-[14px] bg-[#F1F2F4] lg:col-span-2" />
-          <div className="h-[320px] animate-pulse rounded-[14px] bg-[#F1F2F4]" />
-          <div className="h-[320px] animate-pulse rounded-[14px] bg-[#F1F2F4]" />
+          <div className="h-[360px] animate-pulse rounded-[14px] bg-(--es-pill-bg) lg:col-span-2" />
+          <div className="h-[320px] animate-pulse rounded-[14px] bg-(--es-pill-bg)" />
+          <div className="h-[320px] animate-pulse rounded-[14px] bg-(--es-pill-bg)" />
         </div>
       ) : !hasLiveSeries && !isPreviewActive ? (
         <EmptyState
@@ -338,23 +338,23 @@ export function OrganizerAnalyticsClient() {
           <div className="es-card p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-[16px] font-bold text-[#141826]">
+                <h2 className="text-[16px] font-bold text-(--es-ink)">
                   Ticket sales &amp; revenue over time
                 </h2>
-                <p className="text-xs text-[#5C6370]">
+                <p className="text-xs text-(--es-muted)">
                   Daily gross revenue trend across the selected window.
                 </p>
               </div>
 
-              <div className="inline-flex rounded-[10px] bg-[#F1F2F4] p-0.5">
+              <div className="inline-flex rounded-[10px] bg-(--es-pill-bg) p-0.5">
                 <button
                   type="button"
                   onClick={() => setChartType("bar")}
                   className={cn(
                     "h-8 rounded-[8px] px-3 text-xs font-semibold transition",
                     chartType === "bar"
-                      ? "bg-white text-[#141826] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                      : "text-[#5C6370] hover:text-[#141826]"
+                      ? "bg-(--es-surface) text-(--es-ink) shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                      : "text-(--es-muted) hover:text-(--es-ink)"
                   )}
                 >
                   Bar chart
@@ -365,8 +365,8 @@ export function OrganizerAnalyticsClient() {
                   className={cn(
                     "h-8 rounded-[8px] px-3 text-xs font-semibold transition",
                     chartType === "area"
-                      ? "bg-white text-[#141826] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                      : "text-[#5C6370] hover:text-[#141826]"
+                      ? "bg-(--es-surface) text-(--es-ink) shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                      : "text-(--es-muted) hover:text-(--es-ink)"
                   )}
                 >
                   Area chart
@@ -382,13 +382,13 @@ export function OrganizerAnalyticsClient() {
                     margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                   >
                     <CartesianGrid
-                      stroke="#F0F1F3"
+                      stroke="var(--es-border-divider)"
                       strokeDasharray="3 3"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 12, fill: "#5C6370" }}
+                      tick={{ fontSize: 12, fill: "var(--es-muted)" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -396,19 +396,22 @@ export function OrganizerAnalyticsClient() {
                       tickFormatter={(val: unknown) =>
                         formatCompactBDT(Number(val) || 0)
                       }
-                      tick={{ fontSize: 12, fill: "#5C6370" }}
+                      tick={{ fontSize: 12, fill: "var(--es-muted)" }}
                       axisLine={false}
                       tickLine={false}
                       width={56}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#FFFFFF",
-                        border: "1px solid #E6E8EC",
+                        backgroundColor: "var(--es-surface)",
+                        border: "1px solid var(--es-border)",
                         borderRadius: "10px",
                         fontSize: "12px",
-                        boxShadow: "0 8px 24px rgba(16,24,40,0.08)",
+                        color: "var(--es-ink)",
+                        boxShadow: "0 8px 24px rgba(16,24,40,0.16)",
                       }}
+                      labelStyle={{ color: "var(--es-ink)", fontWeight: 600 }}
+                      itemStyle={{ color: "var(--es-secondary)" }}
                       formatter={(value: unknown, name: unknown) => [
                         name === "revenue"
                           ? formatBDT(Number(value) || 0)
@@ -449,13 +452,13 @@ export function OrganizerAnalyticsClient() {
                       </linearGradient>
                     </defs>
                     <CartesianGrid
-                      stroke="#F0F1F3"
+                      stroke="var(--es-border-divider)"
                       strokeDasharray="3 3"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 12, fill: "#5C6370" }}
+                      tick={{ fontSize: 12, fill: "var(--es-muted)" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -463,19 +466,22 @@ export function OrganizerAnalyticsClient() {
                       tickFormatter={(val: unknown) =>
                         formatCompactBDT(Number(val) || 0)
                       }
-                      tick={{ fontSize: 12, fill: "#5C6370" }}
+                      tick={{ fontSize: 12, fill: "var(--es-muted)" }}
                       axisLine={false}
                       tickLine={false}
                       width={56}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#FFFFFF",
-                        border: "1px solid #E6E8EC",
+                        backgroundColor: "var(--es-surface)",
+                        border: "1px solid var(--es-border)",
                         borderRadius: "10px",
                         fontSize: "12px",
-                        boxShadow: "0 8px 24px rgba(16,24,40,0.08)",
+                        color: "var(--es-ink)",
+                        boxShadow: "0 8px 24px rgba(16,24,40,0.16)",
                       }}
+                      labelStyle={{ color: "var(--es-ink)", fontWeight: 600 }}
+                      itemStyle={{ color: "var(--es-secondary)" }}
                       formatter={(value: unknown, name: unknown) => [
                         name === "revenue"
                           ? formatBDT(Number(value) || 0)
@@ -500,10 +506,10 @@ export function OrganizerAnalyticsClient() {
           <div className="grid gap-5 lg:grid-cols-2">
             {/* Revenue by Tier Bar Chart */}
             <div className="es-card p-6">
-              <h2 className="text-[16px] font-bold text-[#141826]">
+              <h2 className="text-[16px] font-bold text-(--es-ink)">
                 Revenue by ticket tier
               </h2>
-              <p className="mt-0.5 mb-5 text-xs text-[#5C6370]">
+              <p className="mt-0.5 mb-5 text-xs text-(--es-muted)">
                 Compare gross revenue performance across tiers.
               </p>
 
@@ -514,13 +520,13 @@ export function OrganizerAnalyticsClient() {
                     margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                   >
                     <CartesianGrid
-                      stroke="#F0F1F3"
+                      stroke="var(--es-border-divider)"
                       strokeDasharray="3 3"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="tierName"
-                      tick={{ fontSize: 12, fill: "#5C6370" }}
+                      tick={{ fontSize: 12, fill: "var(--es-muted)" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -528,19 +534,22 @@ export function OrganizerAnalyticsClient() {
                       tickFormatter={(val: unknown) =>
                         formatCompactBDT(Number(val) || 0)
                       }
-                      tick={{ fontSize: 12, fill: "#5C6370" }}
+                      tick={{ fontSize: 12, fill: "var(--es-muted)" }}
                       axisLine={false}
                       tickLine={false}
                       width={56}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#FFFFFF",
-                        border: "1px solid #E6E8EC",
+                        backgroundColor: "var(--es-surface)",
+                        border: "1px solid var(--es-border)",
                         borderRadius: "10px",
                         fontSize: "12px",
-                        boxShadow: "0 8px 24px rgba(16,24,40,0.08)",
+                        color: "var(--es-ink)",
+                        boxShadow: "0 8px 24px rgba(16,24,40,0.16)",
                       }}
+                      labelStyle={{ color: "var(--es-ink)", fontWeight: 600 }}
+                      itemStyle={{ color: "var(--es-secondary)" }}
                       formatter={(value: unknown) => [
                         formatBDT(Number(value) || 0),
                         "Revenue",
@@ -561,10 +570,10 @@ export function OrganizerAnalyticsClient() {
 
             {/* Tier Share Donut + Progress Bars */}
             <div className="es-card p-6">
-              <h2 className="text-[16px] font-bold text-[#141826]">
+              <h2 className="text-[16px] font-bold text-(--es-ink)">
                 Tier share &amp; sell-through
               </h2>
-              <p className="mt-0.5 mb-4 text-xs text-[#5C6370]">
+              <p className="mt-0.5 mb-4 text-xs text-(--es-muted)">
                 Revenue share and capacity utilization per ticket tier.
               </p>
 
@@ -589,11 +598,14 @@ export function OrganizerAnalyticsClient() {
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#FFFFFF",
-                          border: "1px solid #E6E8EC",
+                          backgroundColor: "var(--es-surface)",
+                          border: "1px solid var(--es-border)",
                           borderRadius: "10px",
                           fontSize: "12px",
+                          color: "var(--es-ink)",
                         }}
+                        labelStyle={{ color: "var(--es-ink)", fontWeight: 600 }}
+                        itemStyle={{ color: "var(--es-secondary)" }}
                         formatter={(value: unknown) => [
                           formatBDT(Number(value) || 0),
                           "Revenue",
@@ -620,21 +632,21 @@ export function OrganizerAnalyticsClient() {
                     return (
                       <div key={tier.tierName}>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="flex items-center gap-2 font-semibold text-[#141826]">
+                          <span className="flex items-center gap-2 font-semibold text-(--es-ink)">
                             <span
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: color }}
                             />
                             {tier.tierName}
                           </span>
-                          <span className="font-semibold text-[#141826]">
+                          <span className="font-semibold text-(--es-ink)">
                             {formatBDT(tier.revenue)}{" "}
-                            <span className="font-normal text-[#5C6370]">
+                            <span className="font-normal text-(--es-muted)">
                               ({share}%)
                             </span>
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F0F1F3]">
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-(--es-track)">
                           <div
                             className="h-full rounded-full"
                             style={{
@@ -643,7 +655,7 @@ export function OrganizerAnalyticsClient() {
                             }}
                           />
                         </div>
-                        <p className="mt-1 text-[11px] text-[#5C6370]">
+                        <p className="mt-1 text-[11px] text-(--es-muted)">
                           {tier.ticketsSold} / {tier.capacity} sold ({soldPct}%)
                         </p>
                       </div>

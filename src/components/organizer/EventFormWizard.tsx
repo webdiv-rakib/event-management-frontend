@@ -478,20 +478,20 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
         <div>
           <Link
             href={ROUTES.ORGANIZER_DASHBOARD}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C6370] transition hover:text-[#141826]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--es-muted) transition hover:text-(--es-ink)"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to organizer dashboard
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#141826]">
+            <h1 className="text-[28px] font-bold tracking-[-0.02em] text-(--es-ink)">
               {mode === "edit" ? "Edit event" : "Create event"}
             </h1>
             <Badge variant={mode === "edit" ? "warning" : "info"}>
               {mode === "edit" ? "Editing" : "New draft"}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-[#5C6370]">
+          <p className="mt-1 text-sm text-(--es-muted)">
             Complete event basics, venue details, multi-tier tickets, and promo
             codes before publishing.
           </p>
@@ -499,7 +499,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
       </div>
 
       {/* 5-Step Horizontal Stepper */}
-      <div className="overflow-x-auto border-b border-[#ECEEF1]">
+      <div className="overflow-x-auto border-b border-(--es-border-header)">
         <div className="flex min-w-max items-center gap-6">
           {STEPS.map((s) => {
             const isActive = step === s.id;
@@ -512,27 +512,27 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 className={cn(
                   "relative flex items-center gap-2 pb-3.5 text-sm transition",
                   isActive
-                    ? "font-semibold text-[#141826]"
+                    ? "font-semibold text-(--es-ink)"
                     : isCompleted
-                      ? "font-medium text-[#454B57] hover:text-[#141826]"
-                      : "font-medium text-[#8A909B] hover:text-[#454B57]"
+                      ? "font-medium text-(--es-secondary) hover:text-(--es-ink)"
+                      : "font-medium text-(--es-subtle) hover:text-(--es-secondary)"
                 )}
               >
                 <span
                   className={cn(
                     "flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold",
                     isActive
-                      ? "bg-[#E8194F] text-white"
+                      ? "bg-(--es-primary) text-white"
                       : isCompleted
-                        ? "bg-[#E5F5EC] text-[#0B6635]"
-                        : "bg-[#F1F2F4] text-[#5C6370]"
+                        ? "bg-(--es-success-bg) text-(--es-success-text)"
+                        : "bg-(--es-pill-bg) text-(--es-muted)"
                   )}
                 >
                   {isCompleted ? <Check className="h-3.5 w-3.5" /> : s.id + 1}
                 </span>
                 <span>{s.label}</span>
                 {isActive && (
-                  <span className="absolute right-0 bottom-0 left-0 h-[2px] rounded-full bg-[#E8194F]" />
+                  <span className="absolute right-0 bottom-0 left-0 h-[2px] rounded-full bg-(--es-primary)" />
                 )}
               </button>
             );
@@ -548,18 +548,18 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
           {step === 0 && (
             <div className="es-card space-y-5 p-6">
               <div>
-                <h2 className="text-[18px] font-bold text-[#141826]">
+                <h2 className="text-[18px] font-bold text-(--es-ink)">
                   Event basics
                 </h2>
-                <p className="mt-0.5 text-xs text-[#5C6370]">
+                <p className="mt-0.5 text-xs text-(--es-muted)">
                   Give your event a clear name, category, description, and
                   banner image.
                 </p>
               </div>
 
               {usingFallbackCategories && (
-                <div className="flex items-start gap-2 rounded-[10px] border border-[#F3B4C4] bg-[#FDE7EC]/50 px-3.5 py-2.5 text-xs text-[#454B57]">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D61F4E]" />
+                <div className="flex items-start gap-2 rounded-[10px] border border-(--es-rose-border) bg-(--es-rose-soft)/50 px-3.5 py-2.5 text-xs text-(--es-secondary)">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--es-link)" />
                   <span>
                     Showing default EventSphere categories because{" "}
                     <code className="font-mono">GET /categories</code> is not
@@ -571,9 +571,9 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               <div>
                 <label
                   htmlFor="event-title"
-                  className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                  className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                 >
-                  Event title <span className="text-[#E8194F]">*</span>
+                  Event title <span className="text-(--es-primary)">*</span>
                 </label>
                 <input
                   id="event-title"
@@ -583,7 +583,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   {...register("title")}
                 />
                 {errors.title && (
-                  <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                  <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                     {errors.title.message}
                   </p>
                 )}
@@ -593,9 +593,9 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 <div>
                   <label
                     htmlFor="event-category"
-                    className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                    className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                   >
-                    Category <span className="text-[#E8194F]">*</span>
+                    Category <span className="text-(--es-primary)">*</span>
                   </label>
                   <select
                     id="event-category"
@@ -609,17 +609,17 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     ))}
                   </select>
                   {errors.categoryId && (
-                    <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                    <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                       {errors.categoryId.message}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <span className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                  <span className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                     Visibility
                   </span>
-                  <div className="grid grid-cols-3 gap-2 rounded-[10px] bg-[#F1F2F4] p-1">
+                  <div className="grid grid-cols-3 gap-2 rounded-[10px] bg-(--es-pill-bg) p-1">
                     {(["PUBLIC", "PRIVATE", "UNLISTED"] as EventVisibility[]).map(
                       (vis) => (
                         <button
@@ -633,8 +633,8 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                           className={cn(
                             "h-8 rounded-[8px] text-xs font-semibold capitalize transition",
                             watchedVisibility === vis
-                              ? "bg-white text-[#141826] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                              : "text-[#5C6370] hover:text-[#141826]"
+                              ? "bg-(--es-surface) text-(--es-ink) shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                              : "text-(--es-muted) hover:text-(--es-ink)"
                           )}
                         >
                           {vis.toLowerCase()}
@@ -648,7 +648,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               <div>
                 <label
                   htmlFor="event-short-desc"
-                  className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                  className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                 >
                   Short summary
                 </label>
@@ -660,7 +660,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   {...register("shortDescription")}
                 />
                 {errors.shortDescription && (
-                  <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                  <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                     {errors.shortDescription.message}
                   </p>
                 )}
@@ -669,7 +669,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               <div>
                 <label
                   htmlFor="event-desc"
-                  className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                  className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                 >
                   Full description
                 </label>
@@ -677,11 +677,11 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   id="event-desc"
                   rows={5}
                   placeholder="Share agenda, speakers, perks, and attendee instructions..."
-                  className="w-full rounded-[10px] border border-[#DCDFE4] bg-white px-3.5 py-2.5 text-sm text-[#141826] outline-none placeholder:text-[#8A909B] focus:border-[#E8194F] focus:shadow-[0_0_0_3px_rgba(232,25,79,0.12)]"
+                  className="w-full rounded-[10px] border border-(--es-border-input) bg-(--es-surface) px-3.5 py-2.5 text-sm text-(--es-ink) outline-none placeholder:text-(--es-subtle) focus:border-(--es-primary) focus:shadow-[0_0_0_3px_rgba(232,25,79,0.12)]"
                   {...register("description")}
                 />
                 {errors.description && (
-                  <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                  <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                     {errors.description.message}
                   </p>
                 )}
@@ -708,7 +708,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               <div>
                 <label
                   htmlFor="event-banner"
-                  className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                  className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                 >
                   Banner image URL
                 </label>
@@ -720,13 +720,13 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   {...register("bannerUrl")}
                 />
                 {errors.bannerUrl && (
-                  <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                  <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                     {errors.bannerUrl.message}
                   </p>
                 )}
 
                 <div
-                  className="mt-3 flex h-40 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-[#DCDFE4] bg-[#FAFAFB] bg-cover bg-center"
+                  className="mt-3 flex h-40 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-(--es-border-input) bg-(--es-surface-subtle) bg-cover bg-center"
                   style={
                     watchedBannerUrl && watchedBannerUrl.startsWith("http")
                       ? { backgroundImage: `url("${watchedBannerUrl}")` }
@@ -734,7 +734,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   }
                 >
                   {!(watchedBannerUrl && watchedBannerUrl.startsWith("http")) && (
-                    <div className="flex flex-col items-center gap-1.5 text-[#8A909B]">
+                    <div className="flex flex-col items-center gap-1.5 text-(--es-subtle)">
                       <ImageIcon className="h-6 w-6" />
                       <span className="text-xs font-medium">
                         Banner preview (16:9 recommended)
@@ -750,18 +750,18 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
           {step === 1 && (
             <div className="es-card space-y-5 p-6">
               <div>
-                <h2 className="text-[18px] font-bold text-[#141826]">
+                <h2 className="text-[18px] font-bold text-(--es-ink)">
                   Venue &amp; schedule
                 </h2>
-                <p className="mt-0.5 text-xs text-[#5C6370]">
+                <p className="mt-0.5 text-xs text-(--es-muted)">
                   Choose how attendees join and set the event date, time, and
                   capacity.
                 </p>
               </div>
 
               <div>
-                <span className="mb-2 block text-[13px] font-medium text-[#353B47]">
-                  Event format <span className="text-[#E8194F]">*</span>
+                <span className="mb-2 block text-[13px] font-medium text-(--es-label)">
+                  Event format <span className="text-(--es-primary)">*</span>
                 </span>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {(
@@ -804,24 +804,24 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                         className={cn(
                           "rounded-[12px] border p-3.5 text-left transition",
                           active
-                            ? "border-[#E8194F] bg-[#FDE7EC]/40"
-                            : "border-[#E6E8EC] bg-white hover:border-[#C8CCD3]"
+                            ? "border-(--es-primary) bg-(--es-rose-soft)/40"
+                            : "border-(--es-border) bg-(--es-surface) hover:border-(--es-subtle)"
                         )}
                       >
                         <div
                           className={cn(
                             "flex h-8 w-8 items-center justify-center rounded-[8px]",
                             active
-                              ? "bg-[#E8194F] text-white"
-                              : "bg-[#F1F2F4] text-[#5C6370]"
+                              ? "bg-(--es-primary) text-white"
+                              : "bg-(--es-pill-bg) text-(--es-muted)"
                           )}
                         >
                           {item.icon}
                         </div>
-                        <p className="mt-2.5 text-sm font-semibold text-[#141826]">
+                        <p className="mt-2.5 text-sm font-semibold text-(--es-ink)">
                           {item.label}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#5C6370]">
+                        <p className="mt-0.5 text-xs text-(--es-muted)">
                           {item.desc}
                         </p>
                       </button>
@@ -835,9 +835,9 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="event-venue"
-                      className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                      className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                     >
-                      Venue name <span className="text-[#E8194F]">*</span>
+                      Venue name <span className="text-(--es-primary)">*</span>
                     </label>
                     <input
                       id="event-venue"
@@ -847,7 +847,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                       {...register("venueName")}
                     />
                     {errors.venueName && (
-                      <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                      <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                         {errors.venueName.message}
                       </p>
                     )}
@@ -856,7 +856,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="event-address"
-                      className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                      className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                     >
                       Street address
                     </label>
@@ -868,7 +868,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                       {...register("address")}
                     />
                     {errors.address && (
-                      <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                      <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                         {errors.address.message}
                       </p>
                     )}
@@ -877,7 +877,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   <div>
                     <label
                       htmlFor="event-city"
-                      className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                      className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                     >
                       City
                     </label>
@@ -893,9 +893,9 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   <div>
                     <label
                       htmlFor="event-country"
-                      className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                      className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                     >
-                      Country <span className="text-[#E8194F]">*</span>
+                      Country <span className="text-(--es-primary)">*</span>
                     </label>
                     <input
                       id="event-country"
@@ -905,7 +905,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                       {...register("country")}
                     />
                     {errors.country && (
-                      <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                      <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                         {errors.country.message}
                       </p>
                     )}
@@ -917,11 +917,11 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 <div>
                   <label
                     htmlFor="event-online-url"
-                    className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                    className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                   >
                     Online meeting / stream URL{" "}
                     {watchedFormat === "ONLINE" && (
-                      <span className="text-[#E8194F]">*</span>
+                      <span className="text-(--es-primary)">*</span>
                     )}
                   </label>
                   <input
@@ -932,21 +932,21 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     {...register("onlineUrl")}
                   />
                   {errors.onlineUrl && (
-                    <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                    <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                       {errors.onlineUrl.message}
                     </p>
                   )}
                 </div>
               )}
 
-              <div className="grid gap-4 border-t border-[#F0F1F3] pt-5 sm:grid-cols-2">
+              <div className="grid gap-4 border-t border-(--es-border-divider) pt-5 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="event-start"
-                    className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                    className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                   >
                     Start date &amp; time{" "}
-                    <span className="text-[#E8194F]">*</span>
+                    <span className="text-(--es-primary)">*</span>
                   </label>
                   <input
                     id="event-start"
@@ -955,7 +955,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     {...register("startAt")}
                   />
                   {errors.startAt && (
-                    <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                    <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                       {errors.startAt.message}
                     </p>
                   )}
@@ -964,10 +964,10 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 <div>
                   <label
                     htmlFor="event-end"
-                    className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                    className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                   >
                     End date &amp; time{" "}
-                    <span className="text-[#E8194F]">*</span>
+                    <span className="text-(--es-primary)">*</span>
                   </label>
                   <input
                     id="event-end"
@@ -976,7 +976,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     {...register("endAt")}
                   />
                   {errors.endAt && (
-                    <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                    <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                       {errors.endAt.message}
                     </p>
                   )}
@@ -985,7 +985,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 <div>
                   <label
                     htmlFor="event-timezone"
-                    className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                    className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                   >
                     Timezone
                   </label>
@@ -1005,7 +1005,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 <div>
                   <label
                     htmlFor="event-capacity"
-                    className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+                    className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
                   >
                     Total venue capacity
                   </label>
@@ -1018,7 +1018,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     {...register("capacity")}
                   />
                   {errors.capacity && (
-                    <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                    <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                       {errors.capacity.message}
                     </p>
                   )}
@@ -1033,10 +1033,10 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               <div className="es-card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-[18px] font-bold text-[#141826]">
+                    <h2 className="text-[18px] font-bold text-(--es-ink)">
                       Ticket tiers
                     </h2>
-                    <p className="mt-0.5 text-xs text-[#5C6370]">
+                    <p className="mt-0.5 text-xs text-(--es-muted)">
                       Configure pricing, quantity caps, per-order limits, and
                       sales windows.
                     </p>
@@ -1067,7 +1067,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
 
                 {/* Preset Chips */}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-[#5C6370]">
+                  <span className="text-xs font-medium text-(--es-muted)">
                     Quick add:
                   </span>
                   {TIER_PRESETS.map((preset) => (
@@ -1075,7 +1075,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                       key={preset.name}
                       type="button"
                       onClick={() => addPresetTier(preset)}
-                      className="es-chip transition hover:border-[#E8194F] hover:bg-[#FDE7EC]/50 hover:text-[#A80E36]"
+                      className="es-chip transition hover:border-(--es-primary) hover:bg-(--es-rose-soft)/50 hover:text-(--es-danger-text)"
                     >
                       <Plus className="h-3 w-3" />
                       {preset.name}
@@ -1084,7 +1084,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 </div>
 
                 {errors.ticketTypes?.root?.message && (
-                  <p className="mt-3 text-xs font-medium text-[#A80E36]">
+                  <p className="mt-3 text-xs font-medium text-(--es-danger-text)">
                     {errors.ticketTypes.root.message}
                   </p>
                 )}
@@ -1104,11 +1104,11 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     key={field.id}
                     className={cn(
                       "es-card overflow-hidden transition",
-                      tierError && "border-[#E8194F]"
+                      tierError && "border-(--es-primary)"
                     )}
                   >
                     {/* Accordion Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFB] px-5 py-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 bg-(--es-surface-subtle) px-5 py-3.5">
                       <button
                         type="button"
                         onClick={() =>
@@ -1116,12 +1116,12 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                         }
                         className="flex flex-1 items-center gap-3 text-left"
                       >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#FDE7EC] text-[#E8194F]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-(--es-rose-soft) text-(--es-primary)">
                           <Ticket className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-[#141826]">
+                            <span className="text-sm font-semibold text-(--es-ink)">
                               {tier?.name || `Tier ${index + 1}`}
                             </span>
                             <Badge
@@ -1139,7 +1139,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                               <Badge variant="danger">Needs fix</Badge>
                             )}
                           </div>
-                          <p className="text-xs text-[#5C6370]">
+                          <p className="text-xs text-(--es-muted)">
                             {Number(tier?.price || 0) === 0
                               ? "Free"
                               : formatBDT(Number(tier?.price || 0))}{" "}
@@ -1166,7 +1166,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                               setExpandedTier(0);
                             }}
                             title="Delete tier"
-                            className="es-icon-btn h-8 w-8 hover:border-[#F3B4C4] hover:bg-[#FDE6EB] hover:text-[#A80E36]"
+                            className="es-icon-btn h-8 w-8 hover:border-(--es-rose-border) hover:bg-(--es-danger-bg) hover:text-(--es-danger-text)"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1192,10 +1192,10 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
 
                     {/* Accordion Body */}
                     {isExpanded && (
-                      <div className="grid gap-4 border-t border-[#F0F1F3] p-5 sm:grid-cols-2">
+                      <div className="grid gap-4 border-t border-(--es-border-divider) p-5 sm:grid-cols-2">
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
-                            Tier name <span className="text-[#E8194F]">*</span>
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
+                            Tier name <span className="text-(--es-primary)">*</span>
                           </label>
                           <input
                             type="text"
@@ -1204,14 +1204,14 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                             {...register(`ticketTypes.${index}.name`)}
                           />
                           {tierError?.name && (
-                            <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                            <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                               {tierError.name.message}
                             </p>
                           )}
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Status
                           </label>
                           <select
@@ -1224,9 +1224,9 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Price (BDT ৳){" "}
-                            <span className="text-[#E8194F]">*</span>
+                            <span className="text-(--es-primary)">*</span>
                           </label>
                           <input
                             type="number"
@@ -1236,16 +1236,16 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                             {...register(`ticketTypes.${index}.price`)}
                           />
                           {tierError?.price && (
-                            <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                            <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                               {tierError.price.message}
                             </p>
                           )}
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Quantity cap{" "}
-                            <span className="text-[#E8194F]">*</span>
+                            <span className="text-(--es-primary)">*</span>
                           </label>
                           <input
                             type="number"
@@ -1255,14 +1255,14 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                             {...register(`ticketTypes.${index}.totalQuantity`)}
                           />
                           {tierError?.totalQuantity && (
-                            <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                            <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                               {tierError.totalQuantity.message}
                             </p>
                           )}
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Min per booking
                           </label>
                           <input
@@ -1272,14 +1272,14 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                             {...register(`ticketTypes.${index}.minPerBooking`)}
                           />
                           {tierError?.minPerBooking && (
-                            <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                            <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                               {tierError.minPerBooking.message}
                             </p>
                           )}
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Max per booking
                           </label>
                           <input
@@ -1289,16 +1289,16 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                             {...register(`ticketTypes.${index}.maxPerBooking`)}
                           />
                           {tierError?.maxPerBooking && (
-                            <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                            <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                               {tierError.maxPerBooking.message}
                             </p>
                           )}
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Sales start{" "}
-                            <span className="text-[#8A909B]">(optional)</span>
+                            <span className="text-(--es-subtle)">(optional)</span>
                           </label>
                           <input
                             type="datetime-local"
@@ -1308,9 +1308,9 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                         </div>
 
                         <div>
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Sales end{" "}
-                            <span className="text-[#8A909B]">(optional)</span>
+                            <span className="text-(--es-subtle)">(optional)</span>
                           </label>
                           <input
                             type="datetime-local"
@@ -1318,16 +1318,16 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                             {...register(`ticketTypes.${index}.saleEndsAt`)}
                           />
                           {tierError?.saleEndsAt && (
-                            <p className="mt-1 text-xs font-medium text-[#A80E36]">
+                            <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                               {tierError.saleEndsAt.message}
                             </p>
                           )}
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="mb-1.5 block text-[13px] font-medium text-[#353B47]">
+                          <label className="mb-1.5 block text-[13px] font-medium text-(--es-label)">
                             Tier perks / description{" "}
-                            <span className="text-[#8A909B]">(optional)</span>
+                            <span className="text-(--es-subtle)">(optional)</span>
                           </label>
                           <input
                             type="text"
@@ -1349,10 +1349,10 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
             <div className="es-card space-y-5 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-[18px] font-bold text-[#141826]">
+                  <h2 className="text-[18px] font-bold text-(--es-ink)">
                     Promo codes
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#5C6370]">
+                  <p className="mt-0.5 text-xs text-(--es-muted)">
                     Optional discount codes attendees can apply during checkout.
                   </p>
                 </div>
@@ -1375,14 +1375,14 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               </div>
 
               {promoFields.length === 0 ? (
-                <div className="rounded-[12px] border border-dashed border-[#DCDFE4] bg-[#FAFAFB] px-6 py-10 text-center">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F2F4] text-[#5C6370]">
+                <div className="rounded-[12px] border border-dashed border-(--es-border-input) bg-(--es-surface-subtle) px-6 py-10 text-center">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-(--es-pill-bg) text-(--es-muted)">
                     <Tag className="h-4 w-4" />
                   </div>
-                  <p className="mt-3 text-sm font-semibold text-[#141826]">
+                  <p className="mt-3 text-sm font-semibold text-(--es-ink)">
                     No promo codes added yet
                   </p>
-                  <p className="mt-1 text-xs text-[#5C6370]">
+                  <p className="mt-1 text-xs text-(--es-muted)">
                     You can skip this step or add discount codes now.
                   </p>
                 </div>
@@ -1393,16 +1393,16 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     return (
                       <div
                         key={field.id}
-                        className="rounded-[12px] border border-[#E6E8EC] bg-[#FAFAFB] p-4"
+                        className="rounded-[12px] border border-(--es-border) bg-(--es-surface-subtle) p-4"
                       >
                         <div className="mb-3 flex items-center justify-between">
-                          <span className="text-xs font-semibold text-[#141826]">
+                          <span className="text-xs font-semibold text-(--es-ink)">
                             Promo #{index + 1}
                           </span>
                           <button
                             type="button"
                             onClick={() => removePromo(index)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#A80E36] hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-(--es-danger-text) hover:underline"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Remove
@@ -1411,7 +1411,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
 
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                           <div>
-                            <label className="mb-1 block text-xs font-medium text-[#353B47]">
+                            <label className="mb-1 block text-xs font-medium text-(--es-label)">
                               Code
                             </label>
                             <input
@@ -1421,14 +1421,14 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                               {...register(`promoCodes.${index}.code`)}
                             />
                             {promoError?.code && (
-                              <p className="mt-1 text-xs text-[#A80E36]">
+                              <p className="mt-1 text-xs text-(--es-danger-text)">
                                 {promoError.code.message}
                               </p>
                             )}
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-xs font-medium text-[#353B47]">
+                            <label className="mb-1 block text-xs font-medium text-(--es-label)">
                               Type
                             </label>
                             <select
@@ -1441,7 +1441,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-xs font-medium text-[#353B47]">
+                            <label className="mb-1 block text-xs font-medium text-(--es-label)">
                               Value
                             </label>
                             <input
@@ -1451,14 +1451,14 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                               {...register(`promoCodes.${index}.discountValue`)}
                             />
                             {promoError?.discountValue && (
-                              <p className="mt-1 text-xs text-[#A80E36]">
+                              <p className="mt-1 text-xs text-(--es-danger-text)">
                                 {promoError.discountValue.message}
                               </p>
                             )}
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-xs font-medium text-[#353B47]">
+                            <label className="mb-1 block text-xs font-medium text-(--es-label)">
                               Max uses
                             </label>
                             <input
@@ -1468,16 +1468,16 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                               {...register(`promoCodes.${index}.maxUses`)}
                             />
                             {promoError?.maxUses && (
-                              <p className="mt-1 text-xs text-[#A80E36]">
+                              <p className="mt-1 text-xs text-(--es-danger-text)">
                                 {promoError.maxUses.message}
                               </p>
                             )}
                           </div>
 
                           <div className="sm:col-span-2 lg:col-span-4">
-                            <label className="mb-1 block text-xs font-medium text-[#353B47]">
+                            <label className="mb-1 block text-xs font-medium text-(--es-label)">
                               Expires at{" "}
-                              <span className="text-[#8A909B]">(optional)</span>
+                              <span className="text-(--es-subtle)">(optional)</span>
                             </label>
                             <input
                               type="datetime-local"
@@ -1499,33 +1499,33 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
             <div className="space-y-4">
               <div className="es-card space-y-4 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-[18px] font-bold text-[#141826]">
+                  <h2 className="text-[18px] font-bold text-(--es-ink)">
                     Review &amp; publish
                   </h2>
                   <Badge variant="info">{selectedCategoryName}</Badge>
                 </div>
 
-                <div className="grid gap-4 border-t border-[#F0F1F3] pt-4 text-sm sm:grid-cols-2">
+                <div className="grid gap-4 border-t border-(--es-border-divider) pt-4 text-sm sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-medium text-[#5C6370]">Title</p>
-                    <p className="mt-0.5 font-semibold text-[#141826]">
+                    <p className="text-xs font-medium text-(--es-muted)">Title</p>
+                    <p className="mt-0.5 font-semibold text-(--es-ink)">
                       {watchedValues.title || "Untitled event"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-[#5C6370]">
+                    <p className="text-xs font-medium text-(--es-muted)">
                       Format &amp; Visibility
                     </p>
-                    <p className="mt-0.5 font-semibold text-[#141826]">
+                    <p className="mt-0.5 font-semibold text-(--es-ink)">
                       {watchedFormat.replace("_", " ")} &middot;{" "}
                       {watchedVisibility}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-[#5C6370]">
+                    <p className="text-xs font-medium text-(--es-muted)">
                       Schedule
                     </p>
-                    <p className="mt-0.5 font-medium text-[#141826]">
+                    <p className="mt-0.5 font-medium text-(--es-ink)">
                       {watchedValues.startAt
                         ? new Date(watchedValues.startAt).toLocaleString()
                         : "—"}{" "}
@@ -1533,10 +1533,10 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-[#5C6370]">
+                    <p className="text-xs font-medium text-(--es-muted)">
                       Location
                     </p>
-                    <p className="mt-0.5 font-medium text-[#141826]">
+                    <p className="mt-0.5 font-medium text-(--es-ink)">
                       {watchedFormat === "ONLINE"
                         ? watchedValues.onlineUrl || "—"
                         : [watchedValues.venueName, watchedValues.city]
@@ -1548,14 +1548,14 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               </div>
 
               <div className="es-card overflow-hidden">
-                <div className="border-b border-[#F0F1F3] px-6 py-4">
-                  <h3 className="text-sm font-bold text-[#141826]">
+                <div className="border-b border-(--es-border-divider) px-6 py-4">
+                  <h3 className="text-sm font-bold text-(--es-ink)">
                     Ticket tiers ({watchedTiers.length})
                   </h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#E9EBEE] bg-[#FAFAFB] text-xs font-semibold text-[#5C6370]">
+                    <thead className="border-b border-(--es-border-table) bg-(--es-surface-subtle) text-xs font-semibold text-(--es-muted)">
                       <tr>
                         <th className="px-6 py-3">Tier</th>
                         <th className="px-6 py-3">Price</th>
@@ -1564,21 +1564,21 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                         <th className="px-6 py-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F0F1F3]">
+                    <tbody className="divide-y divide-(--es-border-divider)">
                       {watchedTiers.map((tier, idx) => (
                         <tr key={`${tier?.name}-${idx}`}>
-                          <td className="px-6 py-3 font-medium text-[#141826]">
+                          <td className="px-6 py-3 font-medium text-(--es-ink)">
                             {tier?.name || `Tier ${idx + 1}`}
                           </td>
-                          <td className="px-6 py-3 text-[#454B57]">
+                          <td className="px-6 py-3 text-(--es-secondary)">
                             {Number(tier?.price || 0) === 0
                               ? "Free"
                               : formatBDT(Number(tier?.price || 0))}
                           </td>
-                          <td className="px-6 py-3 text-[#454B57]">
+                          <td className="px-6 py-3 text-(--es-secondary)">
                             {Number(tier?.totalQuantity || 0)}
                           </td>
-                          <td className="px-6 py-3 font-semibold text-[#141826]">
+                          <td className="px-6 py-3 font-semibold text-(--es-ink)">
                             {formatBDT(
                               (Number(tier?.price) || 0) *
                                 (Number(tier?.totalQuantity) || 0)
@@ -1604,7 +1604,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
 
               {watchedPromos.length > 0 && (
                 <div className="es-card p-5">
-                  <h3 className="text-sm font-bold text-[#141826]">
+                  <h3 className="text-sm font-bold text-(--es-ink)">
                     Promo codes ({watchedPromos.length})
                   </h3>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -1628,20 +1628,20 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
         <aside className="space-y-4 xl:sticky xl:top-6">
           {/* AI Pricing Suggestion Card */}
           <div className="es-card p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#141826]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#FDE7EC] text-[#E8194F]">
+            <div className="flex items-center gap-2 text-sm font-bold text-(--es-ink)">
+              <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-(--es-rose-soft) text-(--es-primary)">
                 <Sparkles className="h-4 w-4" />
               </span>
               AI pricing suggestion
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-[#5C6370]">
+            <p className="mt-2.5 text-xs leading-relaxed text-(--es-muted)">
               {watchedTiers.length < 2
                 ? "Adding an Early Bird and VIP tier typically boosts early conversion by 25–35%."
                 : `Your average ticket price is ${formatBDT(averagePrice)} across ${watchedTiers.length} tiers. Consider a 10% promo code to accelerate week-one sales.`}
             </p>
-            <div className="mt-3 rounded-[10px] bg-[#FAFAFB] px-3 py-2 text-xs text-[#454B57]">
+            <div className="mt-3 rounded-[10px] bg-(--es-surface-subtle) px-3 py-2 text-xs text-(--es-secondary)">
               Projected gross revenue:{" "}
-              <span className="font-bold text-[#141826]">
+              <span className="font-bold text-(--es-ink)">
                 {formatBDT(potentialGross)}
               </span>
             </div>
@@ -1650,7 +1650,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
           {/* Capacity Check Card */}
           <div className="es-card p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-[#141826]">
+              <h3 className="text-sm font-bold text-(--es-ink)">
                 Capacity check
               </h3>
               <Badge
@@ -1669,8 +1669,8 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                   : "Flexible"}
               </Badge>
             </div>
-            <p className="mt-2 text-xs text-[#5C6370]">
-              <span className="font-semibold text-[#141826]">
+            <p className="mt-2 text-xs text-(--es-muted)">
+              <span className="font-semibold text-(--es-ink)">
                 {totalAllocatedSeats.toLocaleString("en-US")}
               </span>{" "}
               ticket seats allocated
@@ -1679,12 +1679,12 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
                 : ". Set a venue capacity in step 2 to track limits."}
             </p>
             {watchedCapacity > 0 && (
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#F0F1F3]">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-(--es-track)">
                 <div
                   className={cn(
                     "h-full rounded-full transition-all",
                     isOverCapacity
-                      ? "bg-[#E8194F]"
+                      ? "bg-(--es-primary)"
                       : isNearCapacity
                         ? "bg-[#E8A400]"
                         : "bg-[#12A150]"
@@ -1694,7 +1694,7 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
               </div>
             )}
             {isOverCapacity && (
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#A80E36]">
+              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-(--es-danger-text)">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 Allocated tickets exceed venue capacity.
               </p>
@@ -1703,11 +1703,11 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
 
           {/* Approval Info Card */}
           <div className="es-card-subtle p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#141826]">
-              <ShieldCheck className="h-4 w-4 text-[#0B6635]" />
+            <div className="flex items-center gap-2 text-sm font-bold text-(--es-ink)">
+              <ShieldCheck className="h-4 w-4 text-(--es-success-text)" />
               Approval &amp; publishing
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#5C6370]">
+            <p className="mt-2 text-xs leading-relaxed text-(--es-muted)">
               Drafts remain private to your organizer dashboard. Published
               events go live on the marketplace immediately after passing basic
               validation.
@@ -1717,15 +1717,15 @@ export function EventFormWizard({ mode, initialEvent }: EventFormWizardProps) {
       </div>
 
       {/* Sticky Bottom Action Bar */}
-      <div className="sticky right-0 bottom-3 left-0 z-20 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-[#E6E8EC] bg-white/95 px-5 py-3.5 shadow-[0_8px_24px_rgba(16,24,40,0.08)] backdrop-blur">
+      <div className="sticky right-0 bottom-3 left-0 z-20 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-(--es-border) bg-(--es-surface)/95 px-5 py-3.5 shadow-[0_8px_24px_rgba(16,24,40,0.08)] backdrop-blur">
         <div className="flex flex-wrap items-center gap-4 text-sm">
-          <span className="font-semibold text-[#141826]">
+          <span className="font-semibold text-(--es-ink)">
             Step {step + 1} of {STEPS.length}
           </span>
-          <span className="hidden h-4 w-px bg-[#E6E8EC] sm:inline-block" />
-          <span className="text-xs text-[#5C6370]">
+          <span className="hidden h-4 w-px bg-(--es-border) sm:inline-block" />
+          <span className="text-xs text-(--es-muted)">
             Potential gross:{" "}
-            <strong className="text-sm font-bold text-[#141826]">
+            <strong className="text-sm font-bold text-(--es-ink)">
               {formatBDT(potentialGross)}
             </strong>
           </span>

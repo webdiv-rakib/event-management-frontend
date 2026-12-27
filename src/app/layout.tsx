@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
-import Script from "next/script";
 import { Toaster } from "sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { AppProviders } from "@/providers/AppProviders";
@@ -36,12 +35,16 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
-        {/* FE-20: apply the persisted theme before first paint (no flash).
+      <head>
+        {/* FE-20: apply the persisted theme synchronously before first paint (no flash).
             Key must stay in sync with THEME_STORAGE_KEY in ThemeToggle. */}
-        <Script id="theme-init" strategy="beforeInteractive">
-          {`(function(){try{var t=localStorage.getItem("eventsphere-theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.dataset.theme="dark";}catch(e){}})();`}
-        </Script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("eventsphere-theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="flex min-h-full flex-col">
         <AppProviders>
           <AppShell>{children}</AppShell>
           <Toaster richColors position="top-right" />

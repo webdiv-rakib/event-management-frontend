@@ -108,10 +108,10 @@ export default function RegisterPage() {
   return (
     <AuthShell>
       <div>
-        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
+        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-(--es-ink)">
           Create account
         </h1>
-        <p className="mt-1.5 text-sm text-[#5C6370]">
+        <p className="mt-1.5 text-sm text-(--es-muted)">
           Join EventSphere to discover events and get instant QR passes.
         </p>
 
@@ -130,8 +130,8 @@ export default function RegisterPage() {
               }}
             />
             <div className="relative my-5 flex items-center justify-center">
-              <div className="w-full border-t border-[#E6E8EC]" />
-              <span className="absolute bg-white px-3 text-xs font-medium text-[#8A909B]">
+              <div className="w-full border-t border-(--es-border)" />
+              <span className="absolute bg-(--es-surface) px-3 text-xs font-medium text-(--es-subtle)">
                 or with email
               </span>
             </div>
@@ -142,7 +142,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="register-name"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Full name
             </label>
@@ -161,7 +161,7 @@ export default function RegisterPage() {
               className="es-input"
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.name}
               </p>
             )}
@@ -170,7 +170,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="register-email"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Email
             </label>
@@ -189,7 +189,7 @@ export default function RegisterPage() {
               className="es-input"
             />
             {fieldErrors.email && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.email}
               </p>
             )}
@@ -198,9 +198,9 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="register-phone"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
-              Phone <span className="text-[#8A909B]">(optional)</span>
+              Phone <span className="text-(--es-subtle)">(optional)</span>
             </label>
             <input
               id="register-phone"
@@ -217,7 +217,7 @@ export default function RegisterPage() {
               className="es-input"
             />
             {fieldErrors.phone && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.phone}
               </p>
             )}
@@ -226,7 +226,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="register-password"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Password
             </label>
@@ -252,7 +252,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#8A909B] hover:text-[#141826]"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-(--es-subtle) hover:text-(--es-ink)"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -262,7 +262,7 @@ export default function RegisterPage() {
               </button>
             </div>
             {fieldErrors.password && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.password}
               </p>
             )}
@@ -272,7 +272,7 @@ export default function RegisterPage() {
                 <li
                   key={rule.label}
                   className={`flex items-center gap-1.5 text-[11px] font-medium ${
-                    rule.valid ? "text-[#0B6635]" : "text-[#8A909B]"
+                    rule.valid ? "text-(--es-success-text)" : "text-(--es-subtle)"
                   }`}
                 >
                   <Check
@@ -296,11 +296,11 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-[#5C6370]">
+        <p className="mt-5 text-center text-xs text-(--es-muted)">
           Already have an account?{" "}
           <Link
             href={ROUTES.LOGIN}
-            className="font-semibold text-[#D61F4E] hover:text-[#A8143A]"
+            className="font-semibold text-(--es-link) hover:text-(--es-link-hover)"
           >
             Sign in
           </Link>

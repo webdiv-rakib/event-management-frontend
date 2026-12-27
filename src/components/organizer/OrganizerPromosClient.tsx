@@ -20,7 +20,7 @@ import { promoFormSchema, type PromoFormValues } from "@/schemas/promo.schema";
 import type { OrganizerPromo } from "@/types/promo";
 
 const INPUT_CLASS =
-  "h-10 w-full rounded-[10px] border border-[#E1E4E8] bg-white px-3 text-sm text-[#141826] outline-none focus:border-[#E8194F]";
+  "h-10 w-full rounded-[10px] border border-(--es-border-control) bg-(--es-surface) px-3 text-sm text-(--es-ink) outline-none focus:border-(--es-primary)";
 
 function promoEventId(promo: OrganizerPromo): string {
   return promo.eventId ?? promo.event?.id ?? "";
@@ -142,13 +142,13 @@ function PromoFormModal({
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {editing ? (
-          <p className="text-xs text-[#5C6370]">
+          <p className="text-xs text-(--es-muted)">
             The event, code and discount type cannot be changed after a promo code is
             created. Turn this code off and create a new one instead.
           </p>
         ) : null}
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-[#141826]">Event</span>
+          <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">Event</span>
           <select
               {...register("eventId")}
               className={cn(INPUT_CLASS, editing && "pointer-events-none opacity-60")}
@@ -166,12 +166,12 @@ function PromoFormModal({
             ))}
           </select>
           {errors.eventId ? (
-            <span className="mt-1 block text-xs text-[#A80E36]">{errors.eventId.message}</span>
+            <span className="mt-1 block text-xs text-(--es-danger-text)">{errors.eventId.message}</span>
           ) : null}
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-[#141826]">Code</span>
+          <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">Code</span>
           <input
             {...register("code")}
             placeholder="EID10"
@@ -179,13 +179,13 @@ function PromoFormModal({
             className={cn(INPUT_CLASS, "uppercase", editing && "opacity-60")}
           />
           {errors.code ? (
-            <span className="mt-1 block text-xs text-[#A80E36]">{errors.code.message}</span>
+            <span className="mt-1 block text-xs text-(--es-danger-text)">{errors.code.message}</span>
           ) : null}
         </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-[#141826]">
+            <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">
               Discount type
             </span>
             <select
@@ -199,7 +199,7 @@ function PromoFormModal({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-[#141826]">
+            <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">
               Discount value
             </span>
             <input
@@ -210,7 +210,7 @@ function PromoFormModal({
               className={INPUT_CLASS}
             />
             {errors.discountValue ? (
-              <span className="mt-1 block text-xs text-[#A80E36]">
+              <span className="mt-1 block text-xs text-(--es-danger-text)">
                 {errors.discountValue.message}
               </span>
             ) : null}
@@ -219,7 +219,7 @@ function PromoFormModal({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-[#141826]">Max uses</span>
+            <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">Max uses</span>
             <input
               {...register("maxUses")}
               type="number"
@@ -228,12 +228,12 @@ function PromoFormModal({
               className={INPUT_CLASS}
             />
             {errors.maxUses ? (
-              <span className="mt-1 block text-xs text-[#A80E36]">{errors.maxUses.message}</span>
+              <span className="mt-1 block text-xs text-(--es-danger-text)">{errors.maxUses.message}</span>
             ) : null}
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-[#141826]">
-              Expires at <span className="text-[#5C6370]">(optional)</span>
+            <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">
+              Expires at <span className="text-(--es-muted)">(optional)</span>
             </span>
             <input {...register("expiresAt")} type="datetime-local" className={INPUT_CLASS} />
           </label>
@@ -244,7 +244,7 @@ function PromoFormModal({
             type="button"
             disabled={isSaving}
             onClick={onClose}
-            className="inline-flex h-9 items-center rounded-lg border border-[#E1E4E8] px-4 text-sm font-semibold text-[#141826] hover:bg-[#F7F8FA] disabled:opacity-50"
+            className="inline-flex h-9 items-center rounded-lg border border-(--es-border-control) px-4 text-sm font-semibold text-(--es-ink) hover:bg-(--es-surface-subtle) disabled:opacity-50"
           >
             Cancel
           </button>
@@ -323,11 +323,11 @@ export function OrganizerPromosClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold text-[#141826]">
-            <Tag className="h-6 w-6 text-[#E8194F]" />
+          <h1 className="flex items-center gap-2 text-2xl font-semibold text-(--es-ink)">
+            <Tag className="h-6 w-6 text-(--es-primary)" />
             Promo codes
           </h1>
-          <p className="mt-1 text-sm text-[#5C6370]">
+          <p className="mt-1 text-sm text-(--es-muted)">
             Create, copy, and manage discount codes for your events.
           </p>
         </div>
@@ -336,7 +336,7 @@ export function OrganizerPromosClient() {
             value={eventFilter}
             onChange={(e) => setEventFilter(e.target.value)}
             aria-label="Filter promos by event"
-            className="h-9 rounded-[10px] border border-[#E1E4E8] bg-white px-3 text-xs font-medium text-[#141826] outline-none focus:border-[#E8194F]"
+            className="h-9 rounded-[10px] border border-(--es-border-control) bg-(--es-surface) px-3 text-xs font-medium text-(--es-ink) outline-none focus:border-(--es-primary)"
           >
             <option value="">All events</option>
             {events.map((event) => (
@@ -390,7 +390,7 @@ export function OrganizerPromosClient() {
         <div className="es-card overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#ECEEF1] text-xs tracking-wide text-[#5C6370] uppercase">
+              <tr className="border-b border-(--es-border-header) text-xs tracking-wide text-(--es-muted) uppercase">
                 <th className="px-5 py-3 font-semibold">Code</th>
                 <th className="px-5 py-3 font-semibold">Event</th>
                 <th className="px-5 py-3 font-semibold">Discount</th>
@@ -400,7 +400,7 @@ export function OrganizerPromosClient() {
                 <th className="px-5 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEEF1]">
+            <tbody className="divide-y divide-(--es-border-header)">
               {promos.map((promo) => {
                 const used = promo.usedCount ?? 0;
                 const max = promo.maxUses;
@@ -414,7 +414,7 @@ export function OrganizerPromosClient() {
                   <tr key={promo.id}>
                     <td className="px-5 py-3.5">
                       <span className="inline-flex items-center gap-1.5">
-                        <code className="rounded-md bg-[#F1F2F4] px-2 py-0.5 font-mono text-xs font-bold text-[#141826]">
+                        <code className="rounded-md bg-(--es-pill-bg) px-2 py-0.5 font-mono text-xs font-bold text-(--es-ink)">
                           {promo.code}
                         </code>
                         <button
@@ -422,43 +422,43 @@ export function OrganizerPromosClient() {
                           onClick={() => void copyCode(promo.code)}
                           aria-label={`Copy promo code ${promo.code}`}
                           title="Copy code"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#5C6370] hover:bg-[#F7F8FA] hover:text-[#141826]"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-(--es-muted) hover:bg-(--es-surface-subtle) hover:text-(--es-ink)"
                         >
                           {copiedCode === promo.code ? (
-                            <Check className="h-4 w-4 text-[#0B6635]" />
+                            <Check className="h-4 w-4 text-(--es-success-text)" />
                           ) : (
                             <Copy className="h-4 w-4" />
                           )}
                         </button>
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-[#141826]">
+                    <td className="px-5 py-3.5 text-(--es-ink)">
                       {promo.event?.title ??
                         (promoEventId(promo)
                           ? eventTitleById.get(promoEventId(promo)) ?? "—"
                           : "—")}
                     </td>
-                    <td className="px-5 py-3.5 font-medium text-[#141826]">
+                    <td className="px-5 py-3.5 font-medium text-(--es-ink)">
                       {discountLabel(promo)}
                     </td>
                     <td className="px-5 py-3.5">
                       {max > 0 ? (
                         <span className="flex items-center gap-2">
-                          <span className="h-2 w-24 overflow-hidden rounded-full bg-[#E6E8EC]">
+                          <span className="h-2 w-24 overflow-hidden rounded-full bg-(--es-border)">
                             <span
-                              className="block h-full rounded-full bg-[#E8194F]"
+                              className="block h-full rounded-full bg-(--es-primary)"
                               style={{ width: `${pct}%` }}
                             />
                           </span>
-                          <span className="text-xs whitespace-nowrap text-[#5C6370]">
+                          <span className="text-xs whitespace-nowrap text-(--es-muted)">
                             {used} / {max}
                           </span>
                         </span>
                       ) : (
-                        <span className="text-xs text-[#5C6370]">{used} used · unlimited</span>
+                        <span className="text-xs text-(--es-muted)">{used} used · unlimited</span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-[#5C6370]">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-(--es-muted)">
                       {promo.expiresAt ? formatDate(promo.expiresAt) : "Never"}
                     </td>
                     <td className="px-5 py-3.5">{statusBadge(promo)}</td>
@@ -473,12 +473,12 @@ export function OrganizerPromosClient() {
                           onClick={() => togglePromo(promo)}
                           className={cn(
                             "relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50",
-                            isActive ? "bg-[#0B6635]" : "bg-[#C9CED6]",
+                            isActive ? "bg-[#0B6635]" : "bg-(--es-subtle)",
                           )}
                         >
                           <span
                             className={cn(
-                              "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all",
+                              "absolute top-0.5 h-5 w-5 rounded-full bg-(--es-surface) shadow transition-all",
                               isActive ? "left-[22px]" : "left-0.5",
                             )}
                           />
@@ -491,7 +491,7 @@ export function OrganizerPromosClient() {
                             setEditing(promo);
                             setFormOpen(true);
                           }}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5C6370] hover:bg-[#F7F8FA] hover:text-[#141826]"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-(--es-muted) hover:bg-(--es-surface-subtle) hover:text-(--es-ink)"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
