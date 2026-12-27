@@ -94,7 +94,7 @@ export const FOOTER_COLUMNS: FooterColumnConfig[] = [
   {
     title: "Organizers",
     links: [
-      { label: "Apply", href: ROUTES.REGISTER },
+      { label: "Apply", href: `${ROUTES.REGISTER}?role=organizer` },
       { label: "Dashboard", href: ROUTES.ORGANIZER_DASHBOARD },
       { label: "Check-in app", href: ROUTES.SCANNER },
     ],

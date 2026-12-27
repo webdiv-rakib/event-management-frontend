@@ -218,7 +218,7 @@ function LoginForm() {
             </p>
           </div>
           <Link
-            href={ROUTES.REGISTER}
+            href={`${ROUTES.REGISTER}?role=organizer`}
             className="shrink-0 text-xs font-semibold text-(--es-link) hover:text-(--es-link-hover)"
           >
             Apply &rarr;

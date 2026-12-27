@@ -30,7 +30,7 @@ export function OrganizerBanner() {
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link
-            href={ROUTES.REGISTER}
+            href={`${ROUTES.REGISTER}?role=organizer`}
             className={`es-btn es-btn-primary ${FOCUS}`}
           >
             Apply as organizer

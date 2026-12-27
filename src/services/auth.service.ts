@@ -11,6 +11,8 @@ export interface RegisterPayload {
   email: string;
   password: string;
   phone?: string;
+  role?: "ATTENDEE" | "ORGANIZER";
+  organizationName?: string;
 }
 
 export interface VerifyEmailPayload {
