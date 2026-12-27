@@ -231,6 +231,11 @@ function Loaded({
                   Sign in
                 </Link>
               )}
+              {error.kind === "pending-booking" && error.bookingId && (
+                <Link href={bookingUrl(event.id, error.bookingId)} className="mt-1.5 inline-block font-semibold underline">
+                  Open that booking
+                </Link>
+              )}
             </div>
           )}
         </div>

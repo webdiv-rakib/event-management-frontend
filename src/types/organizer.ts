@@ -21,6 +21,8 @@ export interface OrganizerEventsParams {
   search?: string;
   sortBy?: "title" | "startAt" | "createdAt" | "updatedAt";
   sortOrder?: "asc" | "desc";
+  /** Also load ticket types (sold counts, prices). One extra request per event. */
+  withSales?: boolean;
 }
 
 export interface OrganizerBookingItem {

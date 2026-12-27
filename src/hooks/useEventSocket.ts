@@ -99,6 +99,28 @@ function nextCounters(
   };
 }
 
+interface ApiInventoryRow {
+  eventId?: string;
+  ticketTypeId?: string;
+  availableQuantity?: number;
+  soldQuantity?: number;
+}
+
+/** The server sends a list of changed ticket types; the UI works with one payload. */
+function toInventoryPayload(
+  raw: InventoryUpdatePayload | ApiInventoryRow[],
+): InventoryUpdatePayload {
+  if (!Array.isArray(raw)) return raw;
+  return {
+    eventId: raw[0]?.eventId ?? null,
+    tiers: raw.map((row) => ({
+      id: row.ticketTypeId,
+      remaining: row.availableQuantity,
+      sold: row.soldQuantity,
+    })),
+  };
+}
+
 /**
  * Subscribe to `inventory:update` for one event room.
  * Returns an unsubscribe function. Used by the organizer check-in view and
@@ -109,7 +131,8 @@ export function subscribeInventoryUpdates(
   onUpdate: (payload: InventoryUpdatePayload) => void,
 ): () => void {
   const socket = acquireSocket();
-  const handler = (payload: InventoryUpdatePayload) => {
+  const handler = (raw: InventoryUpdatePayload | ApiInventoryRow[]) => {
+    const payload = toInventoryPayload(raw);
     if (belongsToEvent(payload.eventId, eventId)) onUpdate(payload);
   };
   const join = () => socket.emit("join:event", { eventId });
@@ -191,7 +214,8 @@ export function useEventSocket(
         };
       });
     };
-    const handleInventory = (payload: InventoryUpdatePayload) => {
+    const handleInventory = (raw: InventoryUpdatePayload | ApiInventoryRow[]) => {
+      const payload = toInventoryPayload(raw);
       if (!belongsToEvent(payload.eventId, eventId)) return;
       setState((prev) => ({ ...scoped(prev), latestInventory: payload }));
     };

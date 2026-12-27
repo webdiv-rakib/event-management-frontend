@@ -31,7 +31,6 @@ export { useEventSocket, useInventoryUpdate } from "@/hooks/useEventSocket";
 export {
   PROMO_QUERY_KEYS,
   useCreatePromoMutation,
-  useDeletePromoMutation,
   useOrganizerPromos,
   useUpdatePromoMutation,
 } from "@/hooks/useOrganizerPromos";

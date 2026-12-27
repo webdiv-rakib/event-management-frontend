@@ -1,7 +1,10 @@
 import { ApiError, axiosInstance } from "@/lib/axios";
 import { toIsoUtc } from "@/schemas/event.schema";
 import type { EventFormValues } from "@/schemas/event.schema";
+import { API_MAX_LIMIT } from "@/lib/fetch-pages";
+import { toNumber } from "@/lib/event-normalize";
 import type { ApiResponse } from "@/types";
+import type { ApiEvent } from "@/types/public-event";
 import type {
   CreateEventPayload,
   EventCategory,
@@ -27,13 +30,46 @@ export interface SyncResult {
 }
 
 export const eventService = {
+  /**
+   * Loads an event for the edit form. The API has no owner endpoint yet, only the
+   * public one, so drafts and events waiting for approval cannot be opened.
+   */
   async getEventById(id: string): Promise<ApiResponse<EventItem>> {
-    const { data } = await axiosInstance.get<ApiResponse<EventItem>>(
-      `/events/${id}`
-    );
-    return data;
+    try {
+      const { data } = await axiosInstance.get<ApiResponse<ApiEvent>>(`/events/${id}`);
+      const { withTierLimits } = await import("@/services/public-event.service");
+      const event = await withTierLimits(data.data);
+      return {
+        ...data,
+        data: {
+          ...event,
+          categoryId: event.categoryId ?? event.category?.id ?? "",
+          ticketTypes: (event.ticketTypes ?? []).map((tier) => ({
+            ...tier,
+            price: toNumber(tier.price) ?? 0,
+            totalQuantity: toNumber(tier.totalQuantity) ?? 0,
+            soldQuantity: toNumber(tier.soldQuantity) ?? 0,
+            reservedQuantity: toNumber(tier.reservedQuantity) ?? 0,
+            minPerBooking: toNumber(tier.minPerBooking) ?? 1,
+            maxPerBooking: toNumber(tier.maxPerBooking) ?? 10,
+          })),
+        },
+      };
+    } catch (error) {
+      if (error instanceof ApiError && error.statusCode === 404) {
+        throw new ApiError(
+          404,
+          "Only published events can be opened for editing right now."
+        );
+      }
+      throw error;
+    }
   },
 
+  /**
+   * GET /categories is not in the backend yet. Until it is, the real categories
+   * are read from the published events, and the defaults are the last resort.
+   */
   async getCategories(): Promise<{ categories: EventCategory[]; isFallback: boolean }> {
     try {
       const { data } = await axiosInstance.get<ApiResponse<EventCategory[]>>(
@@ -43,13 +79,26 @@ export const eventService = {
       if (Array.isArray(data.data) && data.data.length > 0) {
         return { categories: data.data, isFallback: false };
       }
-      return { categories: DEFAULT_EVENT_CATEGORIES, isFallback: true };
-    } catch (error) {
-      if (error instanceof ApiError && error.statusCode === 404) {
-        return { categories: DEFAULT_EVENT_CATEGORIES, isFallback: true };
-      }
-      return { categories: DEFAULT_EVENT_CATEGORIES, isFallback: true };
+    } catch {
+      // Not available: use the next source.
     }
+    try {
+      const { data } = await axiosInstance.get<ApiResponse<ApiEvent[]>>("/events", {
+        params: { limit: API_MAX_LIMIT },
+        skipAuth: true,
+      });
+      const found = new Map<string, EventCategory>();
+      for (const { category } of data.data ?? []) {
+        if (category) found.set(category.id, category);
+      }
+      if (found.size > 0) {
+        const categories = [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
+        return { categories, isFallback: false };
+      }
+    } catch {
+      // Not available: use the defaults.
+    }
+    return { categories: DEFAULT_EVENT_CATEGORIES, isFallback: true };
   },
 
   async createEvent(
@@ -73,88 +122,61 @@ export const eventService = {
     return data;
   },
 
-  /**
-   * Syncs ticket tiers via BE-09 endpoints.
-   * Gracefully skips if the ticket-types route is not live on the backend yet (404).
-   */
+  /** Creates new ticket tiers and updates existing ones. */
   async syncTicketTypes(
     eventId: string,
     tiers: EventFormValues["ticketTypes"]
-  ): Promise<SyncResult> {
-    if (!tiers.length) {
-      return { synced: true };
-    }
-
-    try {
-      for (const tier of tiers) {
-        const body = {
-          name: tier.name.trim(),
-          ...(tier.description?.trim()
-            ? { description: tier.description.trim() }
-            : {}),
-          price: Number(tier.price),
-          totalQuantity: Number(tier.totalQuantity),
-          minPerBooking: Number(tier.minPerBooking),
-          maxPerBooking: Number(tier.maxPerBooking),
-          ...(tier.saleStartsAt ? { saleStartsAt: toIsoUtc(tier.saleStartsAt) } : {}),
-          ...(tier.saleEndsAt ? { saleEndsAt: toIsoUtc(tier.saleEndsAt) } : {}),
-          status: tier.status,
-        };
-
-        if (tier.id) {
-          await axiosInstance.patch(
-            `/events/${eventId}/ticket-types/${tier.id}`,
-            body
-          );
-        } else {
-          await axiosInstance.post(`/events/${eventId}/ticket-types`, body);
-        }
+  ): Promise<void> {
+    for (const tier of tiers) {
+      const body = {
+        name: tier.name.trim(),
+        ...(tier.description?.trim()
+          ? { description: tier.description.trim() }
+          : {}),
+        price: Number(tier.price),
+        totalQuantity: Number(tier.totalQuantity),
+        minPerBooking: Number(tier.minPerBooking),
+        maxPerBooking: Number(tier.maxPerBooking),
+        ...(tier.saleStartsAt ? { saleStartsAt: toIsoUtc(tier.saleStartsAt) } : {}),
+        ...(tier.saleEndsAt ? { saleEndsAt: toIsoUtc(tier.saleEndsAt) } : {}),
+        status: tier.status,
+      };
+      if (tier.id) {
+        await axiosInstance.patch(`/ticket-types/${tier.id}`, body);
+      } else {
+        await axiosInstance.post("/ticket-types", { eventId, ...body });
       }
-      return { synced: true };
-    } catch (error) {
-      if (error instanceof ApiError && error.statusCode === 404) {
-        return {
-          synced: false,
-          skipped: true,
-          reason: "Ticket tier API (BE-09) is not deployed yet.",
-        };
-      }
-      throw error;
     }
   },
 
   /**
-   * Creates optional promo code drafts via BE-11 endpoints.
-   * Gracefully skips if the promos route is not live on the backend yet (404).
+   * Creates the promo codes added in the event form. Promo codes belong to an
+   * organization, so they are skipped for an event that has none.
    */
   async createPromoCodes(
-    eventId: string,
+    event: Pick<EventItem, "id" | "organization">,
     promos: EventFormValues["promoCodes"]
   ): Promise<SyncResult> {
-    if (!promos.length) {
-      return { synced: true };
+    if (!promos.length) return { synced: true };
+    const organizationId = event.organization?.id;
+    if (!organizationId) {
+      return {
+        synced: false,
+        skipped: true,
+        reason: "Promo codes were not saved: they need an organization.",
+      };
     }
-
-    try {
-      for (const promo of promos) {
-        await axiosInstance.post(`/events/${eventId}/promos`, {
-          code: promo.code.trim().toUpperCase(),
-          discountType: promo.discountType,
-          discountValue: Number(promo.discountValue),
-          maxUses: Number(promo.maxUses),
-          ...(promo.expiresAt ? { expiresAt: toIsoUtc(promo.expiresAt) } : {}),
-        });
-      }
-      return { synced: true };
-    } catch (error) {
-      if (error instanceof ApiError && error.statusCode === 404) {
-        return {
-          synced: false,
-          skipped: true,
-          reason: "Promo code API (BE-11) is not deployed yet.",
-        };
-      }
-      throw error;
+    for (const promo of promos) {
+      await axiosInstance.post("/promo-codes", {
+        organizationId,
+        eventId: event.id,
+        code: promo.code.trim().toUpperCase(),
+        discountType: promo.discountType,
+        discountValue: Number(promo.discountValue),
+        usageLimit: Number(promo.maxUses),
+        ...(promo.expiresAt ? { expiresAt: toIsoUtc(promo.expiresAt) } : {}),
+      });
     }
+    return { synced: true };
   },
 };

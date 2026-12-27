@@ -1,7 +1,4 @@
-/**
- * Attendee ticket types. The backend ticket API is not merged yet, so every
- * shape here is an assumption (see src/services/ticket.service.ts).
- */
+/** Attendee ticket types (API calls: src/services/ticket.service.ts). */
 
 export type TicketStatus = "VALID" | "CHECKED_IN" | "CANCELLED" | "REFUNDED";
 
@@ -74,6 +71,7 @@ export interface ApiTicket {
   ticketType?: { name?: string | null } | null;
   holderName?: string | null;
   checkedInAt?: string | null;
+  usedAt?: string | null;
   event?: {
     id?: string | null;
     title?: string | null;
@@ -96,6 +94,7 @@ export interface ApiOrder {
   refundPolicy?: string | null;
   refundNote?: string | null;
   createdAt?: string | null;
+  confirmedAt?: string | null;
   totalAmount?: number | string | null;
   ticketCount?: number | string | null;
   items?: { quantity?: number | string | null }[] | null;

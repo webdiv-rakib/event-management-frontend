@@ -7,7 +7,7 @@ import type {
   AdminRefundStatusFilter,
   AdminUsersParams,
   ModerationStatusFilter,
-  OrganizerApplicationStatus,
+  OrganizerAction,
   OrganizerStatusFilter,
 } from "@/types/admin";
 
@@ -69,11 +69,11 @@ export function useUpdateOrganizerStatusMutation() {
   return useMutation({
     mutationFn: ({
       id,
-      status,
+      action,
     }: {
       id: string;
-      status: OrganizerApplicationStatus;
-    }) => adminService.updateOrganizerStatus(id, status),
+      action: OrganizerAction;
+    }) => adminService.updateOrganizerStatus(id, action),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.all });
     },
@@ -130,13 +130,13 @@ export function useModerateEventMutation() {
   return useMutation({
     mutationFn: ({
       id,
-      status,
-      rejectionReason,
+      action,
+      reason,
     }: {
       id: string;
-      status: "PUBLISHED" | "REJECTED";
-      rejectionReason?: string;
-    }) => adminService.moderateEvent(id, status, rejectionReason),
+      action: "approve" | "reject";
+      reason?: string;
+    }) => adminService.moderateEvent(id, action, reason),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.all });
     },

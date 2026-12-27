@@ -59,10 +59,14 @@ function defaultMessageForStatus(status: CheckInStatus): string {
 }
 
 function inferStatusFromError(error: ApiError): CheckInStatus | null {
+  // Every refused scan is a 409; the exact reason is in the response data.
+  const sent = (error.data as ApiCheckInResponse | null | undefined)?.status;
+  const exact = parseStatus(sent);
+  if (exact) return exact;
+
   const msg = error.message.toLowerCase();
 
   if (
-    error.statusCode === 409 ||
     msg.includes("already used") ||
     msg.includes("already checked") ||
     msg.includes("already scanned")
@@ -86,6 +90,11 @@ function inferStatusFromError(error: ApiError): CheckInStatus | null {
   return null;
 }
 
+/** A QR token is far too long to show, so only its start is used as a label. */
+function shortCode(code: string): string {
+  return code.length > 40 ? `${code.slice(0, 16)}…` : code;
+}
+
 function normalizeCheckInPayload(
   raw: ApiCheckInResponse | undefined,
   fallbackCode: string,
@@ -102,7 +111,7 @@ function normalizeCheckInPayload(
     raw?.ticketNumber ??
     raw?.ticket?.ticketCode ??
     raw?.ticket?.ticketNumber ??
-    fallbackCode;
+    shortCode(fallbackCode);
 
   const previousCheckInAt =
     raw?.previousCheckInAt ??
@@ -256,7 +265,7 @@ async function verifyDemoCheckIn(
 
 export const checkinService = {
   /**
-   * Verifies an attendee QR token or manual ticket ID against POST /checkin/verify.
+   * Verifies an attendee QR token for one event against POST /checkin/verify.
    * Uses local demo responses only when bookingSource() === "demo".
    */
   async verifyTicket(input: CheckInVerifyInput): Promise<CheckInResult> {
@@ -269,12 +278,10 @@ export const checkinService = {
       return verifyDemoCheckIn({ ...input, code });
     }
 
-    const payload: Record<string, string> = {
-      qrToken: code,
-      ticketCode: code,
-    };
-    if (input.eventId) payload.eventId = input.eventId;
-    if (input.gate?.trim()) payload.gate = input.gate.trim();
+    if (!input.eventId) {
+      throw new ApiError(400, "Choose the event you are checking tickets for first.");
+    }
+    const payload = { qrToken: code, eventId: input.eventId };
 
     try {
       const { data } = await axiosInstance.post<ApiResponse<ApiCheckInResponse>>(
@@ -291,18 +298,21 @@ export const checkinService = {
       if (error instanceof ApiError) {
         const inferred = inferStatusFromError(error);
         if (inferred) {
+          const body = error.data as ApiCheckInResponse | null | undefined;
           return {
             status: inferred,
             message: error.message || defaultMessageForStatus(inferred),
-            ticketCode: code,
+            ticketCode: body?.ticketNumber ?? shortCode(code),
             attendeeName: null,
             attendeeEmail: null,
             tierName: null,
             eventId: input.eventId ?? null,
             eventTitle: null,
-            checkedInAt: null,
-            previousCheckInAt: null,
-            gate: input.gate?.trim() || null,
+            checkedInAt: body?.checkedInAt ?? null,
+            previousCheckInAt:
+              inferred === "ALREADY_USED" ? (body?.checkedInAt ?? null) : null,
+            // The API does not say at which gate a used ticket was scanned before.
+            gate: inferred === "ALREADY_USED" ? null : input.gate?.trim() || null,
             scannedAt: new Date().toISOString(),
           };
         }

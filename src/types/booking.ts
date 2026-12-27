@@ -1,13 +1,12 @@
-/**
- * Booking / checkout types. The backend booking API is not merged yet, so
- * every shape here is an assumption (see src/services/booking.service.ts).
- */
+/** Booking / checkout types (API calls: src/services/booking.service.ts). */
 
 export type BookingStatus =
   | "PENDING"
   | "CONFIRMED"
   | "EXPIRED"
   | "CANCELLED"
+  | "REFUND_REQUESTED"
+  | "PARTIALLY_REFUNDED"
   | "REFUNDED";
 
 export interface BookingItem {
@@ -41,6 +40,7 @@ export interface ApiBookingItem {
   quantity: number | string;
   unitPrice?: number | string | null;
   lineTotal?: number | string | null;
+  subtotal?: number | string | null;
 }
 
 export interface ApiBooking {
@@ -49,12 +49,14 @@ export interface ApiBooking {
   eventId: string;
   status: BookingStatus;
   expiresAt?: string | null;
+  reservedUntil?: string | null;
   items?: ApiBookingItem[];
   subtotal?: number | string | null;
   discountAmount?: number | string | null;
   serviceFee?: number | string | null;
   totalAmount?: number | string | null;
-  promoCode?: string | null;
+  promoCode?: string | { code: string } | null;
+  promoCodeId?: string | null;
 }
 
 export interface CreateBookingInput {
@@ -81,6 +83,7 @@ export interface PromoValidation {
 
 export type BookingErrorKind =
   | "unauthorized"
+  | "pending-booking"
   | "sold-out"
   | "expired"
   | "not-found"
@@ -90,4 +93,6 @@ export type BookingErrorKind =
 export interface BookingErrorInfo {
   kind: BookingErrorKind;
   message: string;
+  /** The unpaid booking to finish or cancel (kind "pending-booking"). */
+  bookingId?: string;
 }

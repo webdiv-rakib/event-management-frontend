@@ -270,19 +270,34 @@ export function StaffScannerClient() {
             >
               Event scope
             </label>
+            {!isDemo && user?.role === "EVENT_STAFF" ? (
+              <input
+                id="scanner-event"
+                type="text"
+                value={selectedEventId}
+                onChange={(e) => setSelectedEventId(e.target.value.trim())}
+                placeholder="Paste the event ID from your organizer"
+                autoComplete="off"
+                spellCheck={false}
+                className="es-input h-10 text-[13px]"
+              />
+            ) : (
             <select
               id="scanner-event"
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
               className="es-input h-10 text-[13px]"
             >
-              <option value="">All authorized events</option>
+              <option value="">
+                {isDemo ? "All authorized events" : "Choose an event"}
+              </option>
               {events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
                   {ev.title}
                 </option>
               ))}
             </select>
+            )}
           </div>
 
           <div>

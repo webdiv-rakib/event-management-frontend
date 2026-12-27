@@ -13,6 +13,7 @@ import type { ModerationStatusFilter } from "@/types/admin";
 const FILTERS: Array<{ value: ModerationStatusFilter; label: string }> = [
   { value: "ALL", label: "All" },
   { value: "PENDING_APPROVAL", label: "Pending" },
+  { value: "APPROVED", label: "Approved" },
   { value: "PUBLISHED", label: "Published" },
   { value: "REJECTED", label: "Rejected" },
 ];
@@ -21,6 +22,8 @@ function eventStatusBadge(status: string) {
   switch (status) {
     case "PUBLISHED":
       return <Badge variant="success">PUBLISHED</Badge>;
+    case "APPROVED":
+      return <Badge variant="info">APPROVED</Badge>;
     case "PENDING_APPROVAL":
       return <Badge variant="warning">PENDING</Badge>;
     case "REJECTED":
@@ -43,9 +46,9 @@ export function EventModerationClient() {
 
   const approve = (id: string, title: string) => {
     moderate.mutate(
-      { id, status: "PUBLISHED" },
+      { id, action: "approve" },
       {
-        onSuccess: () => toast.success(`"${title}" published`),
+        onSuccess: () => toast.success(`"${title}" approved. The organizer can publish it now.`),
         onError: (error) =>
           toast.error(error instanceof Error ? error.message : "Action failed"),
       },
@@ -57,8 +60,8 @@ export function EventModerationClient() {
     moderate.mutate(
       {
         id: rejectTarget.id,
-        status: "REJECTED",
-        rejectionReason: rejectReason || undefined,
+        action: "reject",
+        reason: rejectReason || undefined,
       },
       {
         onSuccess: () => {
@@ -148,7 +151,7 @@ export function EventModerationClient() {
                 </div>
                 <div className="flex items-center gap-2">
                   {eventStatusBadge(event.status)}
-                  {event.status !== "PUBLISHED" ? (
+                  {event.status === "PENDING_APPROVAL" ? (
                     <button
                       type="button"
                       disabled={isPending}
@@ -161,7 +164,7 @@ export function EventModerationClient() {
                       Approve
                     </button>
                   ) : null}
-                  {event.status !== "REJECTED" ? (
+                  {event.status === "PENDING_APPROVAL" ? (
                     <button
                       type="button"
                       disabled={isPending}

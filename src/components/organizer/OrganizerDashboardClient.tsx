@@ -42,7 +42,7 @@ export function OrganizerDashboardClient({
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<OrganizerTab>(initialTab);
 
-  const { data: eventsRes } = useMyEvents({ page: 1, limit: 50 });
+  const { data: eventsRes } = useMyEvents({ page: 1, limit: 50, withSales: true });
   const { data: bookingsRes } = useOrganizerBookings();
   const { data: attendeesRes } = useOrganizerAttendees();
 

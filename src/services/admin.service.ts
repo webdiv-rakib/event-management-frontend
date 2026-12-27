@@ -1,4 +1,5 @@
 import { ApiError, axiosInstance } from "@/lib/axios";
+import { fetchAllPages } from "@/lib/fetch-pages";
 import type { ApiResponse, User, UserStatus } from "@/types";
 import type {
   AdminListResult,
@@ -8,6 +9,7 @@ import type {
   AdminUsersParams,
   ModerationEventItem,
   ModerationStatusFilter,
+  OrganizerAction,
   OrganizerApplication,
   OrganizerApplicationStatus,
   OrganizerStatusFilter,
@@ -30,21 +32,75 @@ function cleanParams(params: Record<string, unknown>) {
   );
 }
 
+interface ApiAdminStats {
+  totalUsers: number;
+  totalOrganizers: number;
+  totalEvents: number;
+  totalBookings: number;
+  totalRevenue: number;
+}
+
+interface ApiOrganizer {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  status: UserStatus;
+  createdAt: string;
+  updatedAt: string;
+  ownedOrganizations: {
+    name: string;
+    status: "PENDING" | "ACTIVE" | "SUSPENDED" | "REJECTED";
+    deletedAt?: string | null;
+  }[];
+}
+
+async function countRows(path: string, params: Record<string, string>): Promise<number> {
+  const { data } = await axiosInstance.get<ApiResponse<unknown[]>>(path, {
+    params: { ...params, limit: 1 },
+  });
+  return data.meta?.total ?? 0;
+}
+
+/** One status for the screen, from the account status and the organization status. */
+function normalizeOrganizer(raw: ApiOrganizer): OrganizerApplication {
+  const organization = raw.ownedOrganizations.find((item) => !item.deletedAt);
+  let status: OrganizerApplicationStatus = "PENDING";
+  if (raw.status === "BLOCKED" || organization?.status === "SUSPENDED") status = "BLOCKED";
+  else if (organization?.status === "ACTIVE") status = "APPROVED";
+  else if (organization?.status === "REJECTED") status = "REJECTED";
+  return {
+    id: raw.id,
+    status,
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+    name: raw.name,
+    email: raw.email,
+    phone: raw.phone,
+    organizationName: organization?.name ?? null,
+  };
+}
+
+/** GET /refunds names the attendee `requestedBy`. */
+type ApiRefund = AdminRefundItem & { requestedBy?: AdminRefundItem["requester"] };
+
 export const adminService = {
   /** Platform KPIs from BE-07. 404 → zeroed stats with endpointPending. */
   async getStats(): Promise<AdminStatsResult> {
     try {
-      const { data } = await axiosInstance.get<
-        ApiResponse<Omit<AdminStatsResult, "endpointPending">>
-      >("/admin/stats");
+      const [{ data }, pendingOrganizers, pendingEvents] = await Promise.all([
+        axiosInstance.get<ApiResponse<ApiAdminStats>>("/admin/stats"),
+        countRows("/admin/organizers", { status: "PENDING" }),
+        countRows("/events/my", { status: "PENDING_APPROVAL" }),
+      ]);
       return {
         totalUsers: data.data?.totalUsers ?? 0,
         totalOrganizers: data.data?.totalOrganizers ?? 0,
         totalEvents: data.data?.totalEvents ?? 0,
         totalBookings: data.data?.totalBookings ?? 0,
-        platformRevenue: data.data?.platformRevenue ?? 0,
-        pendingOrganizers: data.data?.pendingOrganizers,
-        pendingEvents: data.data?.pendingEvents,
+        platformRevenue: data.data?.totalRevenue ?? 0,
+        pendingOrganizers,
+        pendingEvents,
         endpointPending: false,
       };
     } catch (error) {
@@ -60,15 +116,16 @@ export const adminService = {
     filter: OrganizerStatusFilter = "ALL",
   ): Promise<AdminListResult<OrganizerApplication>> {
     try {
-      const { data } = await axiosInstance.get<
-        ApiResponse<OrganizerApplication[]>
-      >("/admin/organizers", {
-        params: cleanParams({
-          status: filter === "ALL" ? undefined : filter,
-        }),
+      const rows = await fetchAllPages(async (page, limit) => {
+        const { data } = await axiosInstance.get<ApiResponse<ApiOrganizer[]>>(
+          "/admin/organizers",
+          { params: { page, limit } }
+        );
+        return { rows: data.data ?? [], meta: data.meta };
       });
+      const items = rows.map(normalizeOrganizer);
       return {
-        items: Array.isArray(data.data) ? data.data : [],
+        items: filter === "ALL" ? items : items.filter((item) => item.status === filter),
         endpointPending: false,
       };
     } catch (error) {
@@ -79,33 +136,36 @@ export const adminService = {
     }
   },
 
-  /** Approve / reject / block an organizer application (BE-07). */
+  /** Approve, block or unblock an organizer. */
   async updateOrganizerStatus(
     id: string,
-    status: OrganizerApplicationStatus,
-  ): Promise<ApiResponse<OrganizerApplication>> {
-    const { data } = await axiosInstance.patch<
-      ApiResponse<OrganizerApplication>
-    >(`/admin/organizers/${id}/status`, { status });
+    action: OrganizerAction,
+  ): Promise<ApiResponse<ApiOrganizer>> {
+    const { data } = await axiosInstance.patch<ApiResponse<ApiOrganizer>>(
+      `/admin/organizers/${id}/${action}`,
+    );
     return data;
   },
 
-  /** Event moderation queue from BE-07. 404 → endpointPending. */
+  /** Event moderation queue. For an admin, GET /events/my returns every event. */
   async getModerationEvents(
     filter: ModerationStatusFilter = "ALL",
   ): Promise<AdminListResult<ModerationEventItem>> {
     try {
-      const { data } = await axiosInstance.get<
-        ApiResponse<ModerationEventItem[]>
-      >("/admin/events", {
-        params: cleanParams({
-          status: filter === "ALL" ? undefined : filter,
-        }),
+      const items = await fetchAllPages(async (page, limit) => {
+        const { data } = await axiosInstance.get<ApiResponse<ModerationEventItem[]>>(
+          "/events/my",
+          {
+            params: cleanParams({
+              status: filter === "ALL" ? undefined : filter,
+              page,
+              limit,
+            }),
+          },
+        );
+        return { rows: data.data ?? [], meta: data.meta };
       });
-      return {
-        items: Array.isArray(data.data) ? data.data : [],
-        endpointPending: false,
-      };
+      return { items, endpointPending: false };
     } catch (error) {
       if (error instanceof ApiError && error.statusCode === 404) {
         return { items: [], endpointPending: true };
@@ -114,20 +174,18 @@ export const adminService = {
     }
   },
 
-  /** Approve (PUBLISHED) or reject (REJECTED, optional reason) an event. */
+  /** Approve or reject an event. The organizer publishes it after approval. */
   async moderateEvent(
     id: string,
-    status: "PUBLISHED" | "REJECTED",
-    rejectionReason?: string,
+    action: "approve" | "reject",
+    reason?: string,
   ): Promise<ApiResponse<ModerationEventItem>> {
     const { data } = await axiosInstance.patch<
       ApiResponse<ModerationEventItem>
-    >(`/admin/events/${id}/status`, {
-      status,
-      ...(rejectionReason?.trim()
-        ? { rejectionReason: rejectionReason.trim() }
-        : {}),
-    });
+    >(
+      `/admin/events/${id}/${action}`,
+      action === "reject" && reason?.trim() ? { reason: reason.trim() } : {},
+    );
     return data;
   },
 
@@ -162,16 +220,18 @@ export const adminService = {
     filter: AdminRefundStatusFilter = "ALL",
   ): Promise<AdminListResult<AdminRefundItem>> {
     try {
-      const { data } = await axiosInstance.get<ApiResponse<AdminRefundItem[]>>(
-        "/refunds",
-        {
+      const items = await fetchAllPages(async (page, limit) => {
+        const { data } = await axiosInstance.get<ApiResponse<ApiRefund[]>>("/refunds", {
           params: cleanParams({
             status: filter === "ALL" ? undefined : filter,
+            page,
+            limit,
           }),
-        },
-      );
+        });
+        return { rows: data.data ?? [], meta: data.meta };
+      });
       return {
-        items: Array.isArray(data.data) ? data.data : [],
+        items: items.map((item) => ({ ...item, requester: item.requestedBy })),
         endpointPending: false,
       };
     } catch (error) {
@@ -191,7 +251,7 @@ export const adminService = {
     const { data } = await axiosInstance.patch<ApiResponse<AdminRefundItem>>(
       `/refunds/${id}/review`,
       {
-        status,
+        action: status === "APPROVED" ? "APPROVE" : "REJECT",
         ...(adminNote?.trim() ? { adminNote: adminNote.trim() } : {}),
       },
     );
