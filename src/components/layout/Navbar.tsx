@@ -52,13 +52,24 @@ export function Navbar() {
   const mobileRoleLinks = user ? getRoleMenuLinks(user.role) : [];
   const mobileRoleInfo = user ? getRoleDisplay(user.role) : null;
 
+  const canSeeOrganizerNav =
+    !isAuthenticated ||
+    !user ||
+    user.role === "ORGANIZER" ||
+    user.role === "ADMIN" ||
+    user.role === "SUPER_ADMIN";
+
+  const visibleNavLinks = PUBLIC_NAV_LINKS.filter(
+    (item) => item.href !== ROUTES.ORGANIZER_DASHBOARD || canSeeOrganizerNav
+  );
+
   return (
     <header className="sticky top-0 z-40 border-b border-(--es-border-header) bg-(--es-surface)">
       <div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:gap-8 lg:px-10">
         <Logo href={ROUTES.HOME} />
 
         <nav className="hidden items-center gap-6 lg:flex">
-          {PUBLIC_NAV_LINKS.map((item) => (
+          {visibleNavLinks.map((item) => (
             <Link
               key={item.label}
               href={item.href}
@@ -130,7 +141,7 @@ export function Navbar() {
           </form>
 
           <div className="flex flex-col gap-1">
-            {PUBLIC_NAV_LINKS.map((item) => (
+            {visibleNavLinks.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
