@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { CalendarX } from "lucide-react";
 import {
@@ -23,6 +24,7 @@ interface EventGridSectionProps {
   emptyTitle: string;
   emptyDescription: string;
   showViewAll?: boolean;
+  cardEntrance?: "left-to-right" | "right-to-left";
 }
 
 const GRID =
@@ -40,14 +42,43 @@ export function EventGridSection({
   emptyTitle,
   emptyDescription,
   showViewAll = false,
+  cardEntrance,
 }: EventGridSectionProps) {
   const headingId = `${id}-heading`;
+  const shouldAnimate = Boolean(cardEntrance);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(!shouldAnimate);
+
+  useEffect(() => {
+    if (!shouldAnimate) return;
+    const el = sectionRef.current;
+    if (!el) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      const rafId = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -60px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldAnimate]);
 
   return (
     <section
+      ref={sectionRef}
       id={id}
       aria-labelledby={headingId}
-      className="mx-auto w-full max-w-[1320px] px-4 pt-4 pb-12 sm:px-6 lg:px-10"
+      className="mx-auto w-full max-w-[1320px] scroll-mt-20 overflow-x-clip px-4 pt-8 pb-12 sm:px-6 lg:px-10"
     >
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -93,11 +124,38 @@ export function EventGridSection({
         />
       ) : (
         <ul className={GRID}>
-          {events.map((event) => (
-            <li key={event.id}>
-              <EventCard event={toEventCardData(event)} />
-            </li>
-          ))}
+          {events.map((event, index) => {
+            let itemClass: string | undefined;
+            let itemStyle: CSSProperties | undefined;
+
+            if (cardEntrance) {
+              const isRightToLeft = cardEntrance === "right-to-left";
+              const rowStart = Math.floor(index / 4) * 4;
+              const rowLen = Math.min(4, events.length - rowStart);
+              const posInRow = index - rowStart;
+              const step = isRightToLeft
+                ? rowStart + (rowLen - 1 - posInRow)
+                : index;
+
+              itemClass = inView
+                ? isRightToLeft
+                  ? "es-card-slide-in-right"
+                  : "es-card-slide-in-left"
+                : isRightToLeft
+                  ? "translate-x-16 opacity-0"
+                  : "-translate-x-16 opacity-0";
+
+              if (inView) {
+                itemStyle = { animationDelay: `${180 + step * 180}ms` };
+              }
+            }
+
+            return (
+              <li key={event.id} className={itemClass} style={itemStyle}>
+                <EventCard event={toEventCardData(event)} />
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
