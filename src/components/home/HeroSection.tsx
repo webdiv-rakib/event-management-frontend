@@ -147,7 +147,7 @@ function FeaturedHeroDeckCard({
       onFocus={onActivate}
       className={`es-card block overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${FOCUS} ${
         isActive
-          ? "!z-40 !rotate-0 -translate-y-2 scale-[1.06] ring-2 ring-(--es-primary)/60 shadow-[0_32px_70px_rgba(0,0,0,0.65)]"
+          ? "!z-40 !rotate-0 -translate-y-2 scale-[1.08] ring-2 ring-(--es-primary)/60 shadow-[0_32px_70px_rgba(0,0,0,0.65)]"
           : isBlurred
             ? "scale-[0.94] blur-[4px] opacity-55 brightness-75 shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
             : "shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
@@ -241,8 +241,26 @@ const TWO_CARD_POSITIONS = [
 
 function FeaturedHeroDeck({ events }: { events: EventCardData[] }) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [autoIndex, setAutoIndex] = useState(0);
   const positions =
     events.length === 2 ? TWO_CARD_POSITIONS : THREE_CARD_POSITIONS;
+
+  useEffect(() => {
+    if (hoveredIndex !== null || events.length <= 1) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setAutoIndex((prev) => (prev + 1) % events.length);
+    }, 3500);
+    return () => window.clearInterval(id);
+  }, [hoveredIndex, events.length]);
+
+  const desktopActiveIndex =
+    hoveredIndex !== null ? hoveredIndex : autoIndex % events.length;
+
+  const handleActivate = (index: number) => {
+    setHoveredIndex(index);
+    setAutoIndex(index);
+  };
 
   return (
     <div
@@ -260,12 +278,34 @@ function FeaturedHeroDeck({ events }: { events: EventCardData[] }) {
           <FeaturedHeroDeckCard
             key={event.id}
             event={event}
-            isActive={hoveredIndex === index}
-            isBlurred={hoveredIndex !== null && hoveredIndex !== index}
-            onActivate={() => setHoveredIndex(index)}
+            isActive={desktopActiveIndex === index}
+            isBlurred={desktopActiveIndex !== index}
+            onActivate={() => handleActivate(index)}
             className={`absolute w-[64%] min-w-[270px] max-w-[350px] ${positions[index] ?? positions[0]}`}
           />
         ))}
+      </div>
+
+      {/* Subtle spotlight indicator pills */}
+      <div className="mt-3 hidden items-center justify-center gap-2 sm:flex">
+        {events.map((event, index) => {
+          const isCurrent = desktopActiveIndex === index;
+          return (
+            <button
+              key={event.id}
+              type="button"
+              aria-label={`Spotlight ${event.title}`}
+              aria-pressed={isCurrent}
+              onMouseEnter={() => handleActivate(index)}
+              onClick={() => handleActivate(index)}
+              className={`h-2 rounded-full transition-all duration-300 ${HERO_FOCUS} ${
+                isCurrent
+                  ? "w-6 bg-(--es-primary)"
+                  : "w-2 bg-white/40 hover:bg-white/70"
+              }`}
+            />
+          );
+        })}
       </div>
 
       {/* Mobile vertical stack */}
