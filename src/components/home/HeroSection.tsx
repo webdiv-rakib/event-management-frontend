@@ -361,6 +361,7 @@ function FeaturedHeroSkeleton() {
 
 export function HeroSection() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const iframeLoadedRef = useRef(false);
   const revealTimerRef = useRef<number | null>(null);
   const hasPlayerEventRef = useRef(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -383,6 +384,11 @@ export function HeroSection() {
       "https://www.youtube.com"
     );
   }, []);
+
+  const handleIframeLoad = useCallback(() => {
+    iframeLoadedRef.current = true;
+    sendPlayerHandshake();
+  }, [sendPlayerHandshake]);
 
   useEffect(() => {
     const clearRevealTimer = () => {
@@ -440,6 +446,7 @@ export function HeroSection() {
 
     let attempts = 0;
     const pollId = window.setInterval(() => {
+      if (!iframeLoadedRef.current) return;
       if (hasPlayerEventRef.current || attempts >= 8) {
         window.clearInterval(pollId);
         return;
@@ -479,7 +486,7 @@ export function HeroSection() {
             id="hero-bg-video"
             ref={iframeRef}
             src={HERO_VIDEO_EMBED_URL}
-            onLoad={sendPlayerHandshake}
+            onLoad={handleIframeLoad}
             title="EventSphere hero background video"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"

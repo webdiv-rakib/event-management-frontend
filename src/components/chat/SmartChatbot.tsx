@@ -111,6 +111,61 @@ function createWelcomeEntry(config: PersonaConfig): ChatEntry {
   };
 }
 
+function extractIdNumber(id: string): number {
+  const match = /-(\d+)$/.exec(id);
+  return match ? Number.parseInt(match[1], 10) : 0;
+}
+
+function makeNextId(existing: ChatEntry[], prefix: string): string {
+  const existingIds = new Set(existing.map((m) => m.id));
+  let nextNum =
+    existing.reduce(
+      (max, m) => Math.max(max, extractIdNumber(m.id)),
+      existing.length
+    ) + 1;
+  let candidate = `${prefix}-${nextNum}`;
+  while (existingIds.has(candidate)) {
+    nextNum += 1;
+    candidate = `${prefix}-${nextNum}`;
+  }
+  return candidate;
+}
+
+function sanitizeStoredMessages(
+  entries: unknown[],
+  welcome: ChatEntry
+): ChatEntry[] {
+  const seen = new Set<string>();
+  const cleaned: ChatEntry[] = [];
+  for (const raw of entries) {
+    if (!raw || typeof raw !== "object") continue;
+    const item = raw as Partial<ChatEntry>;
+    if (
+      typeof item.content !== "string" ||
+      (item.role !== "user" && item.role !== "assistant")
+    ) {
+      continue;
+    }
+    const id =
+      typeof item.id === "string" && item.id && !seen.has(item.id)
+        ? item.id
+        : makeNextId(cleaned, item.role === "user" ? "user" : "ai");
+    seen.add(id);
+    cleaned.push({
+      id,
+      role: item.role,
+      content: item.content,
+      suggestedEvents: Array.isArray(item.suggestedEvents)
+        ? item.suggestedEvents
+        : undefined,
+      quickActions: Array.isArray(item.quickActions)
+        ? item.quickActions
+        : undefined,
+    });
+  }
+  return cleaned.length > 0 ? cleaned : [welcome];
+}
+
 function readStoredMessages(
   storageKey: string,
   welcome: ChatEntry
@@ -121,7 +176,7 @@ function readStoredMessages(
     if (!raw) return [welcome];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed) || parsed.length === 0) return [welcome];
-    return parsed as ChatEntry[];
+    return sanitizeStoredMessages(parsed, welcome);
   } catch {
     return [welcome];
   }
@@ -209,12 +264,6 @@ function SmartChatbotPanel({
   );
   const listEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const idCounterRef = useRef(0);
-
-  const nextId = (prefix: string) => {
-    idCounterRef.current += 1;
-    return `${prefix}-${idCounterRef.current}`;
-  };
 
   useEffect(() => {
     try {
@@ -244,13 +293,14 @@ function SmartChatbotPanel({
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.content }));
 
-    const userEntry: ChatEntry = {
-      id: nextId("user"),
-      role: "user",
-      content: trimmed,
-    };
-
-    setMessages((prev) => [...prev, userEntry]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: makeNextId(prev, "user"),
+        role: "user",
+        content: trimmed,
+      },
+    ]);
     setInput("");
     setSending(true);
 
@@ -261,19 +311,21 @@ function SmartChatbotPanel({
         currentPath: pathname,
       });
 
-      const assistantEntry: ChatEntry = {
-        id: nextId("ai"),
-        role: "assistant",
-        content: response.reply,
-        suggestedEvents: response.suggestedEvents,
-        quickActions: response.quickActions,
-      };
-      setMessages((prev) => [...prev, assistantEntry]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: makeNextId(prev, "ai"),
+          role: "assistant",
+          content: response.reply,
+          suggestedEvents: response.suggestedEvents,
+          quickActions: response.quickActions,
+        },
+      ]);
     } catch {
       setMessages((prev) => [
         ...prev,
         {
-          id: nextId("err"),
+          id: makeNextId(prev, "err"),
           role: "assistant",
           content:
             "Sorry, I couldn't reach the EventSphere assistant right now. Please try again in a moment.",
