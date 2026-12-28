@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, ChevronDown, MapPin, Radio } from "lucide-react";
 import { EventImage, EventImageFallback } from "@/components/events/EventCard";
@@ -141,12 +141,19 @@ function FeaturedHeroSkeleton() {
 
 export function HeroSection() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const revealTimerRef = useRef<number | null>(null);
+  const hasPlayerEventRef = useRef(false);
+  const [videoReady, setVideoReady] = useState(false);
   const { data, isLoading } = useFeaturedEvents();
   const featured = data?.[0] ? toEventCardData(data[0]) : null;
 
-  const handleVideoLoad = () => {
+  const sendPlayerHandshake = useCallback(() => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
+    win.postMessage(
+      JSON.stringify({ event: "listening", id: "hero-bg-video" }),
+      "https://www.youtube.com"
+    );
     win.postMessage(
       JSON.stringify({ event: "command", func: "mute", args: [] }),
       "https://www.youtube.com"
@@ -155,7 +162,78 @@ export function HeroSection() {
       JSON.stringify({ event: "command", func: "playVideo", args: [] }),
       "https://www.youtube.com"
     );
-  };
+  }, []);
+
+  useEffect(() => {
+    const clearRevealTimer = () => {
+      if (revealTimerRef.current !== null) {
+        window.clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+    };
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://www.youtube.com") return;
+      if (typeof event.data !== "string") return;
+
+      let payload: {
+        event?: string;
+        info?: number | { playerState?: number };
+      };
+      try {
+        payload = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+
+      hasPlayerEventRef.current = true;
+
+      let playerState: number | undefined;
+      if (payload.event === "onStateChange" && typeof payload.info === "number") {
+        playerState = payload.info;
+      } else if (
+        (payload.event === "infoDelivery" || payload.event === "initialDelivery") &&
+        payload.info &&
+        typeof payload.info === "object" &&
+        typeof payload.info.playerState === "number"
+      ) {
+        playerState = payload.info.playerState;
+      }
+
+      if (playerState === 1) {
+        // Wait briefly after PLAYING begins so YouTube's play/pause HUD finishes fading out
+        clearRevealTimer();
+        revealTimerRef.current = window.setTimeout(() => {
+          setVideoReady(true);
+        }, 350);
+      } else if (playerState === 0 || playerState === 2) {
+        // Hide briefly if paused/ended so no YouTube play/pause overlay ever shows
+        clearRevealTimer();
+        setVideoReady(false);
+        if (playerState === 2) {
+          sendPlayerHandshake();
+        }
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+
+    let attempts = 0;
+    const pollId = window.setInterval(() => {
+      if (hasPlayerEventRef.current || attempts >= 8) {
+        window.clearInterval(pollId);
+        return;
+      }
+      attempts += 1;
+      sendPlayerHandshake();
+    }, 400);
+
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      window.clearInterval(pollId);
+      clearRevealTimer();
+    };
+  }, [sendPlayerHandshake]);
 
   return (
     <section
@@ -172,13 +250,16 @@ export function HeroSection() {
       {/* Full-bleed 16:9 YouTube background video (scaled slightly to crop YouTube chrome) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+        className={`pointer-events-none absolute inset-0 overflow-hidden select-none transition-opacity duration-700 ${
+          videoReady ? "opacity-100" : "opacity-0"
+        }`}
       >
         <div className="absolute top-1/2 left-1/2 h-[max(100%,56.25vw)] w-[max(100%,177.78vh)] -translate-x-1/2 -translate-y-1/2 scale-[1.18]">
           <iframe
+            id="hero-bg-video"
             ref={iframeRef}
             src={HERO_VIDEO_EMBED_URL}
-            onLoad={handleVideoLoad}
+            onLoad={sendPlayerHandshake}
             title="EventSphere hero background video"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
