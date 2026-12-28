@@ -122,20 +122,200 @@ function HeroPlaceholderCard() {
   );
 }
 
-function FeaturedHeroSkeleton() {
+function FeaturedHeroDeckCard({
+  event,
+  isActive,
+  isBlurred,
+  className,
+  onActivate,
+}: {
+  event: EventCardData;
+  isActive: boolean;
+  isBlurred: boolean;
+  className?: string;
+  onActivate: () => void;
+}) {
+  const percentSold =
+    event.sold !== null && event.total
+      ? Math.min(Math.round((event.sold / event.total) * 100), 100)
+      : null;
+
+  return (
+    <Link
+      href={ROUTES.EVENT_DETAIL(event.id)}
+      onMouseEnter={onActivate}
+      onFocus={onActivate}
+      className={`es-card block overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${FOCUS} ${
+        isActive
+          ? "!z-40 !rotate-0 -translate-y-2 scale-[1.06] ring-2 ring-(--es-primary)/60 shadow-[0_32px_70px_rgba(0,0,0,0.65)]"
+          : isBlurred
+            ? "scale-[0.94] blur-[4px] opacity-55 brightness-75 shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+            : "shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+      } ${className ?? ""}`}
+    >
+      <EventImage
+        imageUrl={event.imageUrl}
+        alt={`${event.title} banner`}
+        categorySlug={event.categorySlug}
+        className="h-[138px] w-full"
+        iconClassName="h-14 w-14"
+        sizes="(min-width: 1024px) 360px, 90vw"
+      />
+      <div className="p-4">
+        <div className="mb-2 flex gap-1.5">
+          <span className="es-chip">Featured</span>
+          <span className="es-chip truncate">{event.categoryName}</span>
+        </div>
+        <h2 className="line-clamp-2 text-[17px] leading-snug font-bold text-(--es-ink)">
+          {event.title}
+        </h2>
+
+        <div
+          className={`grid transition-all duration-350 ease-out ${
+            isActive
+              ? "mt-2.5 grid-rows-[1fr] opacity-100"
+              : "mt-0 grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="flex flex-col gap-2.5 overflow-hidden">
+            <div className="flex flex-col gap-1 text-[12px] text-(--es-muted)">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{formatEventDate(event.startAt)}</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{event.venueLabel}</span>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                {percentSold !== null && event.sold !== null && event.total ? (
+                  <>
+                    <div
+                      role="progressbar"
+                      aria-label="Tickets sold"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={percentSold}
+                      className="h-1.5 overflow-hidden rounded-full bg-(--es-track)"
+                    >
+                      <div
+                        className="h-full rounded-full bg-(--es-primary)"
+                        style={{ width: `${percentSold}%` }}
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-(--es-muted)">
+                      {event.sold.toLocaleString("en-US")} of{" "}
+                      {event.total.toLocaleString("en-US")} sold
+                    </p>
+                  </>
+                ) : null}
+              </div>
+              <span className="es-btn es-btn-primary es-btn-sm shrink-0">
+                {event.minPrice === null
+                  ? "Get tickets"
+                  : event.minPrice <= 0
+                    ? "Free"
+                    : `From ${formatBdtPrice(event.minPrice)}`}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+const THREE_CARD_POSITIONS = [
+  "top-0 left-0 z-10 -rotate-2",
+  "top-[92px] left-1/2 z-20 -translate-x-1/2 rotate-0",
+  "top-[184px] right-0 z-30 rotate-2",
+] as const;
+
+const TWO_CARD_POSITIONS = [
+  "top-6 left-0 z-10 -rotate-2",
+  "top-[150px] right-0 z-20 rotate-2",
+] as const;
+
+function FeaturedHeroDeck({ events }: { events: EventCardData[] }) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const positions =
+    events.length === 2 ? TWO_CARD_POSITIONS : THREE_CARD_POSITIONS;
+
   return (
     <div
-      className="es-card w-full animate-pulse overflow-hidden"
-      aria-hidden="true"
+      className="w-full"
+      onMouseLeave={() => setHoveredIndex(null)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setHoveredIndex(null);
+        }
+      }}
     >
-      <div className="h-[200px] bg-(--es-track) sm:h-[250px]" />
-      <div className="flex flex-col gap-3 p-5">
-        <div className="h-6 w-40 rounded-md bg-(--es-track)" />
-        <div className="h-7 w-3/4 rounded bg-(--es-track)" />
-        <div className="h-4 w-1/2 rounded bg-(--es-track)" />
-        <div className="h-9 rounded bg-(--es-track)" />
+      {/* Desktop/tablet diagonal deck */}
+      <div className="relative hidden h-[500px] w-full sm:block">
+        {events.map((event, index) => (
+          <FeaturedHeroDeckCard
+            key={event.id}
+            event={event}
+            isActive={hoveredIndex === index}
+            isBlurred={hoveredIndex !== null && hoveredIndex !== index}
+            onActivate={() => setHoveredIndex(index)}
+            className={`absolute w-[64%] min-w-[270px] max-w-[350px] ${positions[index] ?? positions[0]}`}
+          />
+        ))}
+      </div>
+
+      {/* Mobile vertical stack */}
+      <div className="flex flex-col gap-3 sm:hidden">
+        {events.map((event, index) => (
+          <FeaturedHeroDeckCard
+            key={event.id}
+            event={event}
+            isActive={hoveredIndex === index}
+            isBlurred={hoveredIndex !== null && hoveredIndex !== index}
+            onActivate={() => setHoveredIndex(index)}
+            className="w-full"
+          />
+        ))}
       </div>
     </div>
+  );
+}
+
+function FeaturedHeroSkeleton() {
+  return (
+    <>
+      <div
+        className="relative hidden h-[500px] w-full sm:block"
+        aria-hidden="true"
+      >
+        {THREE_CARD_POSITIONS.map((pos, i) => (
+          <div
+            key={i}
+            className={`es-card absolute w-[64%] min-w-[270px] max-w-[350px] animate-pulse overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.4)] ${pos}`}
+          >
+            <div className="h-[138px] bg-(--es-track)" />
+            <div className="flex flex-col gap-2.5 p-4">
+              <div className="h-5 w-32 rounded-md bg-(--es-track)" />
+              <div className="h-5 w-3/4 rounded bg-(--es-track)" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div
+        className="es-card w-full animate-pulse overflow-hidden sm:hidden"
+        aria-hidden="true"
+      >
+        <div className="h-[138px] bg-(--es-track)" />
+        <div className="flex flex-col gap-2.5 p-4">
+          <div className="h-5 w-32 rounded-md bg-(--es-track)" />
+          <div className="h-5 w-3/4 rounded bg-(--es-track)" />
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -145,7 +325,7 @@ export function HeroSection() {
   const hasPlayerEventRef = useRef(false);
   const [videoReady, setVideoReady] = useState(false);
   const { data, isLoading } = useFeaturedEvents();
-  const featured = data?.[0] ? toEventCardData(data[0]) : null;
+  const featuredEvents = (data ?? []).slice(0, 3).map(toEventCardData);
 
   const sendPlayerHandshake = useCallback(() => {
     const win = iframeRef.current?.contentWindow;
@@ -320,15 +500,19 @@ export function HeroSection() {
           </div>
 
           {isLoading ? (
-            <div className="flex w-full lg:max-w-[560px] lg:flex-[1_1_0%]">
+            <div className="flex w-full lg:max-w-[580px] lg:flex-[1_1_0%]">
               <FeaturedHeroSkeleton />
             </div>
-          ) : featured ? (
-            <div className="flex w-full lg:max-w-[560px] lg:flex-[1_1_0%]">
-              <FeaturedHeroCard event={featured} />
+          ) : featuredEvents.length >= 2 ? (
+            <div className="flex w-full lg:max-w-[580px] lg:flex-[1_1_0%]">
+              <FeaturedHeroDeck events={featuredEvents} />
+            </div>
+          ) : featuredEvents.length === 1 ? (
+            <div className="flex w-full lg:max-w-[580px] lg:flex-[1_1_0%]">
+              <FeaturedHeroCard event={featuredEvents[0]} />
             </div>
           ) : (
-            <div className="flex w-full lg:max-w-[560px] lg:flex-[1_1_0%]">
+            <div className="flex w-full lg:max-w-[580px] lg:flex-[1_1_0%]">
               <HeroPlaceholderCard />
             </div>
           )}
