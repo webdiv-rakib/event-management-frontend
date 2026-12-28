@@ -1,6 +1,8 @@
 import { axiosInstance } from "@/lib/axios";
 import type { ApiResponse } from "@/types";
 import type {
+  AiChatRequest,
+  AiChatResponse,
   AiFeedbackSummary,
   GenerateDescriptionInput,
 } from "@/types/ai";
@@ -58,6 +60,34 @@ export const aiService = {
       improvements: toStringList(raw.improvements).length
         ? toStringList(raw.improvements)
         : toStringList(raw.actionItems),
+    };
+  },
+
+  /** POST /ai/chat → role-aware smart chatbot reply with live event suggestions. */
+  async chat(input: AiChatRequest): Promise<AiChatResponse> {
+    const { data } = await axiosInstance.post<ApiResponse<AiChatResponse>>(
+      "/ai/chat",
+      input
+    );
+    const payload = data.data;
+    return {
+      reply:
+        payload?.reply ??
+        "I couldn't generate a response right now. Please try again.",
+      role: payload?.role ?? "GUEST",
+      source: payload?.source ?? "fallback",
+      suggestedEvents: Array.isArray(payload?.suggestedEvents)
+        ? payload.suggestedEvents
+        : [],
+      quickActions: Array.isArray(payload?.quickActions)
+        ? payload.quickActions
+        : [],
+      availableCategories: Array.isArray(payload?.availableCategories)
+        ? payload.availableCategories
+        : [],
+      availableCities: Array.isArray(payload?.availableCities)
+        ? payload.availableCities
+        : [],
     };
   },
 };
