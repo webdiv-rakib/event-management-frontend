@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Calendar, MapPin, Radio } from "lucide-react";
+import { ArrowRight, Calendar, ChevronDown, MapPin, Radio } from "lucide-react";
 import { EventImage, EventImageFallback } from "@/components/events/EventCard";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { Badge } from "@/components/ui/Badge";
@@ -135,8 +135,9 @@ export function HeroSection() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="mx-auto flex w-full max-w-[1320px] flex-col gap-10 px-4 pt-8 pb-6 sm:px-6 sm:pt-12 lg:flex-row lg:items-center lg:gap-10 lg:px-10"
+      className="mx-auto flex min-h-[calc(100svh-73px)] w-full max-w-[1320px] flex-col px-4 pt-8 pb-6 sm:px-6 sm:pt-12 sm:pb-8 lg:px-10"
     >
+      <div className="flex flex-1 flex-col justify-center gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
       <div className="flex flex-col gap-5 lg:flex-[1_1_0%] sm:gap-[22px]">
         <Badge variant="danger" className="self-start">
           <Radio className="h-3.5 w-3.5" aria-hidden="true" />
@@ -185,6 +186,18 @@ export function HeroSection() {
           <HeroPlaceholderCard />
         </div>
       )}
+      </div>
+
+      <div className="mt-6 flex justify-center pt-2">
+        <a
+          href="#featured-events"
+          aria-label="Scroll to featured events"
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-(--es-muted) transition hover:bg-(--es-surface) hover:text-(--es-ink) ${FOCUS}`}
+        >
+          <span>Scroll to explore</span>
+          <ChevronDown className="h-4 w-4 animate-bounce" aria-hidden="true" />
+        </a>
+      </div>
     </section>
   );
 }

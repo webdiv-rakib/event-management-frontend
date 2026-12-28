@@ -47,7 +47,7 @@ export function EventGridSection({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="mx-auto w-full max-w-[1320px] px-4 pt-4 pb-12 sm:px-6 lg:px-10"
+      className="mx-auto w-full max-w-[1320px] scroll-mt-20 px-4 pt-8 pb-12 sm:px-6 lg:px-10"
     >
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
