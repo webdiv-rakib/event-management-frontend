@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import { Toaster } from "sonner";
+import { SmartChatbot } from "@/components/chat/SmartChatbot";
 import { AppShell } from "@/components/layout/AppShell";
 import { AppProviders } from "@/providers/AppProviders";
 import "./globals.css";
@@ -47,6 +48,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col">
         <AppProviders>
           <AppShell>{children}</AppShell>
+          <SmartChatbot />
           <Toaster richColors position="top-right" />
         </AppProviders>
       </body>

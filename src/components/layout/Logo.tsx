@@ -8,6 +8,24 @@ interface LogoProps {
   className?: string;
 }
 
+export function LogoMark({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="5" />
+      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" />
+    </svg>
+  );
+}
+
 export function Logo({
   href = "/",
   size = "md",
@@ -32,25 +50,7 @@ export function Logo({
           iconBoxClass
         )}
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={svgClass}
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="5" />
-          <ellipse
-            cx="12"
-            cy="12"
-            rx="10"
-            ry="4"
-            transform="rotate(-25 12 12)"
-          />
-        </svg>
+        <LogoMark className={svgClass} />
       </span>
       {showWordmark && <span className={textClass}>EventSphere</span>}
     </span>
