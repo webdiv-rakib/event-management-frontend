@@ -9,9 +9,9 @@ import {
   MapPin,
   RotateCcw,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
+import { LogoMark } from "@/components/layout/Logo";
 import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getCategoryStyle, softTint } from "@/lib/category-style";
@@ -312,7 +312,7 @@ function SmartChatbotPanel({
           <div className="flex items-center justify-between gap-2 border-b border-(--es-border) bg-(--es-surface) px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--es-primary) text-white shadow-sm">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <LogoMark className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -475,7 +475,7 @@ function SmartChatbotPanel({
           <X className="h-5 w-5" aria-hidden="true" />
         ) : (
           <>
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <LogoMark className="h-5 w-5" />
             <span>Ask AI</span>
           </>
         )}
