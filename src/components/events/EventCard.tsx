@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { ROUTES } from "@/config/navigation";
@@ -102,19 +102,44 @@ export function StockBadge({ event }: { event: Pick<EventCardData, "stock" | "re
 export function EventCard({ event }: { event: EventCardData }) {
   const hasStock = event.stock !== null;
 
+  const handleMouseMove = (e: MouseEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - py) * 10;
+    const ry = (px - 0.5) * 10;
+    el.style.setProperty("--es-rx", `${rx.toFixed(2)}deg`);
+    el.style.setProperty("--es-ry", `${ry.toFixed(2)}deg`);
+    el.style.setProperty("--es-gx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--es-gy", `${(py * 100).toFixed(1)}%`);
+  };
+
+  const handleMouseLeave = (e: MouseEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    el.style.removeProperty("--es-rx");
+    el.style.removeProperty("--es-ry");
+    el.style.removeProperty("--es-gx");
+    el.style.removeProperty("--es-gy");
+  };
+
   return (
     <Link
       href={ROUTES.EVENT_DETAIL(event.id)}
-      className="es-card group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--es-primary)"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="es-card es-card-3d group flex h-full flex-col overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--es-primary)"
     >
-      <div className="relative">
-        <EventImage
-          imageUrl={event.imageUrl}
-          alt={`${event.title} banner`}
-          categorySlug={event.categorySlug}
-          className="h-[150px] w-full"
-          sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 100vw"
-        />
+      <div className="relative overflow-hidden">
+        <div className="transition-transform duration-500 ease-out group-hover:scale-105">
+          <EventImage
+            imageUrl={event.imageUrl}
+            alt={`${event.title} banner`}
+            categorySlug={event.categorySlug}
+            className="h-[150px] w-full"
+            sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 100vw"
+          />
+        </div>
         {hasStock && (
           <div className="absolute top-3 left-3">
             <StockBadge event={event} />
@@ -153,7 +178,10 @@ export function EventCard({ event }: { event: EventCardData }) {
           </span>
           <span className="flex items-center gap-1 text-[13px] font-semibold text-(--es-link) group-hover:text-(--es-link-hover)">
             Get tickets
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </span>
         </div>
       </div>
