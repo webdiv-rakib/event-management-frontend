@@ -18,6 +18,7 @@ export function FeaturedEventsSection() {
       skeletonCount={4}
       emptyTitle="No featured events right now"
       emptyDescription="Check back soon, or browse everything that is on."
+      animateOnView
     />
   );
 }

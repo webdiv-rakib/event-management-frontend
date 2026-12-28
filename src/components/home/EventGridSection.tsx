@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarX } from "lucide-react";
 import {
@@ -23,6 +24,7 @@ interface EventGridSectionProps {
   emptyTitle: string;
   emptyDescription: string;
   showViewAll?: boolean;
+  animateOnView?: boolean;
 }
 
 const GRID =
@@ -40,14 +42,42 @@ export function EventGridSection({
   emptyTitle,
   emptyDescription,
   showViewAll = false,
+  animateOnView = false,
 }: EventGridSectionProps) {
   const headingId = `${id}-heading`;
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(!animateOnView);
+
+  useEffect(() => {
+    if (!animateOnView) return;
+    const el = sectionRef.current;
+    if (!el) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      const rafId = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [animateOnView]);
 
   return (
     <section
+      ref={sectionRef}
       id={id}
       aria-labelledby={headingId}
-      className="mx-auto w-full max-w-[1320px] scroll-mt-20 px-4 pt-8 pb-12 sm:px-6 lg:px-10"
+      className="mx-auto w-full max-w-[1320px] scroll-mt-20 overflow-x-clip px-4 pt-8 pb-12 sm:px-6 lg:px-10"
     >
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -93,8 +123,22 @@ export function EventGridSection({
         />
       ) : (
         <ul className={GRID}>
-          {events.map((event) => (
-            <li key={event.id}>
+          {events.map((event, index) => (
+            <li
+              key={event.id}
+              className={
+                animateOnView
+                  ? inView
+                    ? "es-card-slide-in"
+                    : "-translate-x-10 opacity-0"
+                  : undefined
+              }
+              style={
+                animateOnView && inView
+                  ? { animationDelay: `${index * 120}ms` }
+                  : undefined
+              }
+            >
               <EventCard event={toEventCardData(event)} />
             </li>
           ))}
