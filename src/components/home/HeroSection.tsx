@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, ChevronDown, MapPin, Radio } from "lucide-react";
 import { EventImage, EventImageFallback } from "@/components/events/EventCard";
@@ -21,10 +22,11 @@ const HERO_FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 const HERO_VIDEO_ID = "YJyovhRbWZ8";
+const HERO_VIDEO_POSTER_URL = `https://i.ytimg.com/vi/${HERO_VIDEO_ID}/maxresdefault.jpg`;
 const HERO_VIDEO_EMBED_URL =
-  `https://www.youtube-nocookie.com/embed/${HERO_VIDEO_ID}` +
+  `https://www.youtube.com/embed/${HERO_VIDEO_ID}` +
   `?autoplay=1&mute=1&loop=1&playlist=${HERO_VIDEO_ID}` +
-  `&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0`;
+  `&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1`;
 
 function FeaturedHeroCard({ event }: { event: EventCardData }) {
   const percentSold =
@@ -138,30 +140,47 @@ function FeaturedHeroSkeleton() {
 }
 
 export function HeroSection() {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const { data, isLoading } = useFeaturedEvents();
   const featured = data?.[0] ? toEventCardData(data[0]) : null;
+
+  const handleVideoLoad = () => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage(
+      JSON.stringify({ event: "command", func: "mute", args: [] }),
+      "https://www.youtube.com"
+    );
+    win.postMessage(
+      JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+      "https://www.youtube.com"
+    );
+  };
 
   return (
     <section
       aria-labelledby="hero-heading"
       className="relative w-full overflow-hidden bg-[#0b0e15]"
     >
-      {/* Ambient fallback gradient shown immediately before video loads or when reduced motion is active */}
+      {/* Instant HD poster shown before video starts playing */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_25%,rgba(232,25,79,0.22),transparent_48%),radial-gradient(circle_at_80%_75%,rgba(41,82,204,0.2),transparent_50%)]"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${HERO_VIDEO_POSTER_URL})` }}
       />
 
       {/* Full-bleed 16:9 YouTube background video (scaled slightly to crop YouTube chrome) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden select-none motion-reduce:hidden"
+        className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
         <div className="absolute top-1/2 left-1/2 h-[max(100%,56.25vw)] w-[max(100%,177.78vh)] -translate-x-1/2 -translate-y-1/2 scale-[1.18]">
           <iframe
+            ref={iframeRef}
             src={HERO_VIDEO_EMBED_URL}
+            onLoad={handleVideoLoad}
             title="EventSphere hero background video"
-            allow="autoplay; encrypted-media; picture-in-picture"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             tabIndex={-1}
             className="h-full w-full border-0"
@@ -169,14 +188,14 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Dark scrim overlays for crisp text contrast in both Light and Dark modes */}
+      {/* Balanced dark scrim overlays for crisp text contrast in both Light and Dark modes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0e15]/85 via-[#0b0e15]/68 to-[#0b0e15]/50"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0e15]/60 via-[#0b0e15]/35 to-[#0b0e15]/20"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0e15]/80 via-transparent to-[#0b0e15]/45"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0e15]/50 via-transparent to-transparent"
       />
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100svh-73px)] w-full max-w-[1320px] flex-col px-4 pt-8 pb-6 sm:px-6 sm:pt-12 sm:pb-8 lg:px-10">
