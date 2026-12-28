@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { CalendarX } from "lucide-react";
 import {
@@ -24,7 +24,7 @@ interface EventGridSectionProps {
   emptyTitle: string;
   emptyDescription: string;
   showViewAll?: boolean;
-  animateOnView?: boolean;
+  cardEntrance?: "left-to-right" | "right-to-left";
 }
 
 const GRID =
@@ -42,14 +42,15 @@ export function EventGridSection({
   emptyTitle,
   emptyDescription,
   showViewAll = false,
-  animateOnView = false,
+  cardEntrance,
 }: EventGridSectionProps) {
   const headingId = `${id}-heading`;
+  const shouldAnimate = Boolean(cardEntrance);
   const sectionRef = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(!animateOnView);
+  const [inView, setInView] = useState(!shouldAnimate);
 
   useEffect(() => {
-    if (!animateOnView) return;
+    if (!shouldAnimate) return;
     const el = sectionRef.current;
     if (!el) return;
 
@@ -65,12 +66,12 @@ export function EventGridSection({
           observer.disconnect();
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.2, rootMargin: "0px 0px -60px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [animateOnView]);
+  }, [shouldAnimate]);
 
   return (
     <section
@@ -123,25 +124,38 @@ export function EventGridSection({
         />
       ) : (
         <ul className={GRID}>
-          {events.map((event, index) => (
-            <li
-              key={event.id}
-              className={
-                animateOnView
-                  ? inView
-                    ? "es-card-slide-in"
-                    : "-translate-x-10 opacity-0"
-                  : undefined
+          {events.map((event, index) => {
+            let itemClass: string | undefined;
+            let itemStyle: CSSProperties | undefined;
+
+            if (cardEntrance) {
+              const isRightToLeft = cardEntrance === "right-to-left";
+              const rowStart = Math.floor(index / 4) * 4;
+              const rowLen = Math.min(4, events.length - rowStart);
+              const posInRow = index - rowStart;
+              const step = isRightToLeft
+                ? rowStart + (rowLen - 1 - posInRow)
+                : index;
+
+              itemClass = inView
+                ? isRightToLeft
+                  ? "es-card-slide-in-right"
+                  : "es-card-slide-in-left"
+                : isRightToLeft
+                  ? "translate-x-16 opacity-0"
+                  : "-translate-x-16 opacity-0";
+
+              if (inView) {
+                itemStyle = { animationDelay: `${180 + step * 180}ms` };
               }
-              style={
-                animateOnView && inView
-                  ? { animationDelay: `${index * 120}ms` }
-                  : undefined
-              }
-            >
-              <EventCard event={toEventCardData(event)} />
-            </li>
-          ))}
+            }
+
+            return (
+              <li key={event.id} className={itemClass} style={itemStyle}>
+                <EventCard event={toEventCardData(event)} />
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

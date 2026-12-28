@@ -329,7 +329,7 @@ button,
 @keyframes es-slide-in-left {
   0% {
     opacity: 0;
-    transform: translate3d(-44px, 0, 0);
+    transform: translate3d(-72px, 0, 0);
   }
   100% {
     opacity: 1;
@@ -337,7 +337,23 @@ button,
   }
 }
 
-.es-card-slide-in {
+@keyframes es-slide-in-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(72px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.es-card-slide-in-left {
   opacity: 0;
-  animation: es-slide-in-left 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: es-slide-in-left 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.es-card-slide-in-right {
+  opacity: 0;
+  animation: es-slide-in-right 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
