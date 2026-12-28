@@ -72,13 +72,13 @@ function VerifyEmailForm() {
   return (
     <AuthShell>
       <div>
-        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#FDE7EC] text-[#E8194F]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-(--es-rose-soft) text-(--es-primary)">
           <MailCheck className="h-5 w-5" />
         </div>
-        <h1 className="mt-4 text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
+        <h1 className="mt-4 text-[30px] font-bold tracking-[-0.02em] text-(--es-ink)">
           Verify your email
         </h1>
-        <p className="mt-1.5 text-sm text-[#5C6370]">
+        <p className="mt-1.5 text-sm text-(--es-muted)">
           Enter the 6-digit OTP sent to your inbox to activate your account.
         </p>
 
@@ -86,7 +86,7 @@ function VerifyEmailForm() {
           <div>
             <label
               htmlFor="verify-email"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Email
             </label>
@@ -104,7 +104,7 @@ function VerifyEmailForm() {
           <div>
             <label
               htmlFor="verify-otp"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               6-digit OTP
             </label>
@@ -136,13 +136,13 @@ function VerifyEmailForm() {
             type="button"
             disabled={resending}
             onClick={() => void handleResend()}
-            className="font-semibold text-[#D61F4E] hover:text-[#A8143A] disabled:opacity-50"
+            className="font-semibold text-(--es-link) hover:text-(--es-link-hover) disabled:opacity-50"
           >
             {resending ? "Sending..." : "Resend OTP"}
           </button>
           <Link
             href={ROUTES.LOGIN}
-            className="font-medium text-[#5C6370] hover:text-[#141826]"
+            className="font-medium text-(--es-muted) hover:text-(--es-ink)"
           >
             Back to sign in
           </Link>

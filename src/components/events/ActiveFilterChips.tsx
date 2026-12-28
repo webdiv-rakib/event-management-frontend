@@ -106,7 +106,7 @@ export function ActiveFilterChips({
               type="button"
               onClick={() => onRemove(chip.clear)}
               aria-label={`Remove filter: ${chip.label}`}
-              className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-(--es-primary)"
+              className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-(--es-surface)/60 focus-visible:outline-2 focus-visible:outline-(--es-primary)"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

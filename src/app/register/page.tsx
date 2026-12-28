@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { Building2, Check, Eye, EyeOff, Loader2, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 import { AuthTabs } from "@/components/auth/AuthTabs";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { AuthShell } from "@/components/layout/AuthShell";
+import { PageLoader } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { cn } from "@/lib/format";
 import { authService } from "@/services/auth.service";
 import { getDefaultRouteForRole } from "@/types";
 
@@ -17,18 +19,37 @@ const HAS_GOOGLE_CLIENT_ID = Boolean(
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()
 );
 
+type AccountType = "ATTENDEE" | "ORGANIZER";
+
 interface RegisterErrors {
   name?: string;
+  organizationName?: string;
   email?: string;
   phone?: string;
   password?: string;
 }
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated } = useAuth();
 
+  const paramRole = searchParams.get("role")?.toLowerCase();
+  const initialRole: AccountType =
+    paramRole === "organizer" ? "ORGANIZER" : "ATTENDEE";
+
+  const [selectedRole, setSelectedRole] = useState<{
+    param: string | undefined;
+    value: AccountType;
+  } | null>(null);
+  const accountType: AccountType =
+    selectedRole && selectedRole.param === paramRole
+      ? selectedRole.value
+      : initialRole;
+  const setAccountType = (value: AccountType) =>
+    setSelectedRole({ param: paramRole, value });
   const [name, setName] = useState("");
+  const [organizationName, setOrganizationName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +62,8 @@ export default function RegisterPage() {
       router.replace(getDefaultRouteForRole(user.role));
     }
   }, [isAuthenticated, user, router]);
+
+  const isOrganizer = accountType === "ORGANIZER";
 
   const passwordRules = [
     {
@@ -56,11 +79,16 @@ export default function RegisterPage() {
   const validate = () => {
     const errors: RegisterErrors = {};
     const trimmedName = name.trim();
+    const trimmedOrg = organizationName.trim();
     const trimmedEmail = email.trim();
     const trimmedPhone = phone.trim();
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       errors.name = "Name must be between 2 and 100 characters";
+    }
+    if (isOrganizer && (trimmedOrg.length < 2 || trimmedOrg.length > 180)) {
+      errors.organizationName =
+        "Organization name must be between 2 and 180 characters";
     }
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       errors.email = "Please enter a valid email address";
@@ -82,14 +110,16 @@ export default function RegisterPage() {
 
     const normalizedEmail = email.trim().toLowerCase();
     const trimmedPhone = phone.trim();
+    const trimmedOrg = organizationName.trim();
 
     setSubmitting(true);
     try {
-      // Strictly match backend RegisterZodSchema (no extra fields like `role`)
       await authService.register({
         name: name.trim(),
         email: normalizedEmail,
         password,
+        role: accountType,
+        ...(isOrganizer ? { organizationName: trimmedOrg } : {}),
         ...(trimmedPhone ? { phone: trimmedPhone } : {}),
       });
       toast.success("Verification OTP sent to your email!");
@@ -108,18 +138,64 @@ export default function RegisterPage() {
   return (
     <AuthShell>
       <div>
-        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-[#141826]">
-          Create account
+        <h1 className="text-[30px] font-bold tracking-[-0.02em] text-(--es-ink)">
+          {isOrganizer ? "Apply as organizer" : "Create account"}
         </h1>
-        <p className="mt-1.5 text-sm text-[#5C6370]">
-          Join EventSphere to discover events and get instant QR passes.
+        <p className="mt-1.5 text-sm text-(--es-muted)">
+          {isOrganizer
+            ? "Create your organizer account and organization profile to host events."
+            : "Join EventSphere to discover events and get instant QR passes."}
         </p>
 
         <div className="mt-6">
           <AuthTabs active="register" />
         </div>
 
-        {HAS_GOOGLE_CLIENT_ID && (
+        {/* Account type selector */}
+        <div
+          role="radiogroup"
+          aria-label="Account type"
+          className="mt-5 grid grid-cols-2 gap-2.5"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!isOrganizer}
+            onClick={() => {
+              setAccountType("ATTENDEE");
+              setFieldErrors((prev) => ({
+                ...prev,
+                organizationName: undefined,
+              }));
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-[10px] border px-3 py-2.5 text-sm font-semibold transition",
+              !isOrganizer
+                ? "border-(--es-primary) bg-(--es-rose-soft) text-(--es-ink)"
+                : "border-(--es-border-control) bg-(--es-surface) text-(--es-secondary) hover:bg-(--es-surface-subtle)"
+            )}
+          >
+            <UserIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Attendee</span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={isOrganizer}
+            onClick={() => setAccountType("ORGANIZER")}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-[10px] border px-3 py-2.5 text-sm font-semibold transition",
+              isOrganizer
+                ? "border-(--es-primary) bg-(--es-rose-soft) text-(--es-ink)"
+                : "border-(--es-border-control) bg-(--es-surface) text-(--es-secondary) hover:bg-(--es-surface-subtle)"
+            )}
+          >
+            <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Organizer</span>
+          </button>
+        </div>
+
+        {HAS_GOOGLE_CLIENT_ID && !isOrganizer && (
           <div className="mt-5">
             <GoogleLoginButton
               text="signup_with"
@@ -130,8 +206,8 @@ export default function RegisterPage() {
               }}
             />
             <div className="relative my-5 flex items-center justify-center">
-              <div className="w-full border-t border-[#E6E8EC]" />
-              <span className="absolute bg-white px-3 text-xs font-medium text-[#8A909B]">
+              <div className="w-full border-t border-(--es-border)" />
+              <span className="absolute bg-(--es-surface) px-3 text-xs font-medium text-(--es-subtle)">
                 or with email
               </span>
             </div>
@@ -142,7 +218,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="register-name"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Full name
             </label>
@@ -161,16 +237,54 @@ export default function RegisterPage() {
               className="es-input"
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.name}
               </p>
             )}
           </div>
 
+          {isOrganizer && (
+            <div>
+              <label
+                htmlFor="register-org-name"
+                className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
+              >
+                Organization name
+              </label>
+              <input
+                id="register-org-name"
+                type="text"
+                autoComplete="organization"
+                value={organizationName}
+                onChange={(e) => {
+                  setOrganizationName(e.target.value);
+                  if (fieldErrors.organizationName) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      organizationName: undefined,
+                    }));
+                  }
+                }}
+                placeholder="e.g. Dhaka Tech Community"
+                className="es-input"
+              />
+              {fieldErrors.organizationName ? (
+                <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
+                  {fieldErrors.organizationName}
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-(--es-muted)">
+                  Your organization will be submitted for admin approval after
+                  email verification.
+                </p>
+              )}
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="register-email"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Email
             </label>
@@ -189,7 +303,7 @@ export default function RegisterPage() {
               className="es-input"
             />
             {fieldErrors.email && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.email}
               </p>
             )}
@@ -198,9 +312,9 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="register-phone"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
-              Phone <span className="text-[#8A909B]">(optional)</span>
+              Phone <span className="text-(--es-subtle)">(optional)</span>
             </label>
             <input
               id="register-phone"
@@ -217,7 +331,7 @@ export default function RegisterPage() {
               className="es-input"
             />
             {fieldErrors.phone && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.phone}
               </p>
             )}
@@ -226,7 +340,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="register-password"
-              className="mb-1.5 block text-[13px] font-medium text-[#353B47]"
+              className="mb-1.5 block text-[13px] font-medium text-(--es-label)"
             >
               Password
             </label>
@@ -252,7 +366,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#8A909B] hover:text-[#141826]"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-(--es-subtle) hover:text-(--es-ink)"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -262,7 +376,7 @@ export default function RegisterPage() {
               </button>
             </div>
             {fieldErrors.password && (
-              <p className="mt-1 text-xs font-medium text-[#A80E36]">
+              <p className="mt-1 text-xs font-medium text-(--es-danger-text)">
                 {fieldErrors.password}
               </p>
             )}
@@ -272,12 +386,12 @@ export default function RegisterPage() {
                 <li
                   key={rule.label}
                   className={`flex items-center gap-1.5 text-[11px] font-medium ${
-                    rule.valid ? "text-[#0B6635]" : "text-[#8A909B]"
+                    rule.valid ? "text-(--es-success-text)" : "text-(--es-subtle)"
                   }`}
                 >
                   <Check
                     className={`h-3 w-3 shrink-0 ${
-                      rule.valid ? "text-[#12A150]" : "text-[#C8CCD3]"
+                      rule.valid ? "text-(--es-success-dot)" : "text-(--es-subtle)"
                     }`}
                   />
                   <span>{rule.label}</span>
@@ -292,20 +406,38 @@ export default function RegisterPage() {
             className="es-btn es-btn-primary h-12 w-full"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {submitting ? "Sending OTP..." : "Create account"}
+            {submitting
+              ? "Sending OTP..."
+              : isOrganizer
+                ? "Apply as organizer"
+                : "Create account"}
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-[#5C6370]">
+        <p className="mt-5 text-center text-xs text-(--es-muted)">
           Already have an account?{" "}
           <Link
             href={ROUTES.LOGIN}
-            className="font-semibold text-[#D61F4E] hover:text-[#A8143A]"
+            className="font-semibold text-(--es-link) hover:text-(--es-link-hover)"
           >
             Sign in
           </Link>
         </p>
       </div>
     </AuthShell>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <AuthShell>
+          <PageLoader label="Loading registration..." />
+        </AuthShell>
+      }
+    >
+      <RegisterForm />
+    </Suspense>
   );
 }

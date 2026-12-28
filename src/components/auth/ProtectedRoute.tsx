@@ -32,8 +32,8 @@ export function ProtectedRoute({
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-[#5C6370]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#E8194F]" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-(--es-muted)">
+        <Loader2 className="h-8 w-8 animate-spin text-(--es-primary)" />
         <p className="text-sm font-medium">Checking your session...</p>
       </div>
     );
@@ -41,16 +41,16 @@ export function ProtectedRoute({
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
     return (
-      <div className="mx-auto my-16 max-w-md rounded-[20px] border border-[#E6E8EC] bg-white p-8 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FDE6EB] text-[#A80E36]">
+      <div className="mx-auto my-16 max-w-md rounded-[20px] border border-(--es-border) bg-(--es-surface) p-8 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-(--es-danger-bg) text-(--es-danger-text)">
           <ShieldAlert className="h-6 w-6" />
         </div>
-        <h1 className="text-[20px] font-bold tracking-[-0.01em] text-[#141826]">
+        <h1 className="text-[20px] font-bold tracking-[-0.01em] text-(--es-ink)">
           Access restricted
         </h1>
-        <p className="mt-2 text-sm text-[#5C6370]">
+        <p className="mt-2 text-sm text-(--es-muted)">
           Your account role (
-          <span className="font-semibold text-[#141826]">{user.role}</span>)
+          <span className="font-semibold text-(--es-ink)">{user.role}</span>)
           does not have permission to view this page.
         </p>
         <Link

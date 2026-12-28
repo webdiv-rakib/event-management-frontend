@@ -41,11 +41,11 @@ export function AiAssistantClient() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold text-[#141826]">
-          <Sparkles className="h-6 w-6 text-[#E8194F]" />
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-(--es-ink)">
+          <Sparkles className="h-6 w-6 text-(--es-primary)" />
           AI assistant
         </h1>
-        <p className="mt-1 text-sm text-[#5C6370]">
+        <p className="mt-1 text-sm text-(--es-muted)">
           Summarize post-event attendee feedback — sentiment, ratings, and
           concrete improvements for your next edition.
         </p>
@@ -53,14 +53,14 @@ export function AiAssistantClient() {
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="block min-w-[240px] flex-1 sm:max-w-sm">
-          <span className="mb-1.5 block text-sm font-medium text-[#141826]">
+          <span className="mb-1.5 block text-sm font-medium text-(--es-ink)">
             Event
           </span>
           <select
             value={effectiveEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
             aria-label="Select event to summarize feedback for"
-            className="h-10 w-full rounded-[10px] border border-[#E1E4E8] bg-white px-3 text-sm font-medium text-[#141826] outline-none focus:border-[#E8194F]"
+            className="h-10 w-full rounded-[10px] border border-(--es-border-control) bg-(--es-surface) px-3 text-sm font-medium text-(--es-ink) outline-none focus:border-(--es-primary)"
           >
             {events.map((event) => (
               <option key={event.id} value={event.id}>
@@ -94,7 +94,7 @@ export function AiAssistantClient() {
           description="The feedback AI endpoint (BE-20) hasn't landed. This page will light up automatically once it ships."
         />
       ) : isRateLimited ? (
-        <p className="rounded-[10px] bg-[#FFF1D6] px-4 py-3 text-sm text-[#7F4C00]">
+        <p className="rounded-[10px] bg-(--es-warning-bg) px-4 py-3 text-sm text-(--es-warning-text)">
           AI is rate-limited right now — wait a moment and try summarizing
           again.
         </p>

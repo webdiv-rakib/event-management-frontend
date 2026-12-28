@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F7F8]">
+    <div className="flex min-h-screen flex-col bg-(--es-bg-public)">
       <Navbar />
       <main className="flex-1">{children}</main>
       {!shouldHideFooter(pathname) && <Footer />}

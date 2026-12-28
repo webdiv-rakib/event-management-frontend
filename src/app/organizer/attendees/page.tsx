@@ -10,10 +10,10 @@ export default function OrganizerAttendeesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#141826]">
+        <h1 className="text-[28px] font-bold tracking-[-0.02em] text-(--es-ink)">
           Attendees &amp; CSV export
         </h1>
-        <p className="mt-1 text-sm text-[#5C6370]">
+        <p className="mt-1 text-sm text-(--es-muted)">
           Search, filter by check-in status, and download attendee reports as
           CSV.
         </p>

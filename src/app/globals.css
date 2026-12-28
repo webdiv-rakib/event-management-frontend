@@ -86,7 +86,7 @@
   --es-pill-active: #2a3042;
   --es-track: #262c3b;
   --es-rose-soft: #3a1626;
-  --es-dark: #e8eaf0;
+  --es-dark: #111623;
   --es-scanner-bg: #1b1f2a;
 
   --es-primary-hover: #ff3b6b;
@@ -145,9 +145,13 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+html,
 body {
   background-color: var(--es-bg-public);
   color: var(--es-ink);
+}
+
+body {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.5;

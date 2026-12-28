@@ -199,7 +199,7 @@ export function GoogleLoginButton({
 
   if (scriptError) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E6E8EC] bg-[#FAFAFB] px-3.5 py-2.5 text-xs text-[#5C6370]">
+      <div className="flex items-center justify-between gap-3 rounded-[10px] border border-(--es-border) bg-(--es-surface-subtle) px-3.5 py-2.5 text-xs text-(--es-muted)">
         <span>Could not load Google Sign-In button.</span>
         <button
           type="button"
@@ -208,7 +208,7 @@ export function GoogleLoginButton({
             setScriptError(false);
             setRetryTick((prev) => prev + 1);
           }}
-          className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-white px-2.5 py-1 font-semibold text-[#141826] ring-1 ring-[#E1E4E8] transition hover:bg-[#F3F4F6]"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-(--es-surface) px-2.5 py-1 font-semibold text-(--es-ink) ring-1 ring-[#E1E4E8] transition hover:bg-(--es-canvas)"
         >
           <RefreshCw className="h-3 w-3" />
           Retry
@@ -227,15 +227,15 @@ export function GoogleLoginButton({
       />
 
       {!scriptReady && !verifying && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-[10px] border border-[#E6E8EC] bg-[#FAFAFB] text-xs font-medium text-[#5C6370]">
-          <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-[#E8194F]" />
+        <div className="absolute inset-0 flex items-center justify-center rounded-[10px] border border-(--es-border) bg-(--es-surface-subtle) text-xs font-medium text-(--es-muted)">
+          <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-(--es-primary)" />
           Loading Google Sign-In...
         </div>
       )}
 
       {verifying && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-[10px] border border-[#E6E8EC] bg-white/90 text-xs font-semibold text-[#141826] backdrop-blur-[1px]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#E8194F]" />
+        <div className="absolute inset-0 flex items-center justify-center rounded-[10px] border border-(--es-border) bg-(--es-surface)/90 text-xs font-semibold text-(--es-ink) backdrop-blur-[1px]">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-(--es-primary)" />
           Signing in with Google...
         </div>
       )}

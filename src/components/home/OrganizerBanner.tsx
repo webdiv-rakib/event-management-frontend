@@ -11,7 +11,7 @@ export function OrganizerBanner() {
       aria-labelledby="organizer-banner-heading"
       className="mx-auto w-full max-w-[1320px] px-4 pb-14 sm:px-6 lg:px-10"
     >
-      <div className="flex flex-wrap items-center gap-7 rounded-[20px] bg-(--es-dark) p-6 text-white sm:p-10">
+      <div className="flex flex-wrap items-center gap-7 rounded-[20px] border border-(--es-border) bg-(--es-dark) p-6 text-white sm:p-10">
         <div className="flex flex-[1_1_320px] flex-col gap-3">
           <span className="text-[13px] font-semibold text-(--es-chart-mid)">
             For organizers
@@ -22,7 +22,7 @@ export function OrganizerBanner() {
           >
             Run your next event on EventSphere
           </h2>
-          <p className="max-w-[560px] text-[15px] leading-[1.6] text-(--es-border-input)">
+          <p className="max-w-[560px] text-[15px] leading-[1.6] text-white/80">
             Multi-tier tickets, promo codes, a live sales dashboard, QR check-in
             for your gate staff and AI-written post-event summaries. Apply once,
             get approved, start selling.
@@ -30,7 +30,7 @@ export function OrganizerBanner() {
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link
-            href={ROUTES.REGISTER}
+            href={`${ROUTES.REGISTER}?role=organizer`}
             className={`es-btn es-btn-primary ${FOCUS}`}
           >
             Apply as organizer

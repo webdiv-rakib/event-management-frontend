@@ -139,10 +139,10 @@ export function OrganizerDashboardClient({
       {/* Greeting & Actions */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-[#141826]">
+          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-(--es-ink)">
             Organizer dashboard
           </h1>
-          <p className="mt-1 text-sm text-[#5C6370]">
+          <p className="mt-1 text-sm text-(--es-muted)">
             Welcome back{user?.name ? `, ${user.name}` : ""}. Track your events,
             live bookings, attendees, and CSV exports.
           </p>
@@ -170,40 +170,40 @@ export function OrganizerDashboardClient({
       {/* AI feedback summary shortcut (FE-19) */}
       <Link
         href="/organizer/ai-assistant"
-        className="es-card flex items-center justify-between gap-4 p-5 hover:border-[#E8194F]"
+        className="es-card flex items-center justify-between gap-4 p-5 hover:border-(--es-primary)"
       >
         <span className="flex items-center gap-3">
-          <Sparkles className="h-6 w-6 shrink-0 text-[#E8194F]" />
+          <Sparkles className="h-6 w-6 shrink-0 text-(--es-primary)" />
           <span>
-            <span className="block font-semibold text-[#141826]">
+            <span className="block font-semibold text-(--es-ink)">
               AI feedback summary
             </span>
-            <span className="text-sm text-[#5C6370]">
+            <span className="text-sm text-(--es-muted)">
               Turn attendee reviews into sentiment highlights and improvements.
             </span>
           </span>
         </span>
-        <ArrowRight className="h-5 w-5 shrink-0 text-[#E8194F]" />
+        <ArrowRight className="h-5 w-5 shrink-0 text-(--es-primary)" />
       </Link>
 
       {/* 4 EventSphere KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="es-card p-5">
-          <p className="text-xs font-medium text-[#5C6370]">Gross revenue</p>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="text-xs font-medium text-(--es-muted)">Gross revenue</p>
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {formatBDT(grossRevenue)}
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">
+          <p className="mt-1 text-xs text-(--es-muted)">
             Across {events.length} total events
           </p>
         </div>
 
         <div className="es-card p-5">
-          <p className="text-xs font-medium text-[#5C6370]">Tickets sold</p>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="text-xs font-medium text-(--es-muted)">Tickets sold</p>
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {ticketsFromEvents.toLocaleString("en-US")}
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">
+          <p className="mt-1 text-xs text-(--es-muted)">
             {bookings.filter((b) => b.status === "CONFIRMED").length} confirmed
             orders
           </p>
@@ -211,27 +211,27 @@ export function OrganizerDashboardClient({
 
         <div className="es-card p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-[#5C6370]">
+            <p className="text-xs font-medium text-(--es-muted)">
               Checked in (live)
             </p>
             <Badge variant="success" pulseDot>
               Live
             </Badge>
           </div>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {checkedInCount.toLocaleString("en-US")}
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">
+          <p className="mt-1 text-xs text-(--es-muted)">
             {attendees.length} total issued passes
           </p>
         </div>
 
         <div className="es-card p-5">
-          <p className="text-xs font-medium text-[#5C6370]">Active events</p>
-          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-[#141826]">
+          <p className="text-xs font-medium text-(--es-muted)">Active events</p>
+          <p className="mt-2 text-[26px] font-bold tracking-[-0.02em] text-(--es-ink)">
             {activeEventsCount}
           </p>
-          <p className="mt-1 text-xs text-[#5C6370]">
+          <p className="mt-1 text-xs text-(--es-muted)">
             {events.filter((ev) => ev.status === "DRAFT").length} drafts waiting
           </p>
         </div>
@@ -239,7 +239,7 @@ export function OrganizerDashboardClient({
 
       {/* Segmented View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-[12px] bg-[#F1F2F4] p-1">
+        <div className="inline-flex rounded-[12px] bg-(--es-pill-bg) p-1">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -248,8 +248,8 @@ export function OrganizerDashboardClient({
               className={cn(
                 "h-9 rounded-[9px] px-4 text-xs font-semibold transition sm:text-sm",
                 activeTab === tab.id
-                  ? "bg-white text-[#141826] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                  : "text-[#5C6370] hover:text-[#141826]"
+                  ? "bg-(--es-surface) text-(--es-ink) shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                  : "text-(--es-muted) hover:text-(--es-ink)"
               )}
             >
               {tab.label}
@@ -259,7 +259,7 @@ export function OrganizerDashboardClient({
 
         <Link
           href={ROUTES.ORGANIZER_ANALYTICS}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D61F4E] hover:text-[#A8143A]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--es-link) hover:text-(--es-link-hover)"
         >
           <BarChart3 className="h-3.5 w-3.5" />
           Open Recharts analytics (FE-06)

@@ -110,12 +110,12 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
 
   return (
     <div className="es-card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0F1F3] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--es-border-divider) px-5 py-4">
         <div>
-          <h2 className="text-[16px] font-bold text-[#141826]">
+          <h2 className="text-[16px] font-bold text-(--es-ink)">
             Attendee list
           </h2>
-          <p className="text-xs text-[#5C6370]">
+          <p className="text-xs text-(--es-muted)">
             Search by name, email, or ticket code and export CSV reports.
           </p>
         </div>
@@ -131,7 +131,7 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0F1F3] bg-[#FAFAFB] px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--es-border-divider) bg-(--es-surface-subtle) px-5 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {CHECKIN_TABS.map((tab) => (
             <button
@@ -153,7 +153,7 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
             aria-label="Filter by event"
-            className="h-9 rounded-[10px] border border-[#E1E4E8] bg-white px-3 text-xs text-[#141826] outline-none focus:border-[#E8194F]"
+            className="h-9 rounded-[10px] border border-(--es-border-control) bg-(--es-surface) px-3 text-xs text-(--es-ink) outline-none focus:border-(--es-primary)"
           >
             <option value="">All events</option>
             {events.map((ev) => (
@@ -164,21 +164,21 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
           </select>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#8A909B]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-(--es-subtle)" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search attendee or ticket..."
-              className="h-9 w-[220px] rounded-[10px] border border-[#E1E4E8] bg-white pr-3 pl-8 text-xs text-[#141826] outline-none placeholder:text-[#8A909B] focus:border-[#E8194F]"
+              className="h-9 w-[220px] rounded-[10px] border border-(--es-border-control) bg-(--es-surface) pr-3 pl-8 text-xs text-(--es-ink) outline-none placeholder:text-(--es-subtle) focus:border-(--es-primary)"
             />
           </div>
         </div>
       </div>
 
       {endpointPending && (
-        <div className="mx-5 mt-4 flex items-start gap-2 rounded-[10px] border border-[#F3B4C4] bg-[#FDE7EC]/50 px-3.5 py-2.5 text-xs text-[#454B57]">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D61F4E]" />
+        <div className="mx-5 mt-4 flex items-start gap-2 rounded-[10px] border border-(--es-rose-border) bg-(--es-rose-soft)/50 px-3.5 py-2.5 text-xs text-(--es-secondary)">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--es-link)" />
           <span>
             Waiting on backend attendee reporting endpoint (
             <code className="font-mono">GET /organizer/attendees</code> —
@@ -193,7 +193,7 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
           {[1, 2, 3].map((row) => (
             <div
               key={row}
-              className="h-12 animate-pulse rounded-[10px] bg-[#F1F2F4]"
+              className="h-12 animate-pulse rounded-[10px] bg-(--es-pill-bg)"
             />
           ))}
         </div>
@@ -212,7 +212,7 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="border-b border-[#E9EBEE] bg-[#FAFAFB] text-xs font-semibold text-[#5C6370]">
+            <thead className="border-b border-(--es-border-table) bg-(--es-surface-subtle) text-xs font-semibold text-(--es-muted)">
               <tr>
                 <th className="px-5 py-3">Attendee</th>
                 <th className="px-4 py-3">Event &amp; tier</th>
@@ -222,38 +222,38 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
                 <th className="px-5 py-3 text-right">Gate / Time</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0F1F3]">
+            <tbody className="divide-y divide-(--es-border-divider)">
               {filteredAttendees.map((attendee) => {
                 const badge = getCheckInBadge(attendee.checkInStatus);
                 return (
                   <tr
                     key={attendee.id}
-                    className="transition hover:bg-[#FAFAFB]"
+                    className="transition hover:bg-(--es-surface-subtle)"
                   >
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8EFFE] text-[11px] font-bold text-[#2952CC]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--es-blue-soft) text-[11px] font-bold text-(--es-blue)">
                           {getInitials(attendee.attendeeName)}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-[#141826]">
+                          <p className="truncate font-medium text-(--es-ink)">
                             {attendee.attendeeName}
                           </p>
-                          <p className="truncate text-xs text-[#5C6370]">
+                          <p className="truncate text-xs text-(--es-muted)">
                             {attendee.attendeeEmail}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#141826]">
+                      <p className="font-medium text-(--es-ink)">
                         {attendee.eventTitle}
                       </p>
-                      <p className="text-xs text-[#5C6370]">
+                      <p className="text-xs text-(--es-muted)">
                         {attendee.tierName}
                       </p>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#141826]">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-(--es-ink)">
                       {attendee.ticketCode}
                     </td>
                     <td className="px-4 py-3">
@@ -271,10 +271,10 @@ export function AttendeeTable({ events }: { events: EventItem[] }) {
                     <td className="px-4 py-3">
                       <Badge variant={badge.variant}>{badge.label}</Badge>
                     </td>
-                    <td className="px-5 py-3 text-right text-xs text-[#5C6370]">
+                    <td className="px-5 py-3 text-right text-xs text-(--es-muted)">
                       {attendee.checkedInAt ? (
                         <div>
-                          <p className="font-medium text-[#141826]">
+                          <p className="font-medium text-(--es-ink)">
                             {attendee.gate || "Main gate"}
                           </p>
                           <p>{formatDate(attendee.checkedInAt)}</p>
