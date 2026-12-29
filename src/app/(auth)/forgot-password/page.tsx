@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { AuthShell } from "@/components/layout/AuthShell";
 import { ROUTES } from "@/config/navigation";
 import { authService } from "@/services/auth.service";
 
@@ -55,7 +54,6 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <AuthShell>
       <div>
         <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-(--es-rose-soft) text-(--es-primary)">
           <KeyRound className="h-5 w-5" />
@@ -161,6 +159,5 @@ export default function ForgotPasswordPage() {
           </Link>
         </p>
       </div>
-    </AuthShell>
   );
 }

@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
-import { AuthShell } from "@/components/layout/AuthShell";
 import { PageLoader } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -70,7 +69,6 @@ function VerifyEmailForm() {
   };
 
   return (
-    <AuthShell>
       <div>
         <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-(--es-rose-soft) text-(--es-primary)">
           <MailCheck className="h-5 w-5" />
@@ -148,19 +146,12 @@ function VerifyEmailForm() {
           </Link>
         </div>
       </div>
-    </AuthShell>
   );
 }
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense
-      fallback={
-        <AuthShell>
-          <PageLoader label="Loading verification..." />
-        </AuthShell>
-      }
-    >
+    <Suspense fallback={<PageLoader label="Loading verification..." />}>
       <VerifyEmailForm />
     </Suspense>
   );

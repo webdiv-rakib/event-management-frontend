@@ -11,9 +11,9 @@ interface AuthShellProps {
 export function AuthShell({ children }: AuthShellProps) {
   return (
     <div className="min-h-screen bg-(--es-bg-public) p-3.5">
-      <div className="grid min-h-[calc(100vh-28px)] gap-3.5 lg:grid-cols-2">
+      <div className="grid min-h-[calc(100vh-28px)] gap-3.5 lg:grid-cols-2 lg:items-start">
         {/* Left Auth Form Panel */}
-        <section className="flex flex-col justify-between rounded-[20px] border border-(--es-border) bg-(--es-surface) px-6 py-8 sm:px-10 lg:px-14 lg:py-10">
+        <section className="flex min-h-[calc(100vh-28px)] flex-col justify-between rounded-[20px] border border-(--es-border) bg-(--es-surface) px-6 py-8 sm:px-10 lg:px-14 lg:py-10">
           <div className="flex items-center justify-between gap-4">
             <Logo href="/" />
             <ThemeToggle />
@@ -41,7 +41,7 @@ export function AuthShell({ children }: AuthShellProps) {
         </section>
 
         {/* Right Brand Preview Panel */}
-        <aside className="hidden items-center justify-center rounded-[20px] border border-(--es-rose-border) bg-(--es-rose-soft) p-14 lg:flex">
+        <aside className="hidden items-center justify-center rounded-[20px] border border-(--es-rose-border) bg-(--es-rose-soft) p-14 lg:sticky lg:top-3.5 lg:flex lg:h-[calc(100vh-28px)]">
           <div className="w-full max-w-[380px]">
             <div className="rounded-[20px] border border-(--es-border) bg-(--es-surface) p-6 shadow-[0_30px_60px_rgba(168,14,54,0.15)]">
               <div className="flex items-center justify-between">
