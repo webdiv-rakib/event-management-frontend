@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
@@ -47,6 +53,28 @@ const GOOGLE_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || "";
 
 let gsiScriptPromise: Promise<void> | null = null;
+let gsiScriptLoaded = false;
+
+function subscribeToTheme(callback: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  return () => observer.disconnect();
+}
+
+function getIsDarkTheme(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.documentElement.dataset.theme === "dark"
+  );
+}
+
+function getServerIsDarkTheme(): boolean {
+  return false;
+}
 
 function loadGoogleGsiScript(): Promise<void> {
   if (typeof window === "undefined") {
@@ -54,6 +82,7 @@ function loadGoogleGsiScript(): Promise<void> {
   }
 
   if (window.google?.accounts?.id) {
+    gsiScriptLoaded = true;
     return Promise.resolve();
   }
 
@@ -68,10 +97,15 @@ function loadGoogleGsiScript(): Promise<void> {
 
     if (existing) {
       if (window.google?.accounts?.id) {
+        gsiScriptLoaded = true;
         resolve();
         return;
       }
-      const onLoad = () => resolve();
+      const onLoad = () => {
+        gsiScriptLoaded = true;
+        existing.dataset.loaded = "true";
+        resolve();
+      };
       const onError = () => {
         gsiScriptPromise = null;
         reject(new Error("Failed to load Google Sign-In script"));
@@ -86,7 +120,11 @@ function loadGoogleGsiScript(): Promise<void> {
     script.src = GOOGLE_GSI_SRC;
     script.async = true;
     script.defer = true;
-    script.onload = () => resolve();
+    script.onload = () => {
+      gsiScriptLoaded = true;
+      script.dataset.loaded = "true";
+      resolve();
+    };
     script.onerror = () => {
       script.remove();
       gsiScriptPromise = null;
@@ -110,9 +148,14 @@ export function GoogleLoginButton({
   disabled = false,
 }: GoogleLoginButtonProps) {
   const { googleLogin } = useAuth();
+  const isDark = useSyncExternalStore(
+    subscribeToTheme,
+    getIsDarkTheme,
+    getServerIsDarkTheme
+  );
   const buttonContainerRef = useRef<HTMLDivElement | null>(null);
   const [verifying, setVerifying] = useState(false);
-  const [scriptReady, setScriptReady] = useState(false);
+  const [scriptReady, setScriptReady] = useState(() => gsiScriptLoaded);
   const [scriptError, setScriptError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
 
@@ -170,7 +213,7 @@ export function GoogleLoginButton({
 
         gsiId.renderButton(container, {
           type: "standard",
-          theme: "outline",
+          theme: isDark ? "filled_black" : "outline",
           size: "large",
           shape: "rectangular",
           text,
@@ -190,7 +233,7 @@ export function GoogleLoginButton({
     return () => {
       cancelled = true;
     };
-  }, [text, retryTick]);
+  }, [text, retryTick, isDark]);
 
   // Hide cleanly when Google Client ID is not configured yet
   if (!GOOGLE_CLIENT_ID) {
@@ -208,7 +251,7 @@ export function GoogleLoginButton({
             setScriptError(false);
             setRetryTick((prev) => prev + 1);
           }}
-          className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-(--es-surface) px-2.5 py-1 font-semibold text-(--es-ink) ring-1 ring-[#E1E4E8] transition hover:bg-(--es-canvas)"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-(--es-surface) px-2.5 py-1 font-semibold text-(--es-ink) ring-1 ring-(--es-border-control) transition hover:bg-(--es-canvas)"
         >
           <RefreshCw className="h-3 w-3" />
           Retry

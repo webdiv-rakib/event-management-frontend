@@ -7,7 +7,6 @@ import { Building2, Check, Eye, EyeOff, Loader2, User as UserIcon } from "lucide
 import { toast } from "sonner";
 import { AuthTabs } from "@/components/auth/AuthTabs";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
-import { AuthShell } from "@/components/layout/AuthShell";
 import { PageLoader } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -136,7 +135,6 @@ function RegisterForm() {
   };
 
   return (
-    <AuthShell>
       <div>
         <h1 className="text-[30px] font-bold tracking-[-0.02em] text-(--es-ink)">
           {isOrganizer ? "Apply as organizer" : "Create account"}
@@ -424,19 +422,12 @@ function RegisterForm() {
           </Link>
         </p>
       </div>
-    </AuthShell>
   );
 }
 
 export default function RegisterPage() {
   return (
-    <Suspense
-      fallback={
-        <AuthShell>
-          <PageLoader label="Loading registration..." />
-        </AuthShell>
-      }
-    >
+    <Suspense fallback={<PageLoader label="Loading registration..." />}>
       <RegisterForm />
     </Suspense>
   );

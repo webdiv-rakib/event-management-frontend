@@ -7,7 +7,6 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AuthTabs } from "@/components/auth/AuthTabs";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
-import { AuthShell } from "@/components/layout/AuthShell";
 import { Badge } from "@/components/ui/Badge";
 import { PageLoader } from "@/components/ui/StateViews";
 import { ROUTES } from "@/config/navigation";
@@ -85,7 +84,6 @@ function LoginForm() {
   };
 
   return (
-    <AuthShell>
       <div>
         <h1 className="text-[30px] font-bold tracking-[-0.02em] text-(--es-ink)">
           Welcome back
@@ -263,19 +261,12 @@ function LoginForm() {
           </div>
         )}
       </div>
-    </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <AuthShell>
-          <PageLoader label="Loading sign in..." />
-        </AuthShell>
-      }
-    >
+    <Suspense fallback={<PageLoader label="Loading sign in..." />}>
       <LoginForm />
     </Suspense>
   );
